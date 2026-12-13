@@ -1,0 +1,30 @@
+Run 2026-12-13 with DuckDB 1.5.3, Python 3.11.11 on the repo's materials/data files.
+
+Calculated dimension Market = CASE WHEN country = "GB" THEN "UK" WHEN country = "JP" THEN "Japan" ELSE "Other" END:
+market | events | purchases | revenue_gbp
+Japan  | 2882   | 146       | 2131.94    
+UK     | 6240   | 330       | 4082.0     
+
+Revenue per purchase by platform = SUM(value_gbp) FILTER (WHERE event_name='purchase') / COUNT purchases:
+platform | purchases | revenue_gbp | revenue_per_purchase
+ANDROID  | 201       | 3045.29     | 15.15               
+IOS      | 200       | 2074.04     | 10.37               
+WEB      | 75        | 1094.61     | 14.59               
+
+Ratio of sums (all platforms) = 13.05 GBP per purchase. Average of the three platform ratios = 13.37; their SUM (what a summary row of a row-level ratio shows) = 40.12.
+
+Trap: SUM(value_gbp) with no purchase filter adds cart and checkout values too:
+event_name     | rows_with_value | sum_value_gbp
+add_to_cart    | 943             | 14871.68     
+begin_checkout | 563             | 8630.9       
+purchase       | 410             | 6213.94      
+sum_all_rows | purchase_revenue
+29716.52     | 6213.94         
+
+NULL is not zero: purchases with no value:
+purchases | purchases_with_value | purchases_value_null
+476       | 410                  | 66                  
+
+NULL is not zero (value_gbp is empty on non-purchase rows):
+rows_value_null | rows_with_value
+7206            | 1916           

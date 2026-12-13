@@ -1,0 +1,17 @@
+Run 2026-12-13 with DuckDB 1.5.3, Python 3.11.11 on the repo's materials/data files.
+
+teaclub_events_mart.csv as a data source (Record Count, users):
+record_count | users | first_day  | last_day  
+9122         | 985   | 2026-09-01 | 2026-09-30
+
+First scorecards (whole September):
+installs_first_open | purchases | revenue_gbp
+891                 | 476       | 6213.94    
+
+appsflyer_cost_sept.csv:
+cost_rows | cost_gbp
+180       | 2278.85 
+
+appsflyer_installs_sept.csv:
+install_rows | installs | reinstalls
+891          | 859      | 32        

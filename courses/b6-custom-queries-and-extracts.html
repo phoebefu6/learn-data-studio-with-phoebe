@@ -1,0 +1,648 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<!-- social:start -->
+<meta name="description" content="Builder session 6 of 8. Write a BigQuery custom query with @DS_START_DATE and @DS_END_DATE, let the partition field carry the report's date range, and build an extract that stays under the 750,000-row ceiling, each checked against a computed answer key.">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Learn with Phoebe">
+<meta property="og:title" content="Custom queries and extracts - learn data studio with phoebe">
+<meta property="og:description" content="Builder session 6 of 8. Date parameters, partitioned tables and extract limits, with an answer key.">
+<meta property="og:url" content="https://phoebefu6.github.io/learn-data-studio-with-phoebe/courses/b6-custom-queries-and-extracts.html">
+<meta property="og:image" content="https://phoebefu6.github.io/learn-data-studio-with-phoebe/assets/og-cover.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Custom queries and extracts - learn data studio with phoebe">
+<meta name="twitter:description" content="Builder session 6 of 8. Date parameters, partitions, and the extract row ceiling.">
+<meta name="twitter:image" content="https://phoebefu6.github.io/learn-data-studio-with-phoebe/assets/og-cover.png">
+<!-- social:end -->
+<title>Builder session 6 · Custom queries and extracts - learn data studio with phoebe</title>
+<link rel="stylesheet" href="../assets/style.css?v=1">
+</head>
+<body>
+
+<div class="toolbar">
+  <div class="wrap">
+    <span class="crumb"><a href="../index.html">learn-data-studio-with-phoebe</a> / Builder session 6 of 8</span>
+    <button class="btn" id="toggle-all" type="button">Expand all</button>
+    <button class="btn primary" id="zoom-toggle" type="button">Projector zoom: off</button>
+  </div>
+</div>
+
+<header class="masthead">
+  <div class="wrap">
+    <div class="eyebrow">Learn Data Studio with Phoebe · Builder track · Session 6 of 8</div>
+    <h1>Custom queries and <span class="accent">extracts</span></h1>
+    <p class="sub">Some tables no chart menu can build. A weekly cohort needs each user's first open, and that takes SQL. Tonight you write that SQL as a BigQuery custom query, hand it the report's date range through two text parameters so it reads only the days in view, and then do the opposite: take a snapshot with an extract so a chart sends BigQuery nothing at all. Both come with a ceiling you need to know before it bites.</p>
+    <div class="chip-row">
+      <span class="chip level">🟠 Hands-on</span>
+      <span class="chip audience">Analysts and report builders</span>
+      <span class="chip audience">A Google account; BigQuery for Part 1</span>
+      <span class="chip time">45 min</span>
+    </div>
+    <div class="agenda">
+      <span class="a1" style="flex:1">0-3 · Welcome</span>
+      <span class="a2" style="flex:4">3-18 · Parameters, partitions, extracts</span>
+      <span class="a3" style="flex:5">18-40 · Build-along: cohort and extract</span>
+      <span class="a4" style="flex:1">40-45 · Q&amp;A</span>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <section class="section" id="intro">
+    <div class="section-kicker">
+      <span class="klabel">Part 0</span>
+      <h2>Where we start</h2>
+    </div>
+    <p class="lede">The Retention page of Kettle &amp; Co's "Tea Club weekly growth" report (constructed) has one chart the reporting analyst could not build from menus: c10, the weekly cohort. It asks, for everyone whose first open fell in a given week, how many came back one, two, three weeks later. A blend cannot do it and a calculated field cannot do it. So c10 runs on a custom query against <code>teaclub_mart.events_flat</code>, and that query is where the Retention page's cost lives or dies. In session 5 the blend did the join for you; tonight you write it yourself.</p>
+
+    <div class="callout tip">
+      <p><strong>One name change first.</strong> Data Studio was called Looker Studio until April 2026, when Google returned it to its original name; the old lookerstudio.google.com address redirects to datastudio.google.com. Same product, same reports. Menu names and quotations below are copied from the help pages as they read on 13 December 2026.</p>
+    </div>
+
+    <div class="legend">
+      <span class="pill">🎫 Clear all three quiz questions to stamp your passport</span>
+      <span class="pill">Live = presented in the 45 minutes</span>
+      <span class="pill">Self-study = the full depth, after class</span>
+      <span class="pill">★ Build-along = you make the artifact</span>
+    </div>
+
+    <div class="callout win">
+      <p><strong>★ What you walk out with tonight.</strong> On road A (BigQuery): two custom query data sources driven by the report's date range, a weekly active users table reading 426, 650 and 408 for 17 to 30 September, and the cohort table c10 starting 187, 163, 108, 89, 30. On road B (CSV): the same weekly users from your uploaded file with a date range control, and an extract of the aggregated fields at 1,984 rows, nowhere near the 750,000-row ceiling. Every number is computed in DuckDB on the same file.</p>
+    </div>
+  </section>
+
+  <section class="section" id="part-1">
+    <div class="section-kicker">
+      <span class="klabel">Part 1 · covers custom queries, @DS_START_DATE, @DS_END_DATE, @DS_USER_EMAIL and the billing project</span>
+      <h2>A custom query that listens to the date range</h2>
+      <span class="tag concept">6 min live</span>
+    </div>
+    <p class="lede">The BigQuery connector has a <strong>CUSTOM QUERY</strong> option: instead of choosing a table, you paste SQL, and the result becomes the data source's fields. On its own, that SQL is frozen; whatever dates you wrote in are the dates it reads. Three standard parameters let the report talk back to it. The help page lists exactly three: <code>@DS_START_DATE</code> "Gets the beginning of the report date range.", <code>@DS_END_DATE</code> "Gets the end of the report date range." and <code>@DS_USER_EMAIL</code> "Gets the email address of the logged-in user." With the first two in your <code>WHERE</code> clause, a date range control on the page decides which days BigQuery reads.</p>
+
+    <figure class="zoomable">
+      <svg viewBox="0 0 880 330" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Schematic, as documented, not a screenshot. A date range control set to 17 to 30 September 2026 passes two text parameters, @DS_START_DATE as the string 20260917 and @DS_END_DATE as 20260930. Your WHERE clause converts them with PARSE_DATE using the format %Y%m%d and filters event_date between them. Because events_flat is partitioned by day on event_date, BigQuery reads 14 of the 30 September partitions and skips the other 16.">
+        <defs>
+          <filter id="b6Sk" x="-3%" y="-3%" width="106%" height="106%"><feTurbulence type="fractalNoise" baseFrequency="0.02" numOctaves="2" seed="7" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="2.2" xChannelSelector="R" yChannelSelector="G"/></filter>
+          <marker id="b6Ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M1 1 L9 5 L1 9" fill="none" stroke="#1B1A29" stroke-width="1.6" stroke-linecap="round"/></marker>
+        </defs>
+        <style>
+          .b6H { font: 800 12px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #1B1A29; }
+          .b6L { font: 600 12px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #1B1A29; }
+          .b6S { font: 400 11px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #4A4858; }
+          .b6A { font: 700 11px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #48448A; }
+          .b6W { font: 700 12px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #FFFFFF; }
+        </style>
+
+        <text class="b6H" x="30" y="26">FROM A DATE CONTROL TO THE DAYS BIGQUERY READS (SCHEMATIC, AS DOCUMENTED)</text>
+
+        <g filter="url(#b6Sk)" fill="none" stroke="#1B1A29" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="30" y="48" width="190" height="124" rx="12" fill="#FFFFFF"/>
+          <rect x="240" y="48" width="190" height="124" rx="12" fill="#EAF1FE"/>
+          <rect x="450" y="48" width="190" height="124" rx="12" fill="#F5F4FC"/>
+          <rect x="660" y="48" width="190" height="124" rx="12" fill="#716DB0"/>
+          <path d="M220 110 L236 110" marker-end="url(#b6Ar)"/>
+          <path d="M430 110 L446 110" marker-end="url(#b6Ar)"/>
+          <path d="M640 110 L656 110" marker-end="url(#b6Ar)"/>
+          <rect x="50" y="216" width="22" height="34" rx="3" fill="#FFFFFF"/>
+          <rect x="76" y="216" width="22" height="34" rx="3" fill="#FFFFFF"/>
+          <rect x="102" y="216" width="22" height="34" rx="3" fill="#FFFFFF"/>
+          <rect x="128" y="216" width="22" height="34" rx="3" fill="#FFFFFF"/>
+          <rect x="154" y="216" width="22" height="34" rx="3" fill="#FFFFFF"/>
+          <rect x="180" y="216" width="22" height="34" rx="3" fill="#FFFFFF"/>
+          <rect x="206" y="216" width="22" height="34" rx="3" fill="#FFFFFF"/>
+          <rect x="232" y="216" width="22" height="34" rx="3" fill="#FFFFFF"/>
+          <rect x="258" y="216" width="22" height="34" rx="3" fill="#FFFFFF"/>
+          <rect x="284" y="216" width="22" height="34" rx="3" fill="#FFFFFF"/>
+          <rect x="310" y="216" width="22" height="34" rx="3" fill="#FFFFFF"/>
+          <rect x="336" y="216" width="22" height="34" rx="3" fill="#FFFFFF"/>
+          <rect x="362" y="216" width="22" height="34" rx="3" fill="#FFFFFF"/>
+          <rect x="388" y="216" width="22" height="34" rx="3" fill="#FFFFFF"/>
+          <rect x="414" y="216" width="22" height="34" rx="3" fill="#FFFFFF"/>
+          <rect x="440" y="216" width="22" height="34" rx="3" fill="#FFFFFF"/>
+          <rect x="466" y="216" width="22" height="34" rx="3" fill="#AECBFA"/>
+          <rect x="492" y="216" width="22" height="34" rx="3" fill="#AECBFA"/>
+          <rect x="518" y="216" width="22" height="34" rx="3" fill="#AECBFA"/>
+          <rect x="544" y="216" width="22" height="34" rx="3" fill="#AECBFA"/>
+          <rect x="570" y="216" width="22" height="34" rx="3" fill="#AECBFA"/>
+          <rect x="596" y="216" width="22" height="34" rx="3" fill="#AECBFA"/>
+          <rect x="622" y="216" width="22" height="34" rx="3" fill="#AECBFA"/>
+          <rect x="648" y="216" width="22" height="34" rx="3" fill="#AECBFA"/>
+          <rect x="674" y="216" width="22" height="34" rx="3" fill="#AECBFA"/>
+          <rect x="700" y="216" width="22" height="34" rx="3" fill="#AECBFA"/>
+          <rect x="726" y="216" width="22" height="34" rx="3" fill="#AECBFA"/>
+          <rect x="752" y="216" width="22" height="34" rx="3" fill="#AECBFA"/>
+          <rect x="778" y="216" width="22" height="34" rx="3" fill="#AECBFA"/>
+          <rect x="804" y="216" width="22" height="34" rx="3" fill="#AECBFA"/>
+        </g>
+
+        <text class="b6A" x="46" y="72">DATE RANGE CONTROL</text>
+        <text class="b6L" x="46" y="96">17 to 30 Sep 2026</text>
+        <text class="b6S" x="46" y="118">the viewer picks it</text>
+        <text class="b6S" x="46" y="134">(or the report default)</text>
+
+        <text class="b6A" x="256" y="72">PASSED AS TEXT</text>
+        <text class="b6L" x="256" y="96">@DS_START_DATE</text>
+        <text class="b6S" x="256" y="114">'20260917'</text>
+        <text class="b6L" x="256" y="138">@DS_END_DATE</text>
+        <text class="b6S" x="256" y="156">'20260930'</text>
+
+        <text class="b6A" x="466" y="72">YOUR WHERE CLAUSE</text>
+        <text class="b6S" x="466" y="96">WHERE event_date BETWEEN</text>
+        <text class="b6S" x="466" y="112">PARSE_DATE('%Y%m%d',</text>
+        <text class="b6S" x="466" y="128">  @DS_START_DATE) AND</text>
+        <text class="b6S" x="466" y="144">PARSE_DATE(... END_DATE)</text>
+
+        <text class="b6W" x="676" y="76">BIGQUERY READS</text>
+        <text class="b6W" x="676" y="102">14 of 30 daily</text>
+        <text class="b6W" x="676" y="120">partitions;</text>
+        <text class="b6W" x="676" y="140">the other 16 skipped</text>
+
+        <text class="b6L" x="50" y="204">events_flat partitions, one per day (constructed, September 2026)</text>
+        <text class="b6S" x="50" y="268">1 Sep</text>
+        <text class="b6S" x="466" y="268">17 Sep</text>
+        <text class="b6S" x="800" y="268">30 Sep</text>
+
+        <text class="b6S" x="30" y="296">Sky = partitions read; white = skipped. Without the WHERE, every refresh reads all 30, and every later month.</text>
+        <text class="b6S" x="30" y="314">Parameter names are exact and typed in uppercase. Schematic, as documented; not a screenshot.</text>
+      </svg>
+      <figcaption>🔍 Click to zoom - the date range reaches BigQuery as two text strings; only your WHERE clause turns them into fewer days read</figcaption>
+    </figure>
+
+    <details class="card" open>
+      <summary><span class="mode live">Live</span>The three rules the parameter page sets<span class="mini">4 min</span><span class="caret">▶</span></summary>
+      <div class="body">
+        <p><strong>Enable them.</strong> "In the Parameters section of the connection panel, enable the parameters that you want to use." Typing <code>@DS_START_DATE</code> into the SQL is not enough on its own.</p>
+        <p><strong>Uppercase.</strong> "In your query, use uppercase formatting when typing the parameter names." <code>@ds_start_date</code> is not the same name.</p>
+        <p><strong>They arrive as text.</strong> "Data Studio passes all parameter values as text strings." The page's own date example converts them with <code>PARSE_DATE('%Y%m%d', @DS_START_DATE)</code>, so the string looks like <code>20260917</code>: year, month, day, no separators. Compare it to a <code>DATE</code> column without converting and you are comparing a string to a date.</p>
+        <p>One more detail worth copying carefully. The page's example uses <code>creation_date &gt; PARSE_DATE(...)</code> and <code>creation_date &lt; PARSE_DATE(...)</code>: strictly greater and strictly less, so the first and last day of the range fall out. For "17 to 30 September" to include both days, use <code>BETWEEN</code>, as tonight's SQL does.</p>
+      </div>
+    </details>
+
+    <details class="card">
+      <summary><span class="mode self">Self-study</span>Who pays for a custom query, and the email parameter<span class="mini">3 min</span><span class="caret">▶</span></summary>
+      <div class="body">
+        <p>A custom query is a BigQuery job like any other chart query, billed to a project. The connector page adds a setting just for it: "The Billing Project setting lets you specify which Google Cloud project pays for custom query execution costs." To read data in one project and bill another, name the data project in the <code>FROM</code> clause, as tonight's SQL does with <code>`kettle-teaclub-prod.teaclub_mart.events_flat`</code>. The same page recommends "composing and testing your query directly inside the BigQuery console first", which also shows you the bytes the query will process before any chart runs it. What those bytes cost is <a href="https://phoebefu6.github.io/learn-bigquery-with-phoebe/">Learn BigQuery with Phoebe</a>'s ground; leader session 3 turns them into a monthly bill.</p>
+        <p><code>@DS_USER_EMAIL</code> is the third standard parameter: put it in a <code>WHERE</code> and each viewer sees only their own rows. The page warns that "Data Studio prompts you to grant access to your email address when you enable the @DS_USER_EMAIL parameter", and a viewer who declines sees an authorization error on every chart from that source. Builder session 7 builds the row-level version with a constructed access table.</p>
+        <p>You can also add your own parameters to the query: "In the Parameters section of the custom query editor, click +ADD PARAMETER." Builder session 4 covered what a parameter is.</p>
+      </div>
+    </details>
+
+    <div class="callout example">
+      <span class="ex-pill">Real world</span>
+      <p><strong>The week that lost a day.</strong> A constructed scene: the reporting analyst copies the help page's date example into Kettle's weekly users query, <code>&gt;</code> and <code>&lt;</code> included. Every week's number looks plausible. Then the marketing lead sets the control to a single day for a campaign launch and the table goes empty: strictly after the 23rd and strictly before the 23rd is no day at all. The fix is one word, <code>BETWEEN</code>, and the lesson is that a parameter example shows the syntax, not your business rule.</p>
+    </div>
+  </section>
+
+  <section class="section" id="part-2">
+    <div class="section-kicker">
+      <span class="klabel">Part 2 · covers partitioned tables, the date range dimension checkbox, multi-day tables and the cohort query</span>
+      <h2>Partitions: the date range only saves money if it reaches them</h2>
+      <span class="tag concept">5 min live</span>
+    </div>
+    <p class="lede"><code>events_flat</code> is partitioned by day on <code>event_date</code>. Partitioning is a BigQuery decision, taught in <a href="https://phoebefu6.github.io/learn-bigquery-with-phoebe/">Learn BigQuery with Phoebe</a>; your side is making sure the report's date range turns into a filter on that column. There are two ways. A plain table data source does it with one checkbox. A custom query does it only if you wrote the parameters into the SQL; BigQuery runs the query you gave it, nothing more.</p>
+
+    <figure class="zoomable">
+      <svg viewBox="0 0 880 366" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Two strips of 18 monthly blocks of history. Top strip, the cohort query with no date parameters: all 18 months are read on every refresh. Bottom strip, the same query with @DS_START_DATE and @DS_END_DATE in its WHERE clauses: only the last block, the report's last 28 days, is read. Below, the bench's custom_nodate break, modelled list price a month: on the partition filter rung, 11.70 dollars becomes 15.06 dollars; on the freshness cache rung, 7.98 dollars becomes 10.43 dollars.">
+        <defs>
+          <filter id="b6bSk" x="-3%" y="-3%" width="106%" height="106%"><feTurbulence type="fractalNoise" baseFrequency="0.02" numOctaves="2" seed="5" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="2.2" xChannelSelector="R" yChannelSelector="G"/></filter>
+          <marker id="b6bAr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M1 1 L9 5 L1 9" fill="none" stroke="#1B1A29" stroke-width="1.6" stroke-linecap="round"/></marker>
+        </defs>
+        <style>
+          .b6bH { font: 800 12px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #1B1A29; }
+          .b6bL { font: 600 12px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #1B1A29; }
+          .b6bS { font: 400 11px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #4A4858; }
+          .b6bA { font: 700 11px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #48448A; }
+          .b6bR { font: 700 11px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #99245A; }
+        </style>
+
+        <text class="b6bH" x="30" y="26">THE COHORT QUERY: WHICH MONTHS IT READS, WITH AND WITHOUT PARAMETERS</text>
+
+        <g filter="url(#b6bSk)" fill="none" stroke="#1B1A29" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="250" y="56" width="29" height="40" rx="4" fill="#F3A6C4"/>
+          <rect x="283" y="56" width="29" height="40" rx="4" fill="#F3A6C4"/>
+          <rect x="316" y="56" width="29" height="40" rx="4" fill="#F3A6C4"/>
+          <rect x="349" y="56" width="29" height="40" rx="4" fill="#F3A6C4"/>
+          <rect x="382" y="56" width="29" height="40" rx="4" fill="#F3A6C4"/>
+          <rect x="415" y="56" width="29" height="40" rx="4" fill="#F3A6C4"/>
+          <rect x="448" y="56" width="29" height="40" rx="4" fill="#F3A6C4"/>
+          <rect x="481" y="56" width="29" height="40" rx="4" fill="#F3A6C4"/>
+          <rect x="514" y="56" width="29" height="40" rx="4" fill="#F3A6C4"/>
+          <rect x="547" y="56" width="29" height="40" rx="4" fill="#F3A6C4"/>
+          <rect x="580" y="56" width="29" height="40" rx="4" fill="#F3A6C4"/>
+          <rect x="613" y="56" width="29" height="40" rx="4" fill="#F3A6C4"/>
+          <rect x="646" y="56" width="29" height="40" rx="4" fill="#F3A6C4"/>
+          <rect x="679" y="56" width="29" height="40" rx="4" fill="#F3A6C4"/>
+          <rect x="712" y="56" width="29" height="40" rx="4" fill="#F3A6C4"/>
+          <rect x="745" y="56" width="29" height="40" rx="4" fill="#F3A6C4"/>
+          <rect x="778" y="56" width="29" height="40" rx="4" fill="#F3A6C4"/>
+          <rect x="811" y="56" width="29" height="40" rx="4" fill="#F3A6C4"/>
+          <rect x="250" y="132" width="29" height="40" rx="4" fill="#FFFFFF"/>
+          <rect x="283" y="132" width="29" height="40" rx="4" fill="#FFFFFF"/>
+          <rect x="316" y="132" width="29" height="40" rx="4" fill="#FFFFFF"/>
+          <rect x="349" y="132" width="29" height="40" rx="4" fill="#FFFFFF"/>
+          <rect x="382" y="132" width="29" height="40" rx="4" fill="#FFFFFF"/>
+          <rect x="415" y="132" width="29" height="40" rx="4" fill="#FFFFFF"/>
+          <rect x="448" y="132" width="29" height="40" rx="4" fill="#FFFFFF"/>
+          <rect x="481" y="132" width="29" height="40" rx="4" fill="#FFFFFF"/>
+          <rect x="514" y="132" width="29" height="40" rx="4" fill="#FFFFFF"/>
+          <rect x="547" y="132" width="29" height="40" rx="4" fill="#FFFFFF"/>
+          <rect x="580" y="132" width="29" height="40" rx="4" fill="#FFFFFF"/>
+          <rect x="613" y="132" width="29" height="40" rx="4" fill="#FFFFFF"/>
+          <rect x="646" y="132" width="29" height="40" rx="4" fill="#FFFFFF"/>
+          <rect x="679" y="132" width="29" height="40" rx="4" fill="#FFFFFF"/>
+          <rect x="712" y="132" width="29" height="40" rx="4" fill="#FFFFFF"/>
+          <rect x="745" y="132" width="29" height="40" rx="4" fill="#FFFFFF"/>
+          <rect x="778" y="132" width="29" height="40" rx="4" fill="#FFFFFF"/>
+          <rect x="811" y="132" width="29" height="40" rx="4" fill="#AECBFA"/>
+          <rect x="30" y="214" width="400" height="96" rx="12" fill="#FDF0F5"/>
+          <rect x="450" y="214" width="400" height="96" rx="12" fill="#F5F4FC"/>
+        </g>
+
+        <text class="b6bR" x="30" y="72">NO DATE PARAMETERS</text>
+        <text class="b6bS" x="30" y="90">reads every month, each refresh</text>
+        <text class="b6bA" x="30" y="142">WITH @DS_START_DATE AND</text>
+        <text class="b6bA" x="30" y="158">@DS_END_DATE IN THE WHERE</text>
+        <text class="b6bS" x="30" y="176">reads only the range in view</text>
+        <text class="b6bS" x="250" y="192">month 1</text>
+        <text class="b6bS" x="840" y="192" text-anchor="end">month 18 (report default: last 28 days)</text>
+
+        <text class="b6bR" x="46" y="238">BENCH BREAK custom_nodate, RUNG 2</text>
+        <text class="b6bL" x="46" y="262">Partition filter rung: $11.70 → $15.06 a month</text>
+        <text class="b6bS" x="46" y="284">modelled list price; only the cohort chart changes</text>
+        <text class="b6bA" x="466" y="238">SAME BREAK, RUNG 3</text>
+        <text class="b6bL" x="466" y="262">With the freshness cache: $7.98 → $10.43</text>
+        <text class="b6bS" x="466" y="284">a cache cannot shrink a query that reads it all</text>
+
+        <text class="b6bS" x="30" y="334">Constructed: 18 months of history, Kettle defaults (10 viewers a day, 4 charts a page, 12-hour freshness).</text>
+        <text class="b6bS" x="30" y="352">Bench canon (Builder session 8); BigQuery price as read on 13 December 2026, re-verify.</text>
+      </svg>
+      <figcaption>🔍 Click to zoom - one chart without date parameters reads the whole history on every refresh, and the whole report's bill moves</figcaption>
+    </figure>
+
+    <details class="card">
+      <summary><span class="mode live">Live</span>The checkbox, and what it can and cannot do<span class="mini">3 min</span><span class="caret">▶</span></summary>
+      <div class="body">
+        <p>For a table data source, the partitioned-tables page gives you one switch: "select the <strong>Use</strong> <em>fieldname</em> <strong>as date range dimension</strong> checkbox (where <em>fieldname</em> is the name of the partition field in the BigQuery table)". For Kettle that reads "Use event_date as date range dimension". If the table does not require a partition filter, the option "is cleared by default". Ticked, every chart on the source uses <code>event_date</code> as its date range dimension, and "Charts using this data source will always have a Default date range filter applied. You can apply a custom date range, or you can use the Auto option to filter for the last 28 days." If the BigQuery table requires a partition filter, the checkbox "is automatically selected and can't be cleared".</p>
+        <p>Two limits on the same page. "Data Studio supports date partitions only when the Partition by option in BigQuery is set to DAY." A table partitioned by month or hour does not get the checkbox treatment. And a custom query has no checkbox at all: you bring the date filter yourself, with the parameters from Part 1.</p>
+      </div>
+    </details>
+
+    <details class="card">
+      <summary><span class="mode self">Self-study</span>Sharded tables and the cohort's design choice<span class="mini">3 min</span><span class="caret">▶</span></summary>
+      <div class="body">
+        <p>The raw Firebase export in <code>analytics_412000042</code> is not partitioned; it is one table a day, <code>events_YYYYMMDD</code>. The connector treats these as multi-day tables: "When you create a chart from a multi-day table, Data Studio automatically queries only the last 28 days of data." That default protects you on a plain table source. A custom query over <code>events_*</code> gets no such default; its date filter is whatever you wrote.</p>
+        <p>The cohort query has a second place where dates matter. It first finds each user's earliest <code>first_open</code>, then joins back to their events. If you filter only the events side, the first-open step still scans every day of history. If you filter both sides, a cohort only counts users whose first open falls inside the range. That second choice changes the business meaning: someone who first opened in August and came back in September drops out of a September-only view. Decide which question c10 answers, write it in the chart's title, and filter to match. Tonight's SQL filters both sides; on the September data the result matches the answer key either way.</p>
+      </div>
+    </details>
+
+    <div class="callout example">
+      <span class="ex-pill">Real world</span>
+      <p><strong>The chart nobody suspected.</strong> Constructed, on the bench. Kettle's report has twelve charts; eleven read through the partition filter. c10 began life as a custom query pasted from the console with no parameters. On the bench's partition rung the report costs $11.70 a month at list price; with that single unparameterised chart it costs $15.06. Add the freshness cache and it is $7.98 against $10.43. Nobody looks at c10 when the bill goes up, because c10 always shows the right numbers. Builder session 8 lets you break and fix it yourself; leader session 3 shows how a leader would spot it.</p>
+    </div>
+  </section>
+
+  <section class="section" id="part-3">
+    <div class="section-kicker">
+      <span class="klabel">Part 3 · covers the Extract Data connector, its limits and auto update</span>
+      <h2>Extracts: a snapshot with a row ceiling</h2>
+      <span class="tag concept">4 min live</span>
+    </div>
+    <p class="lede">An extract is the opposite of a live custom query. The Extract Data connector takes "an existing data source of any type", the fields you pick, and copies the result into Data Studio. "Once created, data requests from your report go to this snapshot, not to the underlying dataset." On BigQuery that means a chart on an extract sends BigQuery nothing; only the extraction itself queries the source. The price is two hard limits and a schedule you have to set yourself.</p>
+
+    <figure class="zoomable">
+      <svg viewBox="0 0 880 344" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Rows each extract would need, on a log scale from one thousand to one hundred million, against the 750,000-row ceiling. September aggregated, five dimensions and no user: 1,984 rows, computed. September user-level: 8,874 rows, computed. 18 months of the events extract, bench rung 4: 36,354,955 rows, far past the ceiling, truncated with 750,000 kept. 18 months of the daily_growth mart, bench rung 5: 5,952 rows.">
+        <defs>
+          <filter id="b6cSk" x="-3%" y="-3%" width="106%" height="106%"><feTurbulence type="fractalNoise" baseFrequency="0.02" numOctaves="2" seed="9" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="2.2" xChannelSelector="R" yChannelSelector="G"/></filter>
+          <marker id="b6cAr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M1 1 L9 5 L1 9" fill="none" stroke="#1B1A29" stroke-width="1.6" stroke-linecap="round"/></marker>
+        </defs>
+        <style>
+          .b6cH { font: 800 12px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #1B1A29; }
+          .b6cL { font: 600 12px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #1B1A29; }
+          .b6cS { font: 400 11px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #4A4858; }
+          .b6cA { font: 700 11px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #48448A; }
+          .b6cR { font: 700 11px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #99245A; }
+        </style>
+
+        <text class="b6cH" x="30" y="26">EXTRACT ROW CEILING AGAINST ROWS NEEDED (LOG SCALE)</text>
+
+        <g filter="url(#b6cSk)" fill="none" stroke="#1B1A29" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="300" y="56" width="31" height="28" rx="4" fill="#AECBFA"/>
+          <rect x="300" y="106" width="99" height="28" rx="4" fill="#DBDAF3"/>
+          <rect x="300" y="156" width="474" height="28" rx="4" fill="#F3A6C4"/>
+          <rect x="300" y="206" width="81" height="28" rx="4" fill="#AECBFA"/>
+        </g>
+        <g fill="none" stroke-linecap="round">
+          <path d="M300 248 L820 248" stroke="#C9C8D4" stroke-width="1.5"/>
+          <path d="M599 46 L599 248" stroke="#99245A" stroke-width="2" stroke-dasharray="6 5"/>
+        </g>
+
+        <text class="b6cL" x="30" y="68">September, aggregated</text>
+        <text class="b6cS" x="30" y="84">5 dimensions, no user (computed)</text>
+        <text class="b6cL" x="339" y="75">1,984</text>
+        <text class="b6cL" x="30" y="118">September, user-level</text>
+        <text class="b6cS" x="30" y="134">adds user_pseudo_id (computed)</text>
+        <text class="b6cL" x="407" y="125">8,874</text>
+        <text class="b6cL" x="30" y="168">18 months, events extract</text>
+        <text class="b6cR" x="30" y="184">bench rung 4: TRUNCATED, 750,000 kept</text>
+        <text class="b6cL" x="782" y="175">36,354,955</text>
+        <text class="b6cL" x="30" y="218">18 months, daily_growth mart</text>
+        <text class="b6cS" x="30" y="234">bench rung 5 (modelled)</text>
+        <text class="b6cL" x="389" y="225">5,952</text>
+
+        <text class="b6cS" x="300" y="264" text-anchor="middle">1k</text>
+        <text class="b6cS" x="404" y="264" text-anchor="middle">10k</text>
+        <text class="b6cS" x="508" y="264" text-anchor="middle">100k</text>
+        <text class="b6cS" x="612" y="264" text-anchor="middle">1M</text>
+        <text class="b6cS" x="716" y="264" text-anchor="middle">10M</text>
+        <text class="b6cS" x="820" y="264" text-anchor="middle">100M</text>
+        <text class="b6cR" x="599" y="284" text-anchor="middle">750,000-row limit: over it, the extract truncates</text>
+
+        <text class="b6cS" x="30" y="310">Rows needed per extract. A second limit: over 100 MB of data, the extract fails with an error instead.</text>
+        <text class="b6cS" x="30" y="328">Aggregate before you extract: the mart rung needs 5,952 rows where the raw events need 36,354,955.</text>
+      </svg>
+      <figcaption>🔍 Click to zoom - a user-level extract outgrows the ceiling as history piles up; an aggregated one barely moves</figcaption>
+    </figure>
+
+    <details class="card">
+      <summary><span class="mode live">Live</span>Two limits that fail in different ways<span class="mini">2 min</span><span class="caret">▶</span></summary>
+      <div class="body">
+        <p>The extract page states both. Size: "Extracted data sources can contain up to 100 MB of data. If your extract contains more than 100 MB of data, Data Studio will fail to extract and will display an error message." Rows: "Extracted data sources can contain up to 750,000 rows. If your extract contains more than 750,000 rows, Data Studio will truncate the extract."</p>
+        <p>The size limit is loud: you get an error. The row limit is quiet: you get an extract, with some rows missing, and charts that add up to less than the truth. That is why the September numbers matter. A user-level extract (date, event, platform, country, source and user) needs 8,874 rows; drop the user and it needs 1,984. Both are tiny today. On the bench, after 18 months, the events extract would need 36,354,955 rows and keeps 750,000. The page's own advice points the same way: "If the data is unaggregated, consider applying an aggregation, such as Sum, or Average, to reduce the amount of data extracted."</p>
+      </div>
+    </details>
+
+    <details class="card">
+      <summary><span class="mode self">Self-study</span>Refreshing an extract, and what the page does not say<span class="mini">2 min</span><span class="caret">▶</span></summary>
+      <div class="body">
+        <p>An extract is static: "to refresh or update the data, turn on Auto update and set an update schedule." Extracts also step outside the freshness setting you met in leader session 2: "Extracted data sources don't have a data freshness option." To re-extract by hand you edit the connection, and "You must be the data source owner to see this option."</p>
+        <p>What the documentation read does not say: which schedule options Auto update offers (daily, weekly or anything else), whether extracts are a free or a Pro feature (the extract page carries no Pro banner), how many fields an extract may hold, or what the extraction run itself costs in BigQuery. Treat those as things to check in your own account, not facts.</p>
+        <p>Dropping a field has a consequence beyond rows. An extract without <code>user_pseudo_id</code> can count events but can no longer count distinct users; a weekly active users chart needs the user column, or a custom query that counts users before the snapshot is taken.</p>
+      </div>
+    </details>
+
+    <div class="callout tip">
+      <p><strong>Pro only: report auto refresh is not extract Auto update.</strong> The page "Manage auto refresh for a report" is headed "Data Studio Pro feature": a Pro report open on a screen reloads its data on a timer. It is a different switch from an extract's Auto update, and it does not bypass caching: "An auto refresh does not trigger a cache refresh." Data Studio Pro (formerly Looker Studio Pro) is not needed for anything on this page.</p>
+    </div>
+
+    <div class="callout example">
+      <span class="ex-pill">Real world</span>
+      <p><strong>The extract that stopped growing.</strong> A constructed scene: to make the Overview page fast, an analyst extracts every event with its user ID, sets Auto update and moves on. For months it is perfect. Then installs per day on the extract go flat while the live source keeps climbing. No error was ever shown; the extract passed 750,000 rows and was truncated, as documented. Rebuilt from a daily summary table (the bench's rung 5 needs 5,952 rows for 18 months), it fits with room to spare.</p>
+    </div>
+  </section>
+
+  <section class="section" id="demo-1">
+    <div class="section-kicker">
+      <span class="klabel">Build-along</span>
+      <h2>The cohort query, the weekly users and an extract that fits</h2>
+      <span class="tag demo">★ 22 min · everyone builds</span>
+    </div>
+    <p class="lede">Road A needs BigQuery, because custom queries belong to the BigQuery connector: two custom query data sources on <code>events_flat</code>, both following the report's date range. Road B works for everyone on the CSV you uploaded in session 1 (<code>teaclub_events_mart.csv</code>, 9,122 rows, constructed, in the repository's <a href="https://github.com/phoebefu6/learn-data-studio-with-phoebe/tree/main/materials/data">data folder ↗</a>): the same weekly users through a date range control, then an extract of the aggregated fields. Road B cannot build the cohort; the answer key shows you what it would say. All steps are as documented.</p>
+
+    <figure class="zoomable">
+      <svg viewBox="0 0 880 344" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Schematic, as documented, not a screenshot. Road A, BigQuery: a CUSTOM QUERY data source with your billing project and the start and end date parameters enabled, giving two data sources, weekly active users and the cohort query for chart c10. Road B, CSV upload: the Tea Club events source with a Week calculated field using DATETIME_TRUNC on event_date with ISOWEEK, then an Extract Data source with five dimensions and one metric, 1,984 rows of the 750,000 allowed, with no user column so no distinct users. Both arrive at the answer key: 17 to 30 September active users 2026-W38 426, W39 650, W40 408; cohort week of 31 August weeks 0 to 4: 187, 163, 108, 89, 30; cohort week of 7 September weeks 0 to 2: 203, 182, 135.">
+        <defs>
+          <filter id="b6dSk" x="-3%" y="-3%" width="106%" height="106%"><feTurbulence type="fractalNoise" baseFrequency="0.02" numOctaves="2" seed="3" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="2.2" xChannelSelector="R" yChannelSelector="G"/></filter>
+          <marker id="b6dAr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M1 1 L9 5 L1 9" fill="none" stroke="#1B1A29" stroke-width="1.6" stroke-linecap="round"/></marker>
+        </defs>
+        <style>
+          .b6dH { font: 800 12px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #1B1A29; }
+          .b6dL { font: 600 12px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #1B1A29; }
+          .b6dS { font: 400 11px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #4A4858; }
+          .b6dA { font: 700 11px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #48448A; }
+          .b6dR { font: 700 11px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #99245A; }
+        </style>
+
+        <text class="b6dH" x="30" y="26">TWO ROADS TO THE SAME ANSWER KEY (SCHEMATIC, AS DOCUMENTED; NOT A SCREENSHOT)</text>
+
+        <g filter="url(#b6dSk)" fill="none" stroke="#1B1A29" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="30" y="50" width="230" height="110" rx="12" fill="#EAF1FE"/>
+          <rect x="290" y="50" width="230" height="110" rx="12" fill="#FFFFFF"/>
+          <rect x="30" y="190" width="230" height="110" rx="12" fill="#F5F4FC"/>
+          <rect x="290" y="190" width="230" height="110" rx="12" fill="#FFFFFF"/>
+          <rect x="560" y="50" width="290" height="250" rx="14" fill="#F5F4FC"/>
+          <path d="M260 105 L286 105" marker-end="url(#b6dAr)"/>
+          <path d="M520 105 L556 105" marker-end="url(#b6dAr)"/>
+          <path d="M260 245 L286 245" marker-end="url(#b6dAr)"/>
+          <path d="M520 245 L556 245" marker-end="url(#b6dAr)"/>
+        </g>
+
+        <text class="b6dA" x="46" y="74">ROAD A · BIGQUERY</text>
+        <text class="b6dL" x="46" y="96">CUSTOM QUERY source</text>
+        <text class="b6dS" x="46" y="116">Billing Project: yours</text>
+        <text class="b6dS" x="46" y="132">Parameters: start, end on</text>
+
+        <text class="b6dA" x="306" y="74">TWO DATA SOURCES</text>
+        <text class="b6dL" x="306" y="96">weekly active users</text>
+        <text class="b6dS" x="306" y="116">cohort query (chart c10)</text>
+        <text class="b6dS" x="306" y="132">range follows the control</text>
+
+        <text class="b6dA" x="46" y="214">ROAD B · CSV UPLOAD</text>
+        <text class="b6dL" x="46" y="236">Tea Club events source</text>
+        <text class="b6dS" x="46" y="256">Week = DATETIME_TRUNC(</text>
+        <text class="b6dS" x="46" y="272">  event_date, ISOWEEK)</text>
+
+        <text class="b6dA" x="306" y="214">EXTRACT DATA</text>
+        <text class="b6dL" x="306" y="236">5 dimensions + 1 metric</text>
+        <text class="b6dS" x="306" y="256">1,984 rows of 750,000</text>
+        <text class="b6dR" x="306" y="272">no user: no distinct users</text>
+
+        <text class="b6dA" x="576" y="74">ANSWER KEY (DuckDB 1.5.3)</text>
+        <text class="b6dL" x="576" y="98">17 to 30 Sep, active users</text>
+        <text class="b6dS" x="576" y="116">2026-W38   426</text>
+        <text class="b6dS" x="576" y="132">2026-W39   650</text>
+        <text class="b6dS" x="576" y="148">2026-W40   408</text>
+        <text class="b6dL" x="576" y="174">Cohort, week of 31 Aug</text>
+        <text class="b6dS" x="576" y="192">weeks 0-4: 187, 163, 108, 89, 30</text>
+        <text class="b6dL" x="576" y="218">Cohort, week of 7 Sep</text>
+        <text class="b6dS" x="576" y="236">weeks 0-2: 203, 182, 135</text>
+        <text class="b6dR" x="576" y="262">Road B checks the weekly users</text>
+        <text class="b6dR" x="576" y="278">and the extract; not the cohort</text>
+
+        <text class="b6dS" x="30" y="326">A cohort needs each user's first open, which only a query can find; that is why c10 is a custom query.</text>
+      </svg>
+      <figcaption>🔍 Click to zoom - road A asks BigQuery for exactly the days in view; road B snapshots what it needs and stays far under the ceiling</figcaption>
+    </figure>
+
+    <div class="steps">
+      <div class="step">
+        <p><strong>Road A: create the weekly active users data source.</strong> Click <strong>Create</strong> and select <strong>Data source</strong>, choose the <strong>BigQuery</strong> connector, then <strong>CUSTOM QUERY</strong>. Pick your billing project (on your own project, replace <code>kettle-teaclub-prod</code> below with <code>teaclub-sandbox-&lt;you&gt;</code>; if the connector asks for billing, see session 1's disagreement and take road B). Paste the SQL. In the <strong>Parameters</strong> section of the connection panel, enable the date range parameters. Connect, and name it "Tea Club weekly users (custom query)".</p>
+        <div class="prompt-box good"><span class="label">★ Paste: weekly active users, GoogleSQL</span>SELECT
+  FORMAT_DATE('%G-W%V', event_date) AS iso_week,
+  COUNT(DISTINCT user_pseudo_id) AS active_users
+FROM `kettle-teaclub-prod.teaclub_mart.events_flat`
+WHERE event_date BETWEEN PARSE_DATE('%Y%m%d', @DS_START_DATE)
+                     AND PARSE_DATE('%Y%m%d', @DS_END_DATE)
+GROUP BY iso_week
+ORDER BY iso_week</div>
+      </div>
+      <div class="step">
+        <p><strong>Road A: the cohort data source for c10.</strong> Same steps, a second custom query, parameters enabled, named "Tea Club weekly cohort (custom query)". Weeks start on Monday here (<code>WEEK(MONDAY)</code>), matching the answer key.</p>
+        <div class="prompt-box good"><span class="label">★ Paste: weekly cohort, GoogleSQL, both sides filtered</span>WITH first_open AS (
+  SELECT user_pseudo_id, MIN(event_date) AS d0
+  FROM `kettle-teaclub-prod.teaclub_mart.events_flat`
+  WHERE event_name = 'first_open'
+    AND event_date BETWEEN PARSE_DATE('%Y%m%d', @DS_START_DATE)
+                       AND PARSE_DATE('%Y%m%d', @DS_END_DATE)
+  GROUP BY user_pseudo_id
+)
+SELECT
+  DATE_TRUNC(f.d0, WEEK(MONDAY)) AS cohort_week,
+  DIV(DATE_DIFF(e.event_date, DATE_TRUNC(f.d0, WEEK(MONDAY)), DAY), 7) AS week_offset,
+  COUNT(DISTINCT e.user_pseudo_id) AS users
+FROM first_open AS f
+JOIN `kettle-teaclub-prod.teaclub_mart.events_flat` AS e
+  USING (user_pseudo_id)
+WHERE e.event_date BETWEEN PARSE_DATE('%Y%m%d', @DS_START_DATE)
+                       AND PARSE_DATE('%Y%m%d', @DS_END_DATE)
+GROUP BY cohort_week, week_offset
+ORDER BY cohort_week, week_offset</div>
+      </div>
+      <div class="step">
+        <p><strong>Road A: put both on the Retention page.</strong> Add a date range control. A table on the weekly users source (<code>iso_week</code>, <code>active_users</code>); set the control to 17 to 30 September 2026. A table on the cohort source (<code>cohort_week</code>, <code>week_offset</code>, <code>users</code>); for the cohort check, set the control to 1 to 30 September 2026. Change the range and both tables re-query: that is the parameters at work.</p>
+      </div>
+      <div class="step">
+        <p><strong>Road B: the weekly users from the CSV.</strong> On your "Tea Club events" source, add a calculated field <code>Week</code> with the formula <code>DATETIME_TRUNC(event_date, ISOWEEK)</code> ("ISO weeks begin on Monday", per the function page). Add a table with dimension <code>Week</code> and metric <code>user_pseudo_id</code> with aggregation Count Distinct, plus a date range control set to 17 to 30 September 2026. The three rows are the weeks starting 14, 21 and 28 September, which are 2026-W38, W39 and W40. The first and last are partial weeks, cut by the range.</p>
+      </div>
+      <div class="step">
+        <p><strong>Road B: the extract.</strong> As documented: <strong>Create</strong>, then <strong>Data Source</strong>; in the connectors list select <strong>Extract Data.</strong>; select "Tea Club events"; add <code>event_date</code>, <code>event_name</code>, <code>platform</code>, <code>country</code> and <code>traffic_source</code> as dimensions and Record Count as the metric (click <strong>Add</strong> or drag them); leave the date range covering September; rename it from <strong>Untitled Data Source</strong> to "Tea Club events extract (Sept)"; click <strong>SAVE AND EXTRACT</strong>. Leave <strong>Auto update</strong> off: an uploaded CSV does not change unless you upload again.</p>
+      </div>
+      <div class="step">
+        <p><strong>Check against the answer key.</strong> Computed in DuckDB 1.5.3 on the same file, trimmed. DuckDB stands in for BigQuery here: <code>strptime('20260917', '%Y%m%d')</code> plays the part of <code>PARSE_DATE('%Y%m%d', @DS_START_DATE)</code>, and DuckDB's <code>date_trunc('week')</code> starts on Monday, like <code>WEEK(MONDAY)</code> and <code>ISOWEEK</code>.</p>
+        <div class="prompt-box good"><span class="label">★ Computed in DuckDB 1.5.3 on the same file (trimmed)</span>Date range 20260917 .. 20260930:
+iso_week | active_users
+2026-W38 | 426
+2026-W39 | 650
+2026-W40 | 408
+
+Weekly cohort custom query (first_open week x weeks since, Monday weeks), first 8 rows:
+cohort_week | week_offset | users
+2026-08-31  | 0           | 187
+2026-08-31  | 1           | 163
+2026-08-31  | 2           | 108
+2026-08-31  | 3           | 89
+2026-08-31  | 4           | 30
+2026-09-07  | 0           | 203
+2026-09-07  | 1           | 182
+2026-09-07  | 2           | 135
+
+Extract sizes for September: a user-level extract (date, event, platform, country, source, user) needs 8874 rows; an aggregated one (no user) needs 1984 rows. Limit 750,000 rows.</div>
+        <p>Your weekly users table should read 426, 650 and 408 on either road. The cohort table (road A) should open with 187, 163, 108, 89, 30 for the week of 31 August. A table on the extract with the five dimensions holds 1,984 rows. The documentation read does not say whether Record Count inside an extract counts the original events or the extracted rows, so check its total against 9,122 before you put it on a page.</p>
+      </div>
+    </div>
+
+    <div class="prompt-box bad"><span class="label">✗ The custom query that ignores the date control</span>SELECT DATE_TRUNC(event_date, WEEK(MONDAY)) AS week,
+       COUNT(DISTINCT user_pseudo_id) AS active_users
+FROM `kettle-teaclub-prod.teaclub_mart.events_flat`
+GROUP BY week
+-- no @DS_START_DATE / @DS_END_DATE: every partition, every refresh
+-- the date control still filters the chart, but BigQuery has already read it all
+-- bench break custom_nodate: $11.70 -&gt; $15.06 a month on the partition rung</div>
+
+    <div class="callout tip">
+      <p><strong>Test the SQL in the BigQuery console with fixed strings first.</strong> Replace the parameters with <code>'20260917'</code> and <code>'20260930'</code>, read the bytes the console says it will process, then try a range twice as long. If the bytes do not change, your filter is not reaching the partitions. Only then paste it into the custom query box with the parameters back in.</p>
+    </div>
+  </section>
+
+  <section class="section" id="exercise">
+    <div class="section-kicker">
+      <span class="klabel">Homework</span>
+      <h2>Before session 7</h2>
+      <span class="tag exercise">30 min</span>
+    </div>
+    <ol>
+      <li><strong>Break the range on purpose.</strong> Swap <code>BETWEEN</code> for the help page's <code>&gt;</code> and <code>&lt;</code>, set the control to one day, and write down what the table shows and why.</li>
+      <li><strong>Decide what c10 means.</strong> Remove the date filter from the <code>first_open</code> step only, and write one sentence on who counts as a cohort under each version. Put the version you keep into the chart title.</li>
+      <li><strong>Find your queries (road A).</strong> In BigQuery's job history, filter on the label <code>requestor:looker_studio</code> and find the custom query jobs your Retention page sent. Note the bytes processed for a one-week and a one-month range.</li>
+      <li><strong>Plan the 18-month extract.</strong> For the extract you built, list the fields that make each row unique and estimate how its row count grows with months of history. Would it ever reach 750,000? What would you aggregate first?</li>
+    </ol>
+  </section>
+
+  <section class="section" id="quiz">
+    <div class="section-kicker">
+      <span class="klabel">Check yourself</span>
+      <h2>Three questions</h2>
+    </div>
+    <p>Clear all three and builder session 6 gets stamped in your passport.</p>
+
+    <div class="quiz-q" data-answer="1">
+      <p class="qtext">1 · In a BigQuery custom query, what does <code>@DS_START_DATE</code> hold when the report's range starts on 17 September 2026?</p>
+      <button class="qopt" type="button">A · A DATE value, ready to compare with event_date</button>
+      <button class="qopt" type="button">B · The text string 20260917, which you convert with PARSE_DATE('%Y%m%d', @DS_START_DATE)</button>
+      <button class="qopt" type="button">C · A Unix timestamp in seconds</button>
+      <button class="qopt" type="button">D · Nothing, unless the data source has "Use event_date as date range dimension" ticked</button>
+      <p class="qwhy">"Data Studio passes all parameter values as text strings." The page's own example converts them with <code>PARSE_DATE('%Y%m%d', @DS_START_DATE)</code>. The parameters must also be enabled "In the Parameters section of the connection panel" and typed in uppercase; the partition checkbox belongs to table data sources, not custom queries.</p>
+    </div>
+
+    <div class="quiz-q" data-answer="3">
+      <p class="qtext">2 · An extract you set up needs 900,000 rows and its data is well under 100 MB. What happens?</p>
+      <button class="qopt" type="button">A · The extract fails and shows an error message</button>
+      <button class="qopt" type="button">B · Data Studio splits it into two extracts</button>
+      <button class="qopt" type="button">C · The charts fall back to the live BigQuery source</button>
+      <button class="qopt" type="button">D · Data Studio truncates the extract, so charts on it can quietly show less than the truth</button>
+      <p class="qwhy">"If your extract contains more than 750,000 rows, Data Studio will truncate the extract." The error message belongs to the other limit: over 100 MB, "Data Studio will fail to extract and will display an error message." Aggregate before you extract.</p>
+    </div>
+
+    <div class="quiz-q" data-answer="0">
+      <p class="qtext">3 · What does ticking "Use event_date as date range dimension" do on a BigQuery table data source?</p>
+      <button class="qopt" type="button">A · Makes event_date the date range dimension for every chart on the source, so the report's date range filters the DAY partitions</button>
+      <button class="qopt" type="button">B · Adds @DS_START_DATE and @DS_END_DATE to every custom query</button>
+      <button class="qopt" type="button">C · Partitions the BigQuery table by event_date</button>
+      <button class="qopt" type="button">D · Nothing until you turn on Auto update</button>
+      <p class="qwhy">Ticked, "Data Studio automatically uses the partition field as the Date Range Dimension for charts that are based on this data source." It is cleared by default unless the table requires a partition filter, it works only when the table is partitioned by DAY, and it does not touch custom queries or create partitions.</p>
+    </div>
+
+    <p class="quiz-score"></p>
+  </section>
+
+  <section class="section" id="official">
+    <div class="section-kicker">
+      <span class="klabel">Sources covered</span>
+      <h2>What this session teaches, and where it came from</h2>
+    </div>
+    <div class="covered">
+      <div class="covered-row"><span class="status pill solid">✓</span><span class="name">The three standard parameters, enabling them, uppercase names, text strings, PARSE_DATE example, custom parameters</span><span class="note">Use parameters in a custom query, Data Studio Help (docs.cloud.google.com/data-studio/use-parameters-in-a-custom-query), read 13 December 2026</span></div>
+      <div class="covered-row"><span class="status pill solid">✓</span><span class="name">CUSTOM QUERY option, Billing Project setting, test in the console first, multi-day tables default to the last 28 days</span><span class="note">Connect to Google BigQuery, Data Studio Help (docs.cloud.google.com/data-studio/connect-to-google-bigquery), read 13 December 2026</span></div>
+      <div class="covered-row"><span class="status pill solid">✓</span><span class="name">Use fieldname as date range dimension: cleared by default, forced by a required partition filter, DAY partitions only</span><span class="note">Connect to BigQuery partitioned tables, Data Studio Help (docs.cloud.google.com/data-studio/connect-to-bq-partitioned-tables), read 13 December 2026</span></div>
+      <div class="covered-row"><span class="status pill solid">✓</span><span class="name">Extract Data steps, 750,000 rows (truncates), 100 MB (fails), Auto update, owner-only re-extract</span><span class="note">Extract data for faster performance, Data Studio Help (docs.cloud.google.com/data-studio/extract-data-for-faster-performance), read 13 December 2026</span></div>
+      <div class="covered-row"><span class="status pill solid">✓</span><span class="name">Requests go to the snapshot; extracts have no data freshness option</span><span class="note">Improve performance, Data Studio Help (docs.cloud.google.com/data-studio/improve-performance), read 13 December 2026</span></div>
+      <div class="covered-row"><span class="status pill solid">✓</span><span class="name">Report auto refresh: Pro only, does not trigger a cache refresh</span><span class="note">Manage auto refresh for a report, Data Studio Help (docs.cloud.google.com/data-studio/manage-auto-refresh-for-a-report), read 13 December 2026</span></div>
+      <div class="covered-row"><span class="status pill solid">✓</span><span class="name">DATETIME_TRUNC with ISOWEEK, weeks beginning Monday</span><span class="note">DATETIME_TRUNC, Data Studio Help (docs.cloud.google.com/data-studio/datetimetrunc), read 13 December 2026</span></div>
+      <div class="covered-row"><span class="status pill light">◐</span><span class="name">Extract schedule options, extract tier, field limit, Record Count inside an extract</span><span class="note">The documentation read does not say; taught as unknowns to check in your own account</span></div>
+      <div class="covered-row"><span class="status pill light">◐</span><span class="name">custom_nodate break and the 18-month extract rows</span><span class="note">Modelled on the Builder session 8 bench; constructed tables scaled up; BigQuery price as read on 13 December 2026, re-verify</span></div>
+      <div class="covered-row"><span class="status pill light">◐</span><span class="name">The Tea Club data, weekly users, cohort rows and extract sizes</span><span class="note">Constructed data; values computed in DuckDB 1.5.3 on the same file; the Data Studio steps are as documented, not screenshots</span></div>
+    </div>
+    <p class="mono" style="margin-top:14px">Every fact on this page, and its verification tier, is recorded in the course's source map.</p>
+  </section>
+
+  <section class="cheat" id="cheatsheet">
+    <h3>Builder session 6 cheat sheet <span>· pin this</span></h3>
+    <div class="grid-2">
+      <div class="cheat-item"><b>Three parameters</b><span>@DS_START_DATE, @DS_END_DATE, @DS_USER_EMAIL. Enable them in Parameters; type them in uppercase.</span></div>
+      <div class="cheat-item"><b>Text, not dates</b><span>PARSE_DATE('%Y%m%d', @DS_START_DATE). Use BETWEEN so both ends of the range count.</span></div>
+      <div class="cheat-item"><b>Partition checkbox</b><span>"Use event_date as date range dimension": table sources only, cleared by default, DAY partitions only.</span></div>
+      <div class="cheat-item"><b>No parameters, no savings</b><span>custom_nodate on the bench: $11.70 → $15.06 (rung 2), $7.98 → $10.43 (rung 3).</span></div>
+      <div class="cheat-item"><b>Extract limits</b><span>Over 750,000 rows truncates quietly; over 100 MB fails loudly. Aggregate first.</span></div>
+      <div class="cheat-item"><b>Answer key</b><span>W38 426, W39 650, W40 408; cohort 187, 163, 108, 89, 30; extract 1,984 rows (8,874 with users).</span></div>
+    </div>
+  </section>
+
+  <div class="callout next">
+    <span class="nx-pill">Next session</span>
+    <p>Sharing, scheduling and embedding. Owner's against viewer's credentials, the share dialog, a scheduled email, an embedded report, and @DS_USER_EMAIL turned into row-level access on a constructed access table, with the Pro deltas named.</p>
+  </div>
+
+  <footer class="pagefoot">
+    <span>Builder session 6 of 8 · learn-data-studio-with-phoebe · by Phoebe Fu &nbsp;·&nbsp; 📚 <a href="https://phoebefu6.github.io/learn-with-phoebe/">Learn with Phoebe ↗</a></span>
+    <span><a href="b5-blending-without-wrong-numbers.html">← Previous: Blending without wrong numbers</a> &nbsp;·&nbsp; <a href="b7-sharing-scheduling-and-embedding.html">Next: Sharing, scheduling and embedding →</a></span>
+  </footer>
+
+</main>
+
+<script src="../assets/app.js?v=1"></script>
+</body>
+</html>

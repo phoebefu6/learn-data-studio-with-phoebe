@@ -1,0 +1,513 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<!-- social:start -->
+<meta name="description" content="Fourteen sessions on Data Studio for data and AI teams: reports and data sources, who owns them, what a dashboard costs on BigQuery, credentials and sharing, AI in reports, calculated fields, blending, custom queries and extracts, with a bench that prices a real-shaped report rung by rung.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Learn with Phoebe">
+<meta property="og:title" content="Data Studio for Data &amp; AI Teams - Learn with Phoebe">
+<meta property="og:description" content="A constructed 12-chart report on BigQuery costs $57.82 a month as a raw custom query and $0.38 on a pre-aggregated mart. The bench shows which fix moved it, and which habit undoes it.">
+<meta property="og:url" content="https://phoebefu6.github.io/learn-data-studio-with-phoebe/">
+<meta property="og:image" content="https://phoebefu6.github.io/learn-data-studio-with-phoebe/assets/og-cover.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Data Studio for Data &amp; AI Teams - Learn with Phoebe">
+<meta name="twitter:description" content="Free Data Studio, from the first scorecard to a bench that prices every chart's query.">
+<meta name="twitter:image" content="https://phoebefu6.github.io/learn-data-studio-with-phoebe/assets/og-cover.png">
+<!-- social:end -->
+<title>Learn Data Studio with Phoebe</title>
+<link rel="stylesheet" href="assets/style.css?v=1">
+<style>
+
+  .stats-row { display: flex; gap: 2.4rem; margin-top: 1.5rem; flex-wrap: wrap; }
+  .stat b { display: block; font-size: 2.1rem; font-weight: 800; line-height: 1.05; font-variant-numeric: tabular-nums; }
+  .stat span { font-size: .72rem; opacity: 1; text-transform: uppercase; letter-spacing: .09em; font-weight: 600; }
+
+  .course-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(17rem, 1fr)); gap: 1rem; margin-top: 1.5rem; }
+  .course-card {
+    border: 1px solid var(--hairline);
+    border-top: 4px solid var(--diff, var(--indigo));
+    border-radius: var(--radius);
+    padding: 1.2rem 1.3rem 1.1rem;
+    display: flex;
+    flex-direction: column;
+    gap: .5rem;
+    text-decoration: none;
+    color: var(--ink);
+    background: #fff;
+    transition: box-shadow .15s ease, border-color .15s ease, transform .15s ease;
+    position: relative;
+  }
+  .course-card:hover { border-color: var(--indigo-soft); border-top-color: var(--diff, var(--indigo)); box-shadow: 0 8px 28px rgba(var(--shadow-rgb),.16); transform: translateY(-3px); }
+  .course-card .cicon { font-size: 1.7rem; line-height: 1; }
+  .course-card .cnum { font-size: .72rem; font-weight: 700; color: var(--indigo); text-transform: uppercase; letter-spacing: .1em; }
+  .course-card h3 { font-size: 1.05rem; font-weight: 800; line-height: 1.3; }
+  .course-card p { font-size: .85rem; color: var(--muted); flex: 1; }
+  .course-card .meta { display: flex; gap: .4rem; flex-wrap: wrap; }
+
+  .diff-legend { display: flex; gap: 1rem; margin-top: 1.6rem; font-size: .74rem; color: var(--muted); font-weight: 600; flex-wrap: wrap; }
+  .diff-legend i { display: inline-block; width: .85rem; height: .35rem; border-radius: 999px; margin-right: .35rem; vertical-align: middle; }
+
+  .paths { margin-top: 2.6rem; }
+  .paths h2 { font-size: 1.3rem; font-weight: 800; margin-bottom: .3rem; }
+  .paths .plede { color: var(--muted); font-size: .92rem; margin-bottom: .8rem; }
+  .path { display: flex; gap: .55rem; align-items: center; padding: .75rem 0; border-bottom: .5px solid var(--hairline); flex-wrap: wrap; }
+  .path:last-child { border-bottom: none; }
+  .path b { min-width: 15.5rem; font-size: .9rem; }
+  .path .pstep { background: var(--indigo-50); color: var(--indigo-deep); border-radius: 999px; padding: .16rem .68rem; font-weight: 700; font-size: .8rem; text-decoration: none; transition: all .12s ease; }
+  .path .pstep:hover { background: var(--indigo); color: #fff; }
+  .path .parr { color: var(--muted); font-weight: 700; }
+
+  .mm-section { margin-top: 1.6rem; }
+  .mm-section h2 { font-size: 1.3rem; font-weight: 800; margin-bottom: .2rem; }
+  .mm-section .mm-lede { color: var(--muted); font-size: .92rem; margin-bottom: .4rem; }
+  .mm-wrap { border: 1px solid var(--hairline); border-radius: var(--radius); background: linear-gradient(180deg, #fff, var(--indigo-50)); padding: .6rem; overflow-x: auto; }
+  .mm-svg { width: 100%; height: auto; display: block; max-width: 60rem; margin: 0 auto; min-width: 34rem; }
+  .mm-link { cursor: pointer; text-decoration: none; }
+  .mm-node rect { transition: opacity .15s ease, filter .15s ease; }
+  .mm-node text { pointer-events: none; }
+  .mm-link:hover .mm-node rect { filter: brightness(1.06); }
+  .mm-edge { transition: opacity .15s ease; }
+  .bench-link { margin-top: 1rem; }
+  .bench-link a { display: inline-block; font-weight: 800; color: var(--indigo-deep); background: var(--amber-50); border: 1.5px solid var(--amber); border-radius: 999px; padding: .35rem 1rem; text-decoration: none; }
+  .bench-link a:hover { background: var(--amber); color: var(--ink); }
+</style>
+</head>
+<body>
+
+<header class="masthead">
+  <div class="wrap">
+    <div class="eyebrow">Learn with Phoebe · Data Visualisation</div>
+    <h1>Data Studio for <span class="accent">Data &amp; AI Teams</span></h1>
+    <p class="sub">Data Studio is the free report builder most teams already use, and the one nobody budgets for: every chart on a live BigQuery source is a query, and every report belongs to the person who built it. Six leader sessions cover ownership, cost, credentials and AI with no account and no build. Eight builder sessions use free Data Studio and a CSV upload anyone can do, and end on a bench that prices a 12-chart report rung by rung. Data Studio was called Looker Studio until April 2026; same product, same reports.</p>
+    <div class="stats-row">
+      <div class="stat"><b data-count="14">14</b><span>sessions, two tracks</span></div>
+      <div class="stat"><b data-count="12">12</b><span>charts on the bench</span></div>
+      <div class="stat"><b data-count="5">5</b><span>rungs on the bill ladder</span></div>
+      <div class="stat"><b data-count="7">7</b><span>answer keys computed</span></div>
+      <div class="stat"><b data-count="45">45</b><span>min per session</span></div>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <section class="section">
+    <div class="paths" style="margin-top:0">
+      <h2>Leader track 🧭 <span style="font-size:.85rem;font-weight:600;color:var(--muted)">· six sessions, no build, no account</span></h2>
+      <p class="plede">For data, analytics and business leaders whose teams live in dashboards. Who owns each report, where its numbers come from, what it costs to view, whose login it runs on, what the AI features see, and how to run a report estate that outlives the people who built it.</p>
+    </div>
+
+    <div class="course-grid">
+      <a class="course-card" href="courses/a1-reports-data-sources-and-owners.html" style="--diff:#34D399">
+        <span class="cicon">🗂️</span>
+        <span class="cnum">Leader session 1 · start here</span>
+        <h3>Reports, data sources and who owns them</h3>
+        <p>Free Data Studio, Pro and Looker told apart; reports, data sources and connectors; and who owns each one when its creator leaves.</p>
+        <span class="meta"><span class="pill amber">▶ Start here</span></span>
+      </a>
+      <a class="course-card" href="courses/a2-where-the-numbers-come-from.html" style="--diff:#34D399">
+        <span class="cicon">🔎</span>
+        <span class="cnum">Leader session 2</span>
+        <h3>Where a dashboard&#x27;s numbers come from</h3>
+        <p>Live connections, extracts and uploads; what data freshness really caches; and why one shared data source beats five copies of a field.</p>
+      </a>
+      <a class="course-card" href="courses/a3-what-a-dashboard-costs.html" style="--diff:#FBBF24">
+        <span class="cicon">🧾</span>
+        <span class="cnum">Leader session 3</span>
+        <h3>What a dashboard costs</h3>
+        <p>Every chart on a live BigQuery source is a query: viewers, filters and freshness multiply it. A mini bill prices one revenue scorecard.</p>
+      </a>
+      <a class="course-card" href="courses/a4-whose-credentials-whose-data.html" style="--diff:#FBBF24">
+        <span class="cicon">🔐</span>
+        <span class="cnum">Leader session 4</span>
+        <h3>Whose credentials, whose data</h3>
+        <p>Owner&#x27;s against viewer&#x27;s credentials, filter by email, public links that expose data sources, and Pro team workspaces.</p>
+      </a>
+      <a class="course-card" href="courses/a5-ai-in-reports.html" style="--diff:#FB923C">
+        <span class="cicon">🤖</span>
+        <span class="cnum">Leader session 5</span>
+        <h3>AI in reports</h3>
+        <p>Gemini in Data Studio (Pro, in Preview) and Conversational Analytics on BigQuery data agents: what each sees, costs and needs.</p>
+      </a>
+      <a class="course-card" href="courses/a6-running-reporting-well.html" style="--diff:#F87171">
+        <span class="cicon">🛡️</span>
+        <span class="cnum">Leader session 6</span>
+        <h3>Running reporting well</h3>
+        <p>A report catalogue, a retirement rule, an ownership hand-over and a scorecard for the Tea Club reporting estate.</p>
+        <span class="meta"><span class="pill amber">the leader capstone</span></span>
+      </a>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="paths" style="margin-top:0">
+      <h2>Builder track 🔬 <span style="font-size:.85rem;font-weight:600;color:var(--muted)">· eight sessions, free Data Studio, a CSV upload</span></h2>
+      <p class="plede">Builders work in free Data Studio on the constructed Tea Club data, uploaded as CSV files or loaded into a BigQuery sandbox. Every build-along works on the CSV route. Each one comes with an answer key computed in DuckDB on the same files, so your chart has a number to match; Pro-only features are marked where they appear.</p>
+    </div>
+
+    <div class="course-grid">
+      <a class="course-card" href="courses/b1-first-report-on-tea-club.html" style="--diff:#34D399">
+        <span class="cicon">🧱</span>
+        <span class="cnum">Builder session 1 · start here</span>
+        <h3>First report on Tea Club</h3>
+        <p>Connect through BigQuery, a CSV upload or a Google Sheet, read the fields panel, and build four scorecards with a computed answer key.</p>
+        <span class="meta"><span class="pill amber">▶ Start here</span></span>
+      </a>
+      <a class="course-card" href="courses/b2-fields-and-calculated-fields.html" style="--diff:#34D399">
+        <span class="cicon">🧮</span>
+        <span class="cnum">Builder session 2</span>
+        <h3>Fields and calculated fields</h3>
+        <p>Dimensions and metrics, types and aggregation, CASE for a Market field, and the ratio that goes wrong when it is averaged.</p>
+      </a>
+      <a class="course-card" href="courses/b3-charts-that-answer-one-question.html" style="--diff:#FBBF24">
+        <span class="cicon">📊</span>
+        <span class="cnum">Builder session 3</span>
+        <h3>Charts that answer one question</h3>
+        <p>Scorecard, time series, table and bar chart set up to answer one question each, with the limits that bite and the numbers to match.</p>
+      </a>
+      <a class="course-card" href="courses/b4-filters-controls-and-parameters.html" style="--diff:#FBBF24">
+        <span class="cicon">🎚️</span>
+        <span class="cnum">Builder session 4</span>
+        <h3>Filters, controls and parameters</h3>
+        <p>Date range and drop-down controls, cross-filtering, filter properties at three levels, and a parameter that drives a daily target.</p>
+      </a>
+      <a class="course-card" href="courses/b5-blending-without-wrong-numbers.html" style="--diff:#FB923C">
+        <span class="cicon">🔗</span>
+        <span class="cnum">Builder session 5</span>
+        <h3>Blending without wrong numbers</h3>
+        <p>Join types, how each source is aggregated before the join, the fan-out that doubles installs, and cost per install done right.</p>
+      </a>
+      <a class="course-card" href="courses/b6-custom-queries-and-extracts.html" style="--diff:#FB923C">
+        <span class="cicon">⏱️</span>
+        <span class="cnum">Builder session 6</span>
+        <h3>Custom queries and extracts</h3>
+        <p>Custom SQL with @DS_START_DATE and @DS_END_DATE, partitioned tables as date range dimension, and extracts against their row limit.</p>
+      </a>
+      <a class="course-card" href="courses/b7-sharing-scheduling-and-embedding.html" style="--diff:#FB923C">
+        <span class="cicon">📮</span>
+        <span class="cnum">Builder session 7</span>
+        <h3>Sharing, scheduling and embedding</h3>
+        <p>Credential modes in practice, the share dialog, scheduled email delivery, filter by email and embedding, with what Pro adds.</p>
+      </a>
+      <a class="course-card" href="courses/b8-the-dashboard-bill-bench.html" style="--diff:#F87171">
+        <span class="cicon">🎛️</span>
+        <span class="cnum">Builder session 8</span>
+        <h3>The dashboard bill bench</h3>
+        <p>A 12-chart Tea Club report on 18 months of constructed history: five rungs from a raw custom query to a mart, five levers, three breaks.</p>
+        <span class="meta"><span class="pill amber">the builder capstone</span></span>
+      </a>
+    </div>
+    <p class="bench-link"><a href="courses/b8-the-dashboard-bill-bench.html#bench">🎛️ Open the dashboard bill bench →</a></p>
+
+    <div class="diff-legend">
+      <span><i style="background:#34D399"></i>start here</span>
+      <span><i style="background:#FBBF24"></i>foundations</span>
+      <span><i style="background:#FB923C"></i>hands-on</span>
+      <span><i style="background:#F87171"></i>advanced and capstone</span>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="paths">
+      <h2>Choose your path 🗺️</h2>
+      <p class="plede">Three doors into the same report. Each track starts at its own session 1, because knowing who owns a report decides who can fix everything else about it.</p>
+      <div class="path"><b>💼 I own the budget</b>
+        <a class="pstep" href="courses/a1-reports-data-sources-and-owners.html">L1</a>
+        <span class="parr">→</span>
+        <a class="pstep" href="courses/a3-what-a-dashboard-costs.html">L3</a>
+        <span class="parr">→</span>
+        <a class="pstep" href="courses/a6-running-reporting-well.html">L6</a>
+        <span class="parr">→</span>
+        <a class="pstep" href="courses/b8-the-dashboard-bill-bench.html">B8</a>
+        <span style="font-size:.82rem;color:var(--muted)">owners, the cost of a view, the estate, then the bench</span>
+      </div>
+      <div class="path"><b>🔐 I own the data</b>
+        <a class="pstep" href="courses/a1-reports-data-sources-and-owners.html">L1</a>
+        <span class="parr">→</span>
+        <a class="pstep" href="courses/a4-whose-credentials-whose-data.html">L4</a>
+        <span class="parr">→</span>
+        <a class="pstep" href="courses/b1-first-report-on-tea-club.html">B1</a>
+        <span class="parr">→</span>
+        <a class="pstep" href="courses/b7-sharing-scheduling-and-embedding.html">B7</a>
+        <span style="font-size:.82rem;color:var(--muted)">owners, credentials, connecting, then sharing</span>
+      </div>
+      <div class="path"><b>🧱 I build the reports</b>
+        <a class="pstep" href="courses/b1-first-report-on-tea-club.html">B1</a>
+        <span class="parr">→</span>
+        <a class="pstep" href="courses/b2-fields-and-calculated-fields.html">B2</a>
+        <span class="parr">→</span>
+        <a class="pstep" href="courses/b3-charts-that-answer-one-question.html">B3</a>
+        <span class="parr">→</span>
+        <a class="pstep" href="courses/b4-filters-controls-and-parameters.html">B4</a>
+        <span class="parr">→</span>
+        <a class="pstep" href="courses/b5-blending-without-wrong-numbers.html">B5</a>
+        <span class="parr">→</span>
+        <a class="pstep" href="courses/b6-custom-queries-and-extracts.html">B6</a>
+        <span class="parr">→</span>
+        <a class="pstep" href="courses/b8-the-dashboard-bill-bench.html">B8</a>
+        <span style="font-size:.82rem;color:var(--muted)">fields, charts, controls, blends, queries, the bench</span>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="paths" style="margin-top:0">
+      <h2>Your passport 🎫</h2>
+      <p class="plede">Clear all three quiz questions in a session and it gets stamped. Fourteen stamps across both tracks, and they live in this browser only.</p>
+    </div>
+    <div class="pp-strip"></div>
+  </section>
+
+  <section class="section">
+    <div class="paths" style="margin-top:0">
+      <h2>What is real here 🧾</h2>
+      <p class="plede">Pages about reports should be exact about which of their own numbers are documented, which are computed, and which are constructed.</p>
+    </div>
+    <table class="clean">
+      <tr><th>Claim</th><th>Status</th></tr>
+      <tr><td>Limits, menus, free and Pro features, function and parameter names</td><td>Quoted from the Data Studio help centre (the product's name since April 2026) as read on 13 December 2026, with the page named where it is used. Where two official pages disagree, both are shown. Pro features and the AI tools change often: re-verify before relying on them</td></tr>
+      <tr><td>Prices</td><td>BigQuery's on-demand price and the Pro list price as printed on Google's pages on 13 December 2026, with the date beside every use</td></tr>
+      <tr><td>Data Studio steps</td><td>As documented, drawn as schematics rather than screenshots. No screen, byte count or query time is invented</td></tr>
+      <tr><td>Answer keys</td><td>Computed in DuckDB 1.5.3 on the same constructed CSV files learners upload, with outputs pasted as printed</td></tr>
+      <tr><td>The bench</td><td>Computed in the page from the constructed tables' statistics, documented byte sizes and the published price. A Python twin recomputes every figure and the two agree. Queries per chart and cache behaviour are modelled from the documentation; the real bytes are in BigQuery's job history</td></tr>
+      <tr><td>Kettle &amp; Co and the Tea Club app</td><td>Constructed: a fictional tea brand, its app, project, people and every row. The same app is the running case of the AppsFlyer, Firebase and BigQuery courses</td></tr>
+    </table>
+  </section>
+
+  <section class="section mm-section">
+    <h2>The knowledge map 🧠</h2>
+    <p class="mm-lede">Both tracks at a glance - hover a session to spotlight its concepts, click any node to jump in.</p>
+    <div class="mm-wrap"><div id="mindmap"></div></div>
+  </section>
+
+  <footer class="pagefoot">
+    <span>learn-data-studio-with-phoebe · by Phoebe Fu &nbsp;·&nbsp; 📚 <a href="https://phoebefu6.github.io/learn-with-phoebe/">Learn with Phoebe ↗</a></span>
+    <span>Neighbours on the shelf: <a href="https://phoebefu6.github.io/learn-bigquery-with-phoebe/">BigQuery ↗</a> &nbsp;·&nbsp; <a href="https://phoebefu6.github.io/learn-dashboard-design-with-phoebe/">Dashboard design ↗</a> &nbsp;·&nbsp; <a href="https://phoebefu6.github.io/learn-business-intelligence-with-phoebe/">Business intelligence ↗</a> &nbsp;·&nbsp; <a href="https://phoebefu6.github.io/learn-firebase-with-phoebe/">Firebase ↗</a></span>
+  </footer>
+
+</main>
+
+<script>
+window.MINDMAP_DATA = {
+  "title": "Data Studio for\nData & AI Teams",
+  "centerColor": "#48448A",
+  "sessions": [
+    {
+      "label": "Owners",
+      "href": "courses/a1-reports-data-sources-and-owners.html",
+      "color": "#34D399",
+      "concepts": [
+        {
+          "label": "Free, Pro or Looker",
+          "href": "courses/a1-reports-data-sources-and-owners.html"
+        },
+        {
+          "label": "Ownership",
+          "href": "courses/a1-reports-data-sources-and-owners.html"
+        }
+      ]
+    },
+    {
+      "label": "The numbers",
+      "href": "courses/a2-where-the-numbers-come-from.html",
+      "color": "#34D399",
+      "concepts": [
+        {
+          "label": "Live vs extract",
+          "href": "courses/a2-where-the-numbers-come-from.html"
+        },
+        {
+          "label": "Data freshness",
+          "href": "courses/a2-where-the-numbers-come-from.html"
+        }
+      ]
+    },
+    {
+      "label": "Costs",
+      "href": "courses/a3-what-a-dashboard-costs.html",
+      "color": "#FBBF24",
+      "concepts": [
+        {
+          "label": "Charts as queries",
+          "href": "courses/a3-what-a-dashboard-costs.html"
+        },
+        {
+          "label": "Mini bill",
+          "href": "courses/a3-what-a-dashboard-costs.html"
+        }
+      ]
+    },
+    {
+      "label": "Credentials",
+      "href": "courses/a4-whose-credentials-whose-data.html",
+      "color": "#FBBF24",
+      "concepts": [
+        {
+          "label": "Credentials",
+          "href": "courses/a4-whose-credentials-whose-data.html"
+        },
+        {
+          "label": "Filter by email",
+          "href": "courses/a4-whose-credentials-whose-data.html"
+        }
+      ]
+    },
+    {
+      "label": "AI in reports",
+      "href": "courses/a5-ai-in-reports.html",
+      "color": "#FB923C",
+      "concepts": [
+        {
+          "label": "Gemini features",
+          "href": "courses/a5-ai-in-reports.html"
+        },
+        {
+          "label": "Conversational Analytics",
+          "href": "courses/a5-ai-in-reports.html"
+        }
+      ]
+    },
+    {
+      "label": "Running it well",
+      "href": "courses/a6-running-reporting-well.html",
+      "color": "#F87171",
+      "concepts": [
+        {
+          "label": "Catalogue",
+          "href": "courses/a6-running-reporting-well.html"
+        },
+        {
+          "label": "Scorecard",
+          "href": "courses/a6-running-reporting-well.html"
+        }
+      ]
+    },
+    {
+      "label": "First report",
+      "href": "courses/b1-first-report-on-tea-club.html",
+      "color": "#34D399",
+      "concepts": [
+        {
+          "label": "Connectors",
+          "href": "courses/b1-first-report-on-tea-club.html"
+        },
+        {
+          "label": "Scorecards",
+          "href": "courses/b1-first-report-on-tea-club.html"
+        }
+      ]
+    },
+    {
+      "label": "Fields",
+      "href": "courses/b2-fields-and-calculated-fields.html",
+      "color": "#34D399",
+      "concepts": [
+        {
+          "label": "Aggregation",
+          "href": "courses/b2-fields-and-calculated-fields.html"
+        },
+        {
+          "label": "CASE",
+          "href": "courses/b2-fields-and-calculated-fields.html"
+        }
+      ]
+    },
+    {
+      "label": "Charts",
+      "href": "courses/b3-charts-that-answer-one-question.html",
+      "color": "#FBBF24",
+      "concepts": [
+        {
+          "label": "Chart setup",
+          "href": "courses/b3-charts-that-answer-one-question.html"
+        },
+        {
+          "label": "Chart limits",
+          "href": "courses/b3-charts-that-answer-one-question.html"
+        }
+      ]
+    },
+    {
+      "label": "Filters + controls",
+      "href": "courses/b4-filters-controls-and-parameters.html",
+      "color": "#FBBF24",
+      "concepts": [
+        {
+          "label": "Controls",
+          "href": "courses/b4-filters-controls-and-parameters.html"
+        },
+        {
+          "label": "Parameters",
+          "href": "courses/b4-filters-controls-and-parameters.html"
+        }
+      ]
+    },
+    {
+      "label": "Blending",
+      "href": "courses/b5-blending-without-wrong-numbers.html",
+      "color": "#FB923C",
+      "concepts": [
+        {
+          "label": "Join types",
+          "href": "courses/b5-blending-without-wrong-numbers.html"
+        },
+        {
+          "label": "Fan-out",
+          "href": "courses/b5-blending-without-wrong-numbers.html"
+        }
+      ]
+    },
+    {
+      "label": "Queries + extracts",
+      "href": "courses/b6-custom-queries-and-extracts.html",
+      "color": "#FB923C",
+      "concepts": [
+        {
+          "label": "Date parameters",
+          "href": "courses/b6-custom-queries-and-extracts.html"
+        },
+        {
+          "label": "Extracts",
+          "href": "courses/b6-custom-queries-and-extracts.html"
+        }
+      ]
+    },
+    {
+      "label": "Sharing",
+      "href": "courses/b7-sharing-scheduling-and-embedding.html",
+      "color": "#FB923C",
+      "concepts": [
+        {
+          "label": "Sharing",
+          "href": "courses/b7-sharing-scheduling-and-embedding.html"
+        },
+        {
+          "label": "Scheduling",
+          "href": "courses/b7-sharing-scheduling-and-embedding.html"
+        }
+      ]
+    },
+    {
+      "label": "The bench",
+      "href": "courses/b8-the-dashboard-bill-bench.html",
+      "color": "#F87171",
+      "concepts": [
+        {
+          "label": "Cost ladder",
+          "href": "courses/b8-the-dashboard-bill-bench.html"
+        },
+        {
+          "label": "Breaks and levers",
+          "href": "courses/b8-the-dashboard-bill-bench.html"
+        }
+      ]
+    }
+  ]
+};
+</script>
+<script src="assets/app.js?v=1"></script>
+<script src="assets/mindmap.js?v=1"></script>
+</body>
+</html>

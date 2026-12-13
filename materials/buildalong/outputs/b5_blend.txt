@@ -1,0 +1,38 @@
+Run 2026-12-13 with DuckDB 1.5.3, Python 3.11.11 on the repo's materials/data files.
+
+Blend = each table grouped and aggregated by its own dimensions first, then joined (how-blends-work).
+
+Left table cost, right table installs, join on media_source (Left outer). Cost per install per source:
+media_source     | cost_gbp | installs | cost_per_install
+Apple Search Ads | 361.42   | 78       | 4.63            
+Facebook Ads     | 1393.51  | 288      | 4.84            
+brewreach_int    | 223.27   | 111      | 2.01            
+steepmedia_int   | 300.65   | 151      | 1.99            
+
+Paid CPI as ratio of sums SUM(cost)/SUM(installs) = 3.63 GBP; average of the four per-source CPIs = 3.37 GBP; paid installs matched = 628.
+
+Fan-out trap: cost keeps campaign as a dimension, installs only media_source; join on media_source only:
+blended_rows | installs_after_join | cost_after_join
+6            | 1204                | 2278.85        
+
+Campaigns per media source in cost (why installs repeat):
+media_source     | campaigns
+Apple Search Ads | 1        
+Facebook Ads     | 3        
+brewreach_int    | 1        
+steepmedia_int   | 1        
+
+True paid installs (sources that have cost):
+installs_true
+628          
+
+Chart c8: cost blended with teaclub_mart.customer revenue on media_source (Left outer):
+media_source     | cost_gbp | revenue_gbp | roas
+Apple Search Ads | 361.42   | 288.0       | 0.8 
+Facebook Ads     | 1393.51  | 1108.97     | 0.8 
+brewreach_int    | 223.27   | 573.1       | 2.57
+steepmedia_int   | 300.65   | 448.5       | 1.49
+
+Same blend as Full outer join (sources with revenue but no cost appear):
+rows_full_outer | revenue_only_sources
+8               | 4                   

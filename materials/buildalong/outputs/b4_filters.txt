@@ -1,0 +1,21 @@
+Run 2026-12-13 with DuckDB 1.5.3, Python 3.11.11 on the repo's materials/data files.
+
+Date range control set to 2026-09-17 .. 2026-09-30 (last 14 days of September):
+platform | revenue_gbp
+ANDROID  | 1641.38    
+IOS      | 1349.66    
+WEB      | 594.09     
+
+Drop-down filters Platform = IOS and Country = JP (whole month):
+revenue_gbp_ios_japan
+451.04               
+
+Parameter Daily target (Number, default 200) in a calculated field: IF(revenue >= Daily target, ...):
+days | days_at_or_above_target
+30   | 16                     
+
+Top 3 revenue days:
+event_date | revenue_gbp
+2026-09-23 | 339.63     
+2026-09-21 | 337.81     
+2026-09-26 | 325.83     

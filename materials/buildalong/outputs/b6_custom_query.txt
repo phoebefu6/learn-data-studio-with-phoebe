@@ -1,0 +1,21 @@
+Run 2026-12-13 with DuckDB 1.5.3, Python 3.11.11 on the repo's materials/data files.
+
+Custom query with @DS_START_DATE / @DS_END_DATE (passed as text, YYYYMMDD), emulated by substituting the strings:
+Date range 20260917 .. 20260930:
+iso_week | active_users
+2026-W38 | 426         
+2026-W39 | 650         
+2026-W40 | 408         
+
+Weekly cohort custom query (first_open week x weeks since, Monday weeks), first 8 rows:
+cohort_week | week_offset | users
+2026-08-31  | 0           | 187  
+2026-08-31  | 1           | 163  
+2026-08-31  | 2           | 108  
+2026-08-31  | 3           | 89   
+2026-08-31  | 4           | 30   
+2026-09-07  | 0           | 203  
+2026-09-07  | 1           | 182  
+2026-09-07  | 2           | 135  
+
+Extract sizes for September: a user-level extract (date, event, platform, country, source, user) needs 8874 rows; an aggregated one (no user) needs 1984 rows. Limit 750,000 rows.

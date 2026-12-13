@@ -1,0 +1,597 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<!-- social:start -->
+<meta name="description" content="Builder session 3 of 8. Scorecards, time series, tables and bar charts in Data Studio: what each one is for, the limits the help pages state, why a month of daily users is not the sum of the days, and the Overview page of the Tea Club report built against an answer key.">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Learn with Phoebe">
+<meta property="og:title" content="Charts that answer one question - learn data studio with phoebe">
+<meta property="og:description" content="Builder session 3 of 8. Four chart types, their documented limits, and one question per chart.">
+<meta property="og:url" content="https://phoebefu6.github.io/learn-data-studio-with-phoebe/courses/b3-charts-that-answer-one-question.html">
+<meta property="og:image" content="https://phoebefu6.github.io/learn-data-studio-with-phoebe/assets/og-cover.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Charts that answer one question - learn data studio with phoebe">
+<meta name="twitter:description" content="Builder session 3 of 8. Scorecard, time series, table, bar, and the Overview page with an answer key.">
+<meta name="twitter:image" content="https://phoebefu6.github.io/learn-data-studio-with-phoebe/assets/og-cover.png">
+<!-- social:end -->
+<title>Builder session 3 · Charts that answer one question - learn data studio with phoebe</title>
+<link rel="stylesheet" href="../assets/style.css?v=1">
+</head>
+<body>
+
+<div class="toolbar">
+  <div class="wrap">
+    <span class="crumb"><a href="../index.html">learn-data-studio-with-phoebe</a> / Builder session 3 of 8</span>
+    <button class="btn" id="toggle-all" type="button">Expand all</button>
+    <button class="btn primary" id="zoom-toggle" type="button">Projector zoom: off</button>
+  </div>
+</div>
+
+<header class="masthead">
+  <div class="wrap">
+    <div class="eyebrow">Learn Data Studio with Phoebe · Builder track · Session 3 of 8</div>
+    <h1>Charts that answer one <span class="accent">question</span></h1>
+    <p class="sub">A chart is a question with a picture attached. Tonight we take the four chart types that carry most of the Tea Club report (scorecard, time series, table and bar), set each one up as the help pages document it, and learn the two numbers that trip everyone: a month of daily users is not the sum of the days, and a table's summary row is only as right as the metric under it. Then you build the Overview page of your own copy and check every chart against an answer key.</p>
+    <div class="chip-row">
+      <span class="chip level">🟡 Intermediate</span>
+      <span class="chip audience">Analysts and report builders</span>
+      <span class="chip audience">A Google account; no card</span>
+      <span class="chip time">45 min</span>
+    </div>
+    <div class="agenda">
+      <span class="a1" style="flex:1">0-3 · Welcome</span>
+      <span class="a2" style="flex:4">3-18 · Four chart types, one question each</span>
+      <span class="a3" style="flex:5">18-40 · Build-along: the Overview page</span>
+      <span class="a4" style="flex:1">40-45 · Q&amp;A</span>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <section class="section" id="intro">
+    <div class="section-kicker">
+      <span class="klabel">Part 0</span>
+      <h2>Where we start</h2>
+    </div>
+    <p class="lede">You have a report called "Tea Club weekly growth (my copy)" on the constructed Kettle &amp; Co events file: 9,122 September rows, one per app event. Sessions 1 and 2 gave you scorecards and tables that match an answer key. The reporting analyst's real report has three pages and twelve charts, and every one of them exists to answer a question somebody on the team asks every week. Tonight you build the first page, Overview, the way the analyst built it: one question per chart, one expected number per chart.</p>
+
+    <div class="callout tip">
+      <p><strong>One name change first.</strong> Data Studio was called Looker Studio until April 2026, when Google returned it to its original name; the old lookerstudio.google.com address redirects to datastudio.google.com. Same product, same reports. Menu names below are quoted as the help pages print them on 13 December 2026.</p>
+    </div>
+
+    <div class="legend">
+      <span class="pill">🎫 Clear all three quiz questions to stamp your passport</span>
+      <span class="pill">Live = presented in the 45 minutes</span>
+      <span class="pill">Self-study = the full depth, after class</span>
+      <span class="pill">★ Build-along = you make the artifact</span>
+    </div>
+
+    <div class="callout win">
+      <p><strong>★ What you walk out with tonight.</strong> The Overview page of your report with four charts: c1 Installs (scorecard, 891), c2 Revenue GBP (scorecard, £6,213.94), c3 Daily active users (time series, average 135.6, peak 179 on 27 September) and c4 Revenue by platform (table: ANDROID £3,045.29, IOS £2,074.04, WEB £1,094.61). Each value matches a figure computed in DuckDB on the same file, and each chart has its question written above it.</p>
+    </div>
+
+    <p>Which chart suits which question is a design topic with its own sessions elsewhere: see <a href="https://phoebefu6.github.io/learn-dashboard-design-with-phoebe/">Learn dashboard design with Phoebe</a> and <a href="https://phoebefu6.github.io/learn-dataviz-with-phoebe/">Learn data visualisation with Phoebe</a>. Here we stay with how Data Studio builds each chart and where its numbers come from.</p>
+  </section>
+
+  <section class="section" id="part-1">
+    <div class="section-kicker">
+      <span class="klabel">Part 1 · covers the scorecard and time series charts</span>
+      <h2>One number, and the same number over time</h2>
+      <span class="tag concept">5 min live</span>
+    </div>
+    <p class="lede">The scorecard page opens with one plain sentence: "Scorecards display a summary of a single metric." The time series adds the date: one point per day (or week, or month) for each metric. Put them side by side for daily active users and a puzzle appears. The time series shows 30 daily counts that average 135.6; the September scorecard shows 985. Add up the 30 days and you get 4,069. All three numbers are correct. They answer different questions, because the same person is counted once on every day they open the app, and only once in the month.</p>
+
+    <figure class="zoomable">
+      <svg viewBox="0 0 880 372" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Why a month of distinct users is not the sum of the days. A constructed mini example with 3 users over 5 days: user A is active on days 1, 2, 3 and 5, user B on days 2 and 3, user C on day 4. Daily distinct counts are 1, 2, 2, 1, 1, which add to 7, but the count of distinct users over the five days is 3. Tea Club September, computed: the 30 daily counts add to 4,069, while one scorecard of user_pseudo_id with Count Distinct over the month reads 985. Daily active users average 135.6, lowest 34, highest 179 on 27 September.">
+        <defs>
+          <filter id="b3Sk" x="-3%" y="-3%" width="106%" height="106%"><feTurbulence type="fractalNoise" baseFrequency="0.02" numOctaves="2" seed="7" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="2.2" xChannelSelector="R" yChannelSelector="G"/></filter>
+          <marker id="b3Ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M1 1 L9 5 L1 9" fill="none" stroke="#1B1A29" stroke-width="1.6" stroke-linecap="round"/></marker>
+        </defs>
+        <style>
+          .b3H { font: 800 12px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #1B1A29; }
+          .b3L { font: 600 12px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #1B1A29; }
+          .b3S { font: 400 11px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #4A4858; }
+          .b3A { font: 700 11px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #48448A; }
+          .b3N { font: 800 24px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #1B1A29; }
+          .b3W { font: 700 12px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #FFFFFF; }
+          .b3w { font: 400 11px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #FFFFFF; }
+          .b3V { font: 800 24px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #FFFFFF; }
+          .b3R { font: 700 11px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #99245A; }
+          .b3Q { font: 800 24px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #99245A; }
+        </style>
+
+        <text class="b3H" x="30" y="26">SAME USERS, TWO QUESTIONS: "HOW MANY A DAY?" AND "HOW MANY THIS MONTH?"</text>
+
+        <g filter="url(#b3Sk)" fill="none" stroke="#1B1A29" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="30" y="44" width="430" height="290" rx="12" fill="#F5F4FC"/>
+          <circle cx="156" cy="116" r="8" fill="#716DB0"/>
+          <circle cx="206" cy="116" r="8" fill="#716DB0"/>
+          <circle cx="256" cy="116" r="8" fill="#716DB0"/>
+          <circle cx="356" cy="116" r="8" fill="#716DB0"/>
+          <circle cx="206" cy="146" r="8" fill="#716DB0"/>
+          <circle cx="256" cy="146" r="8" fill="#716DB0"/>
+          <circle cx="306" cy="176" r="8" fill="#716DB0"/>
+          <path d="M44 196 L446 196"/>
+          <rect x="490" y="44" width="360" height="130" rx="12" fill="#FDF0F5"/>
+          <rect x="490" y="192" width="360" height="142" rx="12" fill="#716DB0"/>
+          <path d="M446 250 L484 262" marker-end="url(#b3Ar)"/>
+        </g>
+
+        <text class="b3A" x="46" y="66">CONSTRUCTED MINI EXAMPLE: 3 USERS, 5 DAYS</text>
+        <text class="b3S" x="148" y="94">D1</text>
+        <text class="b3S" x="198" y="94">D2</text>
+        <text class="b3S" x="248" y="94">D3</text>
+        <text class="b3S" x="298" y="94">D4</text>
+        <text class="b3S" x="348" y="94">D5</text>
+        <text class="b3L" x="46" y="120">user A</text>
+        <text class="b3L" x="46" y="150">user B</text>
+        <text class="b3L" x="46" y="180">user C</text>
+        <text class="b3A" x="46" y="220">daily distinct</text>
+        <text class="b3L" x="152" y="220">1</text>
+        <text class="b3L" x="202" y="220">2</text>
+        <text class="b3L" x="252" y="220">2</text>
+        <text class="b3L" x="302" y="220">1</text>
+        <text class="b3L" x="352" y="220">1</text>
+        <text class="b3R" x="46" y="252">Add the five daily counts: 7</text>
+        <text class="b3A" x="46" y="272">Count distinct over the five days: 3</text>
+        <text class="b3S" x="46" y="300">User A is counted on four days, but only once in the total.</text>
+        <text class="b3S" x="46" y="318">Both numbers are right; they answer different questions.</text>
+
+        <text class="b3R" x="506" y="68">WRONG FOR "THIS MONTH": ADD THE 30 DAYS</text>
+        <text class="b3Q" x="506" y="106">4,069</text>
+        <text class="b3S" x="506" y="132">the sum of each day's distinct users;</text>
+        <text class="b3S" x="506" y="150">a regular is counted on every day they came</text>
+
+        <text class="b3W" x="506" y="216">RIGHT: ONE SCORECARD OVER SEPTEMBER</text>
+        <text class="b3V" x="506" y="254">985</text>
+        <text class="b3w" x="506" y="282">user_pseudo_id, aggregation Count Distinct,</text>
+        <text class="b3w" x="506" y="300">computed over the whole date range:</text>
+        <text class="b3w" x="506" y="318">each user once, whichever days they came</text>
+
+        <text class="b3S" x="30" y="356">Tea Club daily active users in September: average 135.6, lowest 34, highest 179 (27 Sep). Computed in DuckDB.</text>
+      </svg>
+      <figcaption>🔍 Click to zoom - a distinct count is computed over the date range you ask for; adding daily distinct counts counts regulars many times</figcaption>
+    </figure>
+
+    <details class="card" open>
+      <summary><span class="mode live">Live</span>Scorecard: one metric, a comparison, a sparkline<span class="mini">3 min</span><span class="caret">▶</span></summary>
+      <div class="body">
+        <p>A scorecard's <strong>Primary field</strong> can be a Dimension or a Metric; for Kettle's numbers it is always a Metric. Choose the field, then its aggregation on the chart: Record Count for installs, <code>value_gbp</code> with Sum for revenue, <code>user_pseudo_id</code> with Count Distinct for users. The aggregation list on the help pages is Average, Count, Count Distinct, Max, Min and Sum.</p>
+        <p>Two extras live on the same chart. A comparison: the comparison types are Period (the default), Value, Metric and None. The Tea Club file holds September only, so a period comparison has nothing earlier to compare against; set <strong>Comparison type</strong> to None tonight. And a sparkline, the small line that shows the trend behind the number. As documented: "In the Sparkline section of the Setup tab, click Add dimension." then select a date dimension, here <code>event_date</code>. One conflict to know: "If the Show as progress setting is enabled, you cannot add a sparkline visualization to your scorecard chart."</p>
+      </div>
+    </details>
+
+    <details class="card">
+      <summary><span class="mode self">Self-study</span>Time series: up to five metrics, and what happens on an empty day<span class="mini">3 min</span><span class="caret">▶</span></summary>
+      <div class="body">
+        <p>A time series puts the date on the horizontal axis and plots each metric as a series. The limit is stated plainly: "You can show up to five metrics in your time series chart. Each series can be shown as a line or a bar in the chart." You can also give the chart separate left and right Y-axes, add a breakdown dimension (then pick Top N or Bottom N series), or add a trendline; the Moving average trendline exists only on time series charts.</p>
+        <p>One default matters for app data. When a date has no rows, the <strong>Missing data</strong> option decides what the line does, and the default is <strong>Line To Zero</strong>: "a line series will drop to zero for the missing dates". The alternatives are Line Breaks and Linear Interpolation. Every September day in the Tea Club file has rows (the quietest day still has 34 active users), so you will not see it tonight; on a sparse metric such as trial starts by country, a dip to zero can be a missing day, not a bad day.</p>
+        <p>The daily figure is a Count Distinct per date. Ask for weekly points instead and each point is a distinct count over that week, again not the sum of its seven days. The rule is the one in the figure: a distinct count belongs to the date range it was computed over.</p>
+      </div>
+    </details>
+
+    <div class="callout example">
+      <span class="ex-pill">Real world</span>
+      <p><strong>The 4,069 monthly users.</strong> A constructed scene: the marketing lead exports c3's daily values into a spreadsheet, sums the column and puts "4,069 monthly active users" on a slide for leadership. The real figure is 985. Nobody did anything wrong with the chart; the sum asked a question the chart was never answering. The analyst's fix was a separate scorecard labelled "Users in the date range" next to the time series, so the right monthly number is always one glance away.</p>
+    </div>
+  </section>
+
+  <section class="section" id="part-2">
+    <div class="section-kicker">
+      <span class="klabel">Part 2 · covers the table and bar chart</span>
+      <h2>Rows to compare, and a total that has to earn its place</h2>
+      <span class="tag concept">5 min live</span>
+    </div>
+    <p class="lede">A table answers "which one?": which platform, which event, which day. Each row is a group, and each column is a dimension or a metric computed for that group. Switch on the summary row and Data Studio adds a line that "summarizes each metric column". For a Sum or a Record Count column the summary is the total you expect. For a ratio it is right only when the ratio's formula does its own SUMs, which is why session 2's revenue per purchase was written as <code>SUM(value_gbp) / COUNT(event_name)</code>. A bar chart answers the same "which one?" with length instead of digits, and brings its own default to watch.</p>
+
+    <figure class="zoomable">
+      <svg viewBox="0 0 880 332" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Schematic of table c4, revenue by platform, with a purchase filter. Rows: ANDROID 201 purchases, 3,045.29 pounds, 15.15 per purchase; IOS 200, 2,074.04, 10.37; WEB 75, 1,094.61, 14.59. The summary row reads 476, 6,213.94 and 13.05 when the ratio is SUM of value divided by COUNT. If the ratio is computed per row and the summary row sums it, the total reads 40.12, which is not a revenue per purchase of anything.">
+        <defs>
+          <filter id="b3bSk" x="-3%" y="-3%" width="106%" height="106%"><feTurbulence type="fractalNoise" baseFrequency="0.02" numOctaves="2" seed="5" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="2.2" xChannelSelector="R" yChannelSelector="G"/></filter>
+          <marker id="b3bAr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M1 1 L9 5 L1 9" fill="none" stroke="#1B1A29" stroke-width="1.6" stroke-linecap="round"/></marker>
+        </defs>
+        <style>
+          .b3bH { font: 800 12px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #1B1A29; }
+          .b3bL { font: 600 12px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #1B1A29; }
+          .b3bS { font: 400 11px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #4A4858; }
+          .b3bA { font: 700 11px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #48448A; }
+          .b3bW { font: 700 11px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #FFFFFF; }
+          .b3bR { font: 700 11px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #99245A; }
+        </style>
+
+        <text class="b3bH" x="30" y="26">TABLE C4: THE ROWS, THE SUMMARY ROW, AND THE TOTAL THAT LIES</text>
+
+        <g filter="url(#b3bSk)" fill="none" stroke="#1B1A29" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="30" y="44" width="540" height="228" rx="12" fill="#FFFFFF"/>
+          <rect x="30" y="44" width="540" height="34" rx="12" fill="#716DB0"/>
+          <rect x="44" y="172" width="512" height="36" rx="6" fill="#DBDAF3"/>
+          <rect x="44" y="220" width="512" height="36" rx="6" fill="#FDF0F5"/>
+          <rect x="600" y="44" width="250" height="228" rx="12" fill="#F5F4FC"/>
+          <path d="M556 190 L594 160" marker-end="url(#b3bAr)"/>
+        </g>
+
+        <text class="b3bW" x="48" y="66">PLATFORM</text>
+        <text class="b3bW" x="190" y="66">PURCHASES</text>
+        <text class="b3bW" x="290" y="66">REVENUE GBP</text>
+        <text class="b3bW" x="430" y="66">REV PER PURCHASE</text>
+        <text class="b3bL" x="48" y="102">ANDROID</text>
+        <text class="b3bS" x="190" y="102">201</text>
+        <text class="b3bS" x="290" y="102">3,045.29</text>
+        <text class="b3bS" x="430" y="102">15.15</text>
+        <text class="b3bL" x="48" y="130">IOS</text>
+        <text class="b3bS" x="190" y="130">200</text>
+        <text class="b3bS" x="290" y="130">2,074.04</text>
+        <text class="b3bS" x="430" y="130">10.37</text>
+        <text class="b3bL" x="48" y="158">WEB</text>
+        <text class="b3bS" x="190" y="158">75</text>
+        <text class="b3bS" x="290" y="158">1,094.61</text>
+        <text class="b3bS" x="430" y="158">14.59</text>
+        <text class="b3bL" x="56" y="194">Summary row</text>
+        <text class="b3bL" x="190" y="194">476</text>
+        <text class="b3bL" x="290" y="194">6,213.94</text>
+        <text class="b3bL" x="430" y="194">13.05</text>
+        <text class="b3bR" x="56" y="242">Summary of a per-row ratio: 15.15 + 10.37 + 14.59</text>
+        <text class="b3bR" x="430" y="242">40.12</text>
+
+        <text class="b3bA" x="616" y="68">WHAT THE SUMMARY ROW DOES</text>
+        <text class="b3bL" x="616" y="92">Sum columns add up:</text>
+        <text class="b3bS" x="616" y="110">201 + 200 + 75 = 476</text>
+        <text class="b3bS" x="616" y="126">3,045.29 + ... = 6,213.94</text>
+        <text class="b3bL" x="616" y="156">A ratio must re-divide:</text>
+        <text class="b3bS" x="616" y="174">SUM(value_gbp) / COUNT(event_name)</text>
+        <text class="b3bS" x="616" y="190">= 6,213.94 / 476 = 13.05</text>
+        <text class="b3bR" x="616" y="220">Summing the ratios gives 40.12:</text>
+        <text class="b3bS" x="616" y="238">a revenue per purchase of nothing</text>
+
+        <text class="b3bS" x="30" y="296">Table c4: dimension platform, filter event_name Equal to purchase. Values computed in DuckDB on the same file.</text>
+        <text class="b3bS" x="30" y="314">Schematic, as documented; not a screenshot. The 40.12 trap comes from Builder session 2.</text>
+      </svg>
+      <figcaption>🔍 Click to zoom - each row is computed for its group; the summary row is only as right as the formula in each column</figcaption>
+    </figure>
+
+    <details class="card">
+      <summary><span class="mode live">Live</span>Table: rows, the summary row, sorting and limits<span class="mini">3 min</span><span class="caret">▶</span></summary>
+      <div class="body">
+        <p>Table c4 groups the purchase rows by <code>platform</code> and computes two metrics per group: Record Count (rename it Purchases) and <code>value_gbp</code> with Sum. The help page: "When enabled, the Show summary row option displays a row at the bottom of a table that summarizes each metric column." For c4 that row should read 476 purchases and £6,213.94, the same as your scorecards. If it does not, the table and the scorecard are not filtered the same way.</p>
+        <p>Sorting: "Click Add sort to add up to 10 sorting fields", and "Viewers of your reports can sort the data by clicking on a column header", even when you set a different default. Rows: the <strong>Number of rows</strong> settings are <strong>Pagination</strong> (on by default) and <strong>Top N</strong>. Size: "Tables that are based on "flexible schema" data sources, such as Google Sheets, BigQuery, and SQL databases, can have up to 100 dimensions and 100 metrics." Fixed-schema sources such as Google Analytics "can have up to 10 dimensions and 20 metrics." The page does not state a maximum number of rows a table renders; the documentation read does not say.</p>
+      </div>
+    </details>
+
+    <details class="card">
+      <summary><span class="mode self">Self-study</span>Bar chart: sort, Top N and the "Others" bar<span class="mini">3 min</span><span class="caret">▶</span></summary>
+      <div class="body">
+        <p>The homework bar chart is events by name: dimension <code>event_name</code>, metric Record Count, sorted by Record Count descending. Your ten bars should read session_start 4,313, brew_timer_started 1,075, add_to_cart 943, first_open 891, begin_checkout 563, sign_up 556, purchase 476, first_visit 150, reorder_tapped 91 and trial_start 64.</p>
+        <p>The limits: "For charts with a single dimension, you can have up to 20 metrics. For charts with two dimensions, you can have only one metric." Add a breakdown dimension and the chart is limited to a single metric. Under <strong>Display</strong>, Top N is set by default, and you choose how many bars in <strong>Number of bars</strong>; the documentation read does not say what that default number is, so check it covers all ten. Beyond that number, the rest go into one bar: "Group the rest as "Others" is enabled by default." Turn it off and the page warns that "the chart may not display all the data."</p>
+      </div>
+    </details>
+
+    <div class="callout example">
+      <span class="ex-pill">Real world</span>
+      <p><strong>Where did purchases go?</strong> A constructed scene: to tidy the Retention page, an analyst sets the events bar chart to 5 bars. An "Others" bar of 1,337 appears (556 + 476 + 150 + 91 + 64, the five smallest event counts), and purchase, the one event the finance partner looks for, is no longer on the chart. Top N is a decision about which answers the chart is allowed to give. Either keep all ten, or filter the chart to the events the question is about.</p>
+    </div>
+  </section>
+
+  <section class="section" id="part-3">
+    <div class="section-kicker">
+      <span class="klabel">Part 3 · covers one question per chart, and what a chart sends</span>
+      <h2>Twelve charts, twelve questions, twelve queries</h2>
+      <span class="tag concept">5 min live</span>
+    </div>
+    <p class="lede">The Tea Club report has three pages of four charts. Before the reporting analyst built any of them, each chart got a one-line question and a named audience. That habit does two jobs. It stops a chart from trying to answer two things at once, and it makes every chart easy to retire when nobody asks its question any more. It also matters for the bill: on BigQuery, each chart is a query of its own.</p>
+
+    <figure class="zoomable">
+      <svg viewBox="0 0 880 400" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Schematic of the Overview page, not a screenshot. Four charts, each with its question. c1 Installs scorecard: how many people installed in September; Record Count filtered to first_open; 891. c2 Revenue GBP scorecard: how much did purchases bring in; value_gbp Sum filtered to purchase; 6,213.94 pounds. c3 Daily active users time series: is daily use growing, flat or falling; event_date with user_pseudo_id Count Distinct; average 135.6, peak 179 on 27 September. c4 Revenue by platform table: which platform brings the revenue; ANDROID 3,045.29, IOS 2,074.04, WEB 1,094.61. Each chart is one query against its data source.">
+        <defs>
+          <filter id="b3cSk" x="-3%" y="-3%" width="106%" height="106%"><feTurbulence type="fractalNoise" baseFrequency="0.02" numOctaves="2" seed="9" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="2.2" xChannelSelector="R" yChannelSelector="G"/></filter>
+          <marker id="b3cAr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M1 1 L9 5 L1 9" fill="none" stroke="#1B1A29" stroke-width="1.6" stroke-linecap="round"/></marker>
+        </defs>
+        <style>
+          .b3cH { font: 800 12px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #1B1A29; }
+          .b3cL { font: 600 12px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #1B1A29; }
+          .b3cS { font: 400 11px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #4A4858; }
+          .b3cA { font: 700 11px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #48448A; }
+        </style>
+
+        <text class="b3cH" x="30" y="26">THE OVERVIEW PAGE: EACH CHART CARRIES ONE QUESTION (SCHEMATIC, AS DOCUMENTED)</text>
+
+        <g filter="url(#b3cSk)" fill="none" stroke="#1B1A29" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="30" y="44" width="820" height="300" rx="14" fill="#F5F4FC"/>
+          <rect x="46" y="84" width="390" height="120" rx="10" fill="#FFFFFF"/>
+          <rect x="444" y="84" width="390" height="120" rx="10" fill="#FFFFFF"/>
+          <rect x="46" y="216" width="390" height="120" rx="10" fill="#EAF1FE"/>
+          <rect x="444" y="216" width="390" height="120" rx="10" fill="#FFFFFF"/>
+        </g>
+
+        <text class="b3cA" x="46" y="68">PAGE 1 OF 3 · OVERVIEW · TEA CLUB WEEKLY GROWTH</text>
+
+        <text class="b3cA" x="62" y="106">C1 · SCORECARD · INSTALLS</text>
+        <text class="b3cL" x="62" y="128">Q: How many people installed in September?</text>
+        <text class="b3cS" x="62" y="148">Record Count, filter event_name = first_open</text>
+        <text class="b3cS" x="62" y="164">for the marketing lead and leadership</text>
+        <text class="b3cL" x="62" y="188">891</text>
+
+        <text class="b3cA" x="460" y="106">C2 · SCORECARD · REVENUE GBP</text>
+        <text class="b3cL" x="460" y="128">Q: How much did purchases bring in?</text>
+        <text class="b3cS" x="460" y="148">value_gbp, Sum, filter event_name = purchase</text>
+        <text class="b3cS" x="460" y="164">for the finance partner and leadership</text>
+        <text class="b3cL" x="460" y="188">£6,213.94</text>
+
+        <text class="b3cA" x="62" y="238">C3 · TIME SERIES · DAILY ACTIVE USERS</text>
+        <text class="b3cL" x="62" y="260">Q: Is daily use growing, flat or falling?</text>
+        <text class="b3cS" x="62" y="280">event_date; user_pseudo_id, Count Distinct</text>
+        <text class="b3cS" x="62" y="296">for the marketing team and the mobile developer</text>
+        <text class="b3cL" x="62" y="320">average 135.6, peak 179 on 27 Sep</text>
+
+        <text class="b3cA" x="460" y="238">C4 · TABLE · REVENUE BY PLATFORM</text>
+        <text class="b3cL" x="460" y="260">Q: Which platform brings the revenue?</text>
+        <text class="b3cS" x="460" y="280">platform; Record Count, value_gbp Sum; purchases</text>
+        <text class="b3cS" x="460" y="296">for the finance partner and the mobile developer</text>
+        <text class="b3cL" x="460" y="320">ANDROID 3,045.29 · IOS 2,074.04 · WEB 1,094.61</text>
+
+        <text class="b3cS" x="30" y="366">Each chart is one question, and on BigQuery each chart is one query against its data source.</text>
+        <text class="b3cS" x="30" y="384">Values computed in DuckDB 1.5.3 on the constructed September file; your charts should match.</text>
+      </svg>
+      <figcaption>🔍 Click to zoom - write the question above the chart before you choose its fields; the question picks the chart, the fields follow</figcaption>
+    </figure>
+
+    <details class="card">
+      <summary><span class="mode live">Live</span>The twelve charts and their questions<span class="mini">3 min</span><span class="caret">▶</span></summary>
+      <div class="body">
+        <p>The constructed report spec, chart by chart. Each line is the question the chart answers; if a chart cannot be described in one line, it is two charts.</p>
+        <ul>
+          <li><strong>Overview.</strong> c1 Installs (scorecard): how many people installed? c2 Revenue GBP (scorecard): how much did purchases bring in? c3 Daily active users (time series): is daily use growing? c4 Revenue by platform (table): which platform brings the revenue?</li>
+          <li><strong>Acquisition.</strong> c5 Cost by media source (bar): where does the spend go? c6 Installs by media source (bar): where do installs come from? c7 Cost per install (blended scorecard): what does one install cost? c8 Revenue vs cost by media source (blended table): which source pays back?</li>
+          <li><strong>Retention.</strong> c9 Reorder taps (time series): are members coming back to reorder? c10 Weekly cohort (table from a custom query): how many of each week's new users return? c11 Brew timer starts by country (bar): where is the app used, not just installed? c12 Subscribers (scorecard): how many people are subscribed?</li>
+        </ul>
+        <p>c7 and c8 are blends, taught in Builder session 5; c10 is a custom query, Builder session 6. Tonight's four use one data source and no blend.</p>
+      </div>
+    </details>
+
+    <details class="card">
+      <summary><span class="mode self">Self-study</span>What a chart costs, in one paragraph<span class="mini">2 min</span><span class="caret">▶</span></summary>
+      <div class="body">
+        <p>On the CSV route your charts read Data Studio's own copy of the file and BigQuery sends no bill. On the BigQuery route, the bench in Builder session 8 models one query per data source read per chart. Its canon gives two per-chart figures: the Revenue scorecard reads 3.24 GiB per query as a live custom query on the raw export, and 393 MB once the date range filters the partitioned mart; the Weekly cohort reads 2.80 GiB and 866 MB. Leader session 3 multiplies that by viewers, filter changes and freshness in <a href="a3-what-a-dashboard-costs.html">What a dashboard costs</a>, and <a href="b8-the-dashboard-bill-bench.html">the dashboard bill bench</a> lets you move every lever. The practical rule for a chart builder: a chart nobody asks about still sends its query every time the page loads fresh.</p>
+      </div>
+    </details>
+
+    <div class="callout example">
+      <span class="ex-pill">Real world</span>
+      <p><strong>The chart with two questions.</strong> A constructed scene: an early draft of c3 plotted daily active users and daily revenue on one time series with left and right axes. The marketing lead read the revenue line as users; the finance partner read the users line as pounds. Both lines were right. Split into c3 (daily active users) and the c2 scorecard (revenue), each chart answered the question its reader brought, and the page lost nothing.</p>
+    </div>
+  </section>
+
+  <section class="section" id="demo-1">
+    <div class="section-kicker">
+      <span class="klabel">Build-along</span>
+      <h2>The Overview page, checked chart by chart</h2>
+      <span class="tag demo">★ 22 min · everyone builds</span>
+    </div>
+    <p class="lede">Four charts, one data source ("Tea Club events", from session 1), one fixed date range. Everything works on the CSV upload route; on the BigQuery route the steps are the same once the data source exists. Steps are as documented on the chart reference pages; no screenshots were taken. Write each chart's question in a text box above it before you add the chart.</p>
+
+    <figure class="zoomable">
+      <svg viewBox="0 0 880 342" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Setup recipe for the four Overview charts. c1 Installs, scorecard: no dimension, metric Record Count, chart filter event_name Equal to first_open, expect 891. c2 Revenue GBP, scorecard: no dimension, metric value_gbp with Sum, filter event_name Equal to purchase, expect 6,213.94. c3 Daily active users, time series: dimension event_date, metric user_pseudo_id with Count Distinct, no filter, expect average 135.6, maximum 179, minimum 34. c4 Revenue by platform, table: dimension platform, metrics Record Count and value_gbp with Sum, filter event_name Equal to purchase, expect a summary row of 476 and 6,213.94.">
+        <defs>
+          <filter id="b3dSk" x="-3%" y="-3%" width="106%" height="106%"><feTurbulence type="fractalNoise" baseFrequency="0.02" numOctaves="2" seed="11" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="2.2" xChannelSelector="R" yChannelSelector="G"/></filter>
+          <marker id="b3dAr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M1 1 L9 5 L1 9" fill="none" stroke="#1B1A29" stroke-width="1.6" stroke-linecap="round"/></marker>
+        </defs>
+        <style>
+          .b3dH { font: 800 12px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #1B1A29; }
+          .b3dL { font: 600 12px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #1B1A29; }
+          .b3dS { font: 400 11px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #4A4858; }
+          .b3dA { font: 700 11px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #48448A; }
+          .b3dW { font: 700 11px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #FFFFFF; }
+        </style>
+
+        <text class="b3dH" x="30" y="26">WHICH FIELD GOES IN WHICH SLOT, AND WHAT EACH CHART SHOULD SHOW</text>
+
+        <g filter="url(#b3dSk)" fill="none" stroke="#1B1A29" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="30" y="44" width="820" height="34" rx="8" fill="#48448A"/>
+          <rect x="30" y="84" width="820" height="46" rx="8" fill="#FFFFFF"/>
+          <rect x="30" y="136" width="820" height="46" rx="8" fill="#F5F4FC"/>
+          <rect x="30" y="188" width="820" height="46" rx="8" fill="#FFFFFF"/>
+          <rect x="30" y="240" width="820" height="46" rx="8" fill="#F5F4FC"/>
+        </g>
+
+        <text class="b3dW" x="46" y="66">CHART</text>
+        <text class="b3dW" x="230" y="66">DIMENSION</text>
+        <text class="b3dW" x="360" y="66">METRIC, AGGREGATION</text>
+        <text class="b3dW" x="540" y="66">CHART FILTER (INCLUDE)</text>
+        <text class="b3dW" x="720" y="66">EXPECT</text>
+
+        <text class="b3dL" x="46" y="104">c1 Installs</text>
+        <text class="b3dS" x="46" y="120">Scorecard</text>
+        <text class="b3dS" x="230" y="104">none</text>
+        <text class="b3dS" x="360" y="104">Record Count</text>
+        <text class="b3dS" x="540" y="104">event_name Equal to</text>
+        <text class="b3dS" x="540" y="120">first_open</text>
+        <text class="b3dA" x="720" y="104">891</text>
+
+        <text class="b3dL" x="46" y="156">c2 Revenue GBP</text>
+        <text class="b3dS" x="46" y="172">Scorecard</text>
+        <text class="b3dS" x="230" y="156">none</text>
+        <text class="b3dS" x="360" y="156">value_gbp, Sum</text>
+        <text class="b3dS" x="540" y="156">event_name Equal to</text>
+        <text class="b3dS" x="540" y="172">purchase</text>
+        <text class="b3dA" x="720" y="156">£6,213.94</text>
+
+        <text class="b3dL" x="46" y="208">c3 Daily active users</text>
+        <text class="b3dS" x="46" y="224">Time series</text>
+        <text class="b3dS" x="230" y="208">event_date</text>
+        <text class="b3dS" x="360" y="208">user_pseudo_id,</text>
+        <text class="b3dS" x="360" y="224">Count Distinct</text>
+        <text class="b3dS" x="540" y="208">none</text>
+        <text class="b3dA" x="720" y="208">avg 135.6</text>
+        <text class="b3dS" x="720" y="224">max 179, min 34</text>
+
+        <text class="b3dL" x="46" y="260">c4 Revenue by platform</text>
+        <text class="b3dS" x="46" y="276">Table, summary row on</text>
+        <text class="b3dS" x="230" y="260">platform</text>
+        <text class="b3dS" x="360" y="260">Record Count;</text>
+        <text class="b3dS" x="360" y="276">value_gbp, Sum</text>
+        <text class="b3dS" x="540" y="260">event_name Equal to</text>
+        <text class="b3dS" x="540" y="276">purchase</text>
+        <text class="b3dA" x="720" y="260">476 / £6,213.94</text>
+        <text class="b3dS" x="720" y="276">in the summary row</text>
+
+        <text class="b3dS" x="30" y="312">Report date range: fixed, 1 to 30 September 2026. Every value computed in DuckDB 1.5.3 on the same file.</text>
+        <text class="b3dS" x="30" y="330">Schematic, as documented; not a screenshot. Aggregation is changed on the chart; the file is untouched.</text>
+      </svg>
+      <figcaption>🔍 Click to zoom - four charts, four rows: a dimension (or none), a metric with its aggregation, a filter, and the number to expect</figcaption>
+    </figure>
+
+    <div class="steps">
+      <div class="step">
+        <p><strong>Prepare the page.</strong> Open "Tea Club weekly growth (my copy)". Name the first page Overview and move session 1 and 2's charts to a scratch page, or delete them. Check the report's default date range is the fixed range 1 to 30 September 2026; a rolling range ending today shows nothing on a September file.</p>
+        <div class="prompt-box good"><span class="label">★ Before you add a chart</span>Report       Tea Club weekly growth (my copy)
+Page         Overview
+Data source  Tea Club events (CSV upload or BigQuery events_flat)
+Date range   fixed: 1 Sep 2026 to 30 Sep 2026</div>
+      </div>
+      <div class="step">
+        <p><strong>c1 Installs scorecard, with a sparkline.</strong> Add a scorecard. Primary field: Metric, Record Count. Add a filter on the chart: Include, <code>event_name</code>, Equal to, <code>first_open</code>. Set <strong>Comparison type</strong> to None. Then, in the <strong>Sparkline</strong> section of the <strong>Setup</strong> tab, click <strong>Add dimension</strong> and select <code>event_date</code>. Leave Show as progress off, or the sparkline is not available.</p>
+        <div class="prompt-box good"><span class="label">★ c1 should show</span>Installs   891      (first_open events, September)
+Sparkline  one point per day, from event_date</div>
+      </div>
+      <div class="step">
+        <p><strong>c2 Revenue GBP scorecard.</strong> Add a second scorecard: Metric <code>value_gbp</code>, aggregation Sum, with the chart filter Include, <code>event_name</code>, Equal to, <code>purchase</code>. Label it Revenue, GBP. If you typed <code>value_gbp</code> as Currency in session 2, it shows with the pound sign.</p>
+        <div class="prompt-box good"><span class="label">★ c2 should show</span>Revenue, GBP   6,213.94   (410 priced purchases; 66 have no value)</div>
+      </div>
+      <div class="step">
+        <p><strong>c3 Daily active users time series.</strong> Add a time series. Dimension <code>event_date</code>; metric <code>user_pseudo_id</code>, aggregation changed on the chart to Count Distinct (or a chart-specific field <code>COUNT_DISTINCT(user_pseudo_id)</code>). No filter. Rename the metric Daily active users.</p>
+        <div class="prompt-box good"><span class="label">★ computed in DuckDB 1.5.3 on the same file (trimmed)</span>Daily active users, top 3 days:
+event_date | active_users
+2026-09-27 | 179
+2026-09-23 | 177
+2026-09-24 | 177
+
+Across the 30 days:
+avg_daily_active_users | min_day | max_day
+135.6                  | 34      | 179</div>
+        <p>Your line should peak at 179 on 27 September, with 23 and 24 September close behind at 177, and never fall below 34. Hover the points to check. The average is for you to compare by eye; the chart does not print it.</p>
+      </div>
+      <div class="step">
+        <p><strong>c4 Revenue by platform table.</strong> Add a table. Dimension <code>platform</code>; metrics Record Count (rename it Purchases) and <code>value_gbp</code> with Sum. Same chart filter: Include, <code>event_name</code>, Equal to, <code>purchase</code>. Turn on <strong>Show summary row</strong>. Sort by <code>value_gbp</code> descending.</p>
+        <div class="prompt-box good"><span class="label">★ computed in DuckDB 1.5.3 on the same file</span>Revenue by platform (table):
+platform | revenue_gbp | purchases
+ANDROID  | 3045.29     | 201
+IOS      | 2074.04     | 200
+WEB      | 1094.61     | 75</div>
+        <p>Your summary row should read 476 purchases and 6,213.94, the same as c2. If you add session 2's chart-specific <code>Revenue per purchase</code> column, its summary should read 13.05, not 40.12.</p>
+      </div>
+      <div class="step">
+        <p><strong>Check the page against the key, then the month.</strong> All four charts against the figure above. Then add one more scorecard off to the side: <code>user_pseudo_id</code>, Count Distinct, no filter. It should read 985, which is your answer to "how many people used the app in September?"</p>
+        <div class="prompt-box good"><span class="label">★ computed in DuckDB 1.5.3 on the same file</span>Sum of the 30 daily counts = 4069; distinct users in September = 985
+(a scorecard of COUNT_DISTINCT over the month is NOT the sum of daily values)</div>
+      </div>
+    </div>
+
+    <div class="prompt-box bad"><span class="label">✗ The monthly number that counts regulars many times</span>"Monthly active users" = SUM of c3's 30 daily values   -> 4,069
+(each user counted once per day they came; September had 985 distinct users)</div>
+
+    <div class="callout tip">
+      <p><strong>Put the question in the chart's title.</strong> "How many people installed in September?" above c1 tells a viewer what the number means and tells you, six months from now, whether the chart still earns its query. If you cannot write the question, do not add the chart.</p>
+    </div>
+  </section>
+
+  <section class="section" id="exercise">
+    <div class="section-kicker">
+      <span class="klabel">Homework</span>
+      <h2>Before session 4</h2>
+      <span class="tag exercise">30 min</span>
+    </div>
+    <ol>
+      <li><strong>Build the events bar chart on a scratch page.</strong> Dimension <code>event_name</code>, metric Record Count, sorted descending. All ten bars should match the answer key, from session_start 4,313 down to trial_start 64. Note what <strong>Number of bars</strong> was set to before you changed anything.</li>
+      <li><strong>Test the five-metric limit.</strong> On a copy of c3, add Record Count as a second series and show it as bars. Try adding metrics until the chart refuses, and write down the number you reached.</li>
+      <li><strong>Find out what a summary row does with Count Distinct.</strong> Build a table of <code>event_date</code> and <code>user_pseudo_id</code> (Count Distinct) with the summary row on. Does the summary show 985, 4,069 or something else? The documentation read does not say; bring your answer to session 4.</li>
+      <li><strong>Write the question for each of the twelve charts</strong> in your own words, one line each, and mark any chart whose question needs the word "and".</li>
+    </ol>
+  </section>
+
+  <section class="section" id="quiz">
+    <div class="section-kicker">
+      <span class="klabel">Check yourself</span>
+      <h2>Three questions</h2>
+    </div>
+    <p>Clear all three and builder session 3 gets stamped in your passport.</p>
+
+    <div class="quiz-q" data-answer="1">
+      <p class="qtext">1 · c3's 30 daily active user counts add up to 4,069. A scorecard of <code>user_pseudo_id</code> with Count Distinct over September reads 985. Which is the number of people who used the app in September?</p>
+      <button class="qopt" type="button">A · 4,069, because it includes every day</button>
+      <button class="qopt" type="button">B · 985: a distinct count over the month counts each user once, while the sum counts a user on every day they came</button>
+      <button class="qopt" type="button">C · 135.6, the daily average</button>
+      <button class="qopt" type="button">D · Neither; the time series is broken</button>
+      <p class="qwhy">Both numbers are computed correctly, but only the scorecard answers "how many people this month". The answer key: "Sum of the 30 daily counts = 4069; distinct users in September = 985".</p>
+    </div>
+
+    <div class="quiz-q" data-answer="3">
+      <p class="qtext">2 · You want daily active users, events, purchases, add-to-carts, sign-ups and trial starts as six lines on one time series. What does the time series reference say?</p>
+      <button class="qopt" type="button">A · Up to 20 metrics, as on a bar chart</button>
+      <button class="qopt" type="button">B · Up to 100 metrics on a flexible-schema data source</button>
+      <button class="qopt" type="button">C · One metric unless you add a breakdown dimension</button>
+      <button class="qopt" type="button">D · Up to five metrics, each shown as a line or a bar, so six needs a second chart</button>
+      <p class="qwhy">"You can show up to five metrics in your time series chart. Each series can be shown as a line or a bar in the chart." The 20-metric limit belongs to single-dimension bar charts; 100 metrics is the table limit on flexible-schema sources.</p>
+    </div>
+
+    <div class="quiz-q" data-answer="0">
+      <p class="qtext">3 · Table c4 has a chart-specific field <code>SUM(value_gbp) / COUNT(event_name)</code> and the summary row switched on. What should the summary row show in that column?</p>
+      <button class="qopt" type="button">A · 13.05: the formula re-divides the totals, 6,213.94 over 476</button>
+      <button class="qopt" type="button">B · 40.12: the three platform values added up</button>
+      <button class="qopt" type="button">C · 13.37: the average of the three platform values</button>
+      <button class="qopt" type="button">D · Nothing: summary rows skip calculated fields</button>
+      <p class="qwhy">A ratio of sums stays right in every row and in the total. 40.12 is what you get when a per-row ratio is summed, the trap the reaggregation help page describes as "the summary row, which shows the sum of the ratio column"; 13.37 overweights WEB's 75 purchases.</p>
+    </div>
+
+    <p class="quiz-score"></p>
+  </section>
+
+  <section class="section" id="official">
+    <div class="section-kicker">
+      <span class="klabel">Sources covered</span>
+      <h2>What this session teaches, and where it came from</h2>
+    </div>
+    <div class="covered">
+      <div class="covered-row"><span class="status pill solid">✓</span><span class="name">Scorecard primary field, comparison types, sparkline steps, Show as progress conflict</span><span class="note">Scorecard reference, Data Studio Help (docs.cloud.google.com/data-studio/scorecard-reference), read 13 December 2026</span></div>
+      <div class="covered-row"><span class="status pill solid">✓</span><span class="name">Time series: up to five metrics, left and right axes, Missing data default Line To Zero</span><span class="note">Time series reference, Data Studio Help (docs.cloud.google.com/data-studio/time-series-reference), read 13 December 2026</span></div>
+      <div class="covered-row"><span class="status pill solid">✓</span><span class="name">Table: summary row, Add sort up to 10, Pagination and Top N, 100 / 100 and 10 / 20 limits</span><span class="note">Table reference, Data Studio Help (docs.cloud.google.com/data-studio/table-reference), read 13 December 2026</span></div>
+      <div class="covered-row"><span class="status pill solid">✓</span><span class="name">Bar chart: 20 metrics with one dimension, one with two, Top N default, Group the rest as "Others"</span><span class="note">Bar chart and column chart reference, Data Studio Help (docs.cloud.google.com/data-studio/bar-chart-and-column-chart-reference), read 13 December 2026</span></div>
+      <div class="covered-row"><span class="status pill solid">✓</span><span class="name">The aggregation list, including Count Distinct</span><span class="note">Aggregation, Data Studio Help (docs.cloud.google.com/data-studio/aggregation), read 13 December 2026</span></div>
+      <div class="covered-row"><span class="status pill solid">✓</span><span class="name">A summary row that sums a per-row ratio</span><span class="note">Use blending to reaggregate data, Data Studio Help (docs.cloud.google.com/data-studio/use-blending-to-reaggregate-data), read 13 December 2026</span></div>
+      <div class="covered-row"><span class="status pill light">◐</span><span class="name">Default Number of bars; maximum rows a table renders; how a summary row totals Count Distinct</span><span class="note">Not stated in the pages read; the page says so and sets the summary-row question as homework</span></div>
+      <div class="covered-row"><span class="status pill light">◐</span><span class="name">Which chart suits which question</span><span class="note">Not taught here; linked to learn-dashboard-design-with-phoebe and learn-dataviz-with-phoebe</span></div>
+      <div class="covered-row"><span class="status pill light">◐</span><span class="name">The Tea Club report spec and every chart value</span><span class="note">Constructed data and spec; values computed in DuckDB 1.5.3 on the same files; the Data Studio steps are as documented, not screenshots</span></div>
+    </div>
+    <p class="mono" style="margin-top:14px">Every fact on this page, and its verification tier, is recorded in the course's source map.</p>
+  </section>
+
+  <section class="cheat" id="cheatsheet">
+    <h3>Builder session 3 cheat sheet <span>· pin this</span></h3>
+    <div class="grid-2">
+      <div class="cheat-item"><b>One chart, one question</b><span>Write the question in the title first. If it needs "and", it is two charts.</span></div>
+      <div class="cheat-item"><b>Scorecard</b><span>One metric. Comparison type Period by default; sparkline via Setup, Sparkline, Add dimension.</span></div>
+      <div class="cheat-item"><b>Time series</b><span>Up to five metrics, line or bar each. Missing days drop to zero by default.</span></div>
+      <div class="cheat-item"><b>Distinct is per range</b><span>Daily users summed: 4,069. Users in September: 985. Never add distinct counts.</span></div>
+      <div class="cheat-item"><b>Table</b><span>Summary row is only as right as its column. 100 dimensions and 100 metrics on BigQuery or Sheets.</span></div>
+      <div class="cheat-item"><b>Bar</b><span>Top N by default; the rest go to "Others". Check Number of bars before you trust a missing bar.</span></div>
+    </div>
+  </section>
+
+  <div class="callout next">
+    <span class="nx-pill">Next session</span>
+    <p>Filters, controls and parameters. A date range control your viewers can move, Platform and Country drop-downs, charts that filter each other, and a parameter for a daily revenue target.</p>
+  </div>
+
+  <footer class="pagefoot">
+    <span>Builder session 3 of 8 · learn-data-studio-with-phoebe · by Phoebe Fu &nbsp;·&nbsp; 📚 <a href="https://phoebefu6.github.io/learn-with-phoebe/">Learn with Phoebe ↗</a></span>
+    <span><a href="b2-fields-and-calculated-fields.html">← Previous: Fields and calculated fields</a> &nbsp;·&nbsp; <a href="b4-filters-controls-and-parameters.html">Next: Filters, controls and parameters →</a></span>
+  </footer>
+
+</main>
+
+<script src="../assets/app.js?v=1"></script>
+</body>
+</html>

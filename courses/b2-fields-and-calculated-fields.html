@@ -1,0 +1,653 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<!-- social:start -->
+<meta name="description" content="Builder session 2 of 8. Dimensions against metrics, field types and aggregation, a CASE field for Market, and the revenue-per-purchase ratio that comes out three different ways. Every number checked against an answer key computed on the same file.">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Learn with Phoebe">
+<meta property="og:title" content="Fields and calculated fields - learn data studio with phoebe">
+<meta property="og:description" content="Builder session 2 of 8. Types, aggregation, CASE, ratio of sums, and why NULL is not zero.">
+<meta property="og:url" content="https://phoebefu6.github.io/learn-data-studio-with-phoebe/courses/b2-fields-and-calculated-fields.html">
+<meta property="og:image" content="https://phoebefu6.github.io/learn-data-studio-with-phoebe/assets/og-cover.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Fields and calculated fields - learn data studio with phoebe">
+<meta name="twitter:description" content="Builder session 2 of 8. Types, aggregation, CASE and the ratio that sums wrong.">
+<meta name="twitter:image" content="https://phoebefu6.github.io/learn-data-studio-with-phoebe/assets/og-cover.png">
+<!-- social:end -->
+<title>Builder session 2 · Fields and calculated fields - learn data studio with phoebe</title>
+<link rel="stylesheet" href="../assets/style.css?v=1">
+</head>
+<body>
+
+<div class="toolbar">
+  <div class="wrap">
+    <span class="crumb"><a href="../index.html">learn-data-studio-with-phoebe</a> / Builder session 2 of 8</span>
+    <button class="btn" id="toggle-all" type="button">Expand all</button>
+    <button class="btn primary" id="zoom-toggle" type="button">Projector zoom: off</button>
+  </div>
+</div>
+
+<header class="masthead">
+  <div class="wrap">
+    <div class="eyebrow">Learn Data Studio with Phoebe · Builder track · Session 2 of 8</div>
+    <h1>Fields and calculated <span class="accent">fields</span></h1>
+    <p class="sub">Every number on a dashboard is a field with a type and an aggregation, and most wrong numbers are a field doing exactly what it was told. Tonight we read those two settings properly, write a CASE field that sorts every Tea Club event into a market, and build a revenue-per-purchase ratio three ways to see which one is honest. Each result has an answer key computed on the same file.</p>
+    <div class="chip-row">
+      <span class="chip level">🟢 Foundations</span>
+      <span class="chip audience">Analysts and report builders</span>
+      <span class="chip audience">A Google account; no card</span>
+      <span class="chip time">45 min</span>
+    </div>
+    <div class="agenda">
+      <span class="a1" style="flex:1">0-3 · Welcome</span>
+      <span class="a2" style="flex:5">3-18 · Types, CASE, ratios</span>
+      <span class="a3" style="flex:7">18-40 · Build-along: Market and revenue per purchase</span>
+      <span class="a4" style="flex:1">40-45 · Q&amp;A</span>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <section class="section" id="intro">
+    <div class="section-kicker">
+      <span class="klabel">Part 0</span>
+      <h2>Where we start</h2>
+    </div>
+    <p class="lede">Last session you built "Tea Club weekly growth (my copy)" on the constructed Kettle &amp; Co events file: 9,122 rows, four scorecards, all matching. Now the marketing lead asks the two questions every growth report gets in its second week: how is Japan doing against the UK, and how much does a purchase bring in on each platform? Neither answer is a column in the file. Both are calculated fields, and both have a wrong version that looks perfectly reasonable.</p>
+
+    <div class="callout tip">
+      <p><strong>One name change first.</strong> Data Studio was called Looker Studio until April 2026, when Google returned it to its original name; the old lookerstudio.google.com address redirects to datastudio.google.com. Same product, same reports. Menu names and quotations below are copied from the help pages as they read on 13 December 2026.</p>
+    </div>
+
+    <div class="legend">
+      <span class="pill">🎫 Clear all three quiz questions to stamp your passport</span>
+      <span class="pill">Live = presented in the 45 minutes</span>
+      <span class="pill">Self-study = the full depth, after class</span>
+      <span class="pill">★ Build-along = you make the artifact</span>
+    </div>
+
+    <div class="callout win">
+      <p><strong>★ What you walk out with tonight.</strong> Your session 1 report with a Market dimension written in CASE, <code>value_gbp</code> typed as Currency, and three tables: events by market (UK 6,240, Japan 2,882), purchases and revenue by market (UK 330 and £4,082.00, Japan 146 and £2,131.94), and revenue per purchase by platform as a ratio of sums (ANDROID 15.15, IOS 10.37, WEB 14.59, total 13.05). Each matches a value computed in DuckDB on the same file.</p>
+    </div>
+  </section>
+
+  <section class="section" id="part-1">
+    <div class="section-kicker">
+      <span class="klabel">Part 1 · covers dimensions, metrics, field types and aggregation</span>
+      <h2>Two settings decide what every number means</h2>
+      <span class="tag concept">5 min live</span>
+    </div>
+    <p class="lede">A dimension is, in the glossary's words, "A set of values by which you can group your data." A metric is "A specific aggregation applied to a set of values." Every field in a data source carries a <strong>type</strong>, which says what kind of value it holds, and an <strong>aggregation</strong>, which says how many rows become one number. Follow one column through both settings and the scorecard at the end stops being a surprise.</p>
+
+    <figure class="zoomable">
+      <svg viewBox="0 0 880 400" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Two fields travel from the CSV to a scorecard. Lane A, value_gbp: raw values such as 13.68 for a Japanese purchase and 9.5 for a British one, empty on 7,206 rows; type Number changed to Currency, which adds the pound symbol and converts nothing; aggregation Sum, which skips NULL rows; the scorecard shows 29,716.52 pounds with no filter and 6,213.94 pounds with the purchase filter. Lane B, user_pseudo_id: a hashed text id; type Text, so it arrives as a dimension; aggregation Count Distinct set on the chart; the scorecard shows 985 distinct users, where Count would count every event row, repeats included.">
+        <defs>
+          <filter id="b2Sk" x="-3%" y="-3%" width="106%" height="106%"><feTurbulence type="fractalNoise" baseFrequency="0.02" numOctaves="2" seed="4" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="2.2" xChannelSelector="R" yChannelSelector="G"/></filter>
+          <marker id="b2Ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M1 1 L9 5 L1 9" fill="none" stroke="#1B1A29" stroke-width="1.6" stroke-linecap="round"/></marker>
+        </defs>
+        <style>
+          .b2H { font: 800 12px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #1B1A29; }
+          .b2L { font: 600 12px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #1B1A29; }
+          .b2S { font: 400 11px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #4A4858; }
+          .b2A { font: 700 11px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #48448A; }
+          .b2N { font: 800 22px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #1B1A29; }
+          .b2W { font: 700 11px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #99245A; }
+        </style>
+
+        <text class="b2H" x="30" y="26">ONE FIELD'S JOURNEY: COLUMN, TYPE, AGGREGATION, WHAT THE SCORECARD SHOWS</text>
+        <text class="b2A" x="30" y="48">LANE A · A NUMBER COLUMN</text>
+        <text class="b2A" x="30" y="204">LANE B · A TEXT COLUMN</text>
+
+        <g filter="url(#b2Sk)" fill="none" stroke="#1B1A29" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="30" y="56" width="190" height="124" rx="10" fill="#FFFFFF"/>
+          <rect x="240" y="56" width="190" height="124" rx="10" fill="#EAF1FE"/>
+          <rect x="450" y="56" width="190" height="124" rx="10" fill="#F5F4FC"/>
+          <rect x="660" y="56" width="190" height="124" rx="10" fill="#FDF0F5"/>
+          <rect x="30" y="212" width="190" height="124" rx="10" fill="#FFFFFF"/>
+          <rect x="240" y="212" width="190" height="124" rx="10" fill="#EAF1FE"/>
+          <rect x="450" y="212" width="190" height="124" rx="10" fill="#F5F4FC"/>
+          <rect x="660" y="212" width="190" height="124" rx="10" fill="#FDF0F5"/>
+          <path d="M222 118 L238 118" marker-end="url(#b2Ar)"/>
+          <path d="M432 118 L448 118" marker-end="url(#b2Ar)"/>
+          <path d="M642 118 L658 118" marker-end="url(#b2Ar)"/>
+          <path d="M222 274 L238 274" marker-end="url(#b2Ar)"/>
+          <path d="M432 274 L448 274" marker-end="url(#b2Ar)"/>
+          <path d="M642 274 L658 274" marker-end="url(#b2Ar)"/>
+        </g>
+
+        <text class="b2A" x="44" y="78">1 · CSV COLUMN</text>
+        <text class="b2L" x="44" y="100">value_gbp</text>
+        <text class="b2S" x="44" y="120">13.68 (a JP purchase)</text>
+        <text class="b2S" x="44" y="136">9.5 (a GB purchase)</text>
+        <text class="b2S" x="44" y="152">empty on 7,206 rows</text>
+
+        <text class="b2A" x="254" y="78">2 · TYPE</text>
+        <text class="b2L" x="254" y="100">Number, then Currency</text>
+        <text class="b2S" x="254" y="120">Currency adds the symbol;</text>
+        <text class="b2S" x="254" y="136">it never converts a value</text>
+        <text class="b2S" x="254" y="152">(data-types page)</text>
+
+        <text class="b2A" x="464" y="78">3 · AGGREGATION</text>
+        <text class="b2L" x="464" y="100">Sum (a metric)</text>
+        <text class="b2S" x="464" y="120">SUM skips NULL rows,</text>
+        <text class="b2S" x="464" y="136">so the empties add</text>
+        <text class="b2S" x="464" y="152">nothing and break nothing</text>
+
+        <text class="b2A" x="674" y="78">4 · SCORECARD SHOWS</text>
+        <text class="b2N" x="674" y="110">£29,716.52</text>
+        <text class="b2W" x="674" y="132">no filter: cart and</text>
+        <text class="b2W" x="674" y="148">checkout values too</text>
+        <text class="b2S" x="674" y="166">purchase filter £6,213.94</text>
+
+        <text class="b2A" x="44" y="234">1 · CSV COLUMN</text>
+        <text class="b2L" x="44" y="256">user_pseudo_id</text>
+        <text class="b2S" x="44" y="276">89935f02... (hashed id)</text>
+        <text class="b2S" x="44" y="292">repeats on every event</text>
+        <text class="b2S" x="44" y="308">the same user sends</text>
+
+        <text class="b2A" x="254" y="234">2 · TYPE</text>
+        <text class="b2L" x="254" y="256">Text</text>
+        <text class="b2S" x="254" y="276">Text arrives as a</text>
+        <text class="b2S" x="254" y="292">dimension: something</text>
+        <text class="b2S" x="254" y="308">you group by</text>
+
+        <text class="b2A" x="464" y="234">3 · AGGREGATION</text>
+        <text class="b2L" x="464" y="256">Count Distinct</text>
+        <text class="b2S" x="464" y="276">picked on the chart;</text>
+        <text class="b2S" x="464" y="292">Text cannot be</text>
+        <text class="b2S" x="464" y="308">added up</text>
+
+        <text class="b2A" x="674" y="234">4 · SCORECARD SHOWS</text>
+        <text class="b2N" x="674" y="266">985</text>
+        <text class="b2S" x="674" y="290">distinct users;</text>
+        <text class="b2W" x="674" y="306">Count repeats users</text>
+        <text class="b2S" x="674" y="322">(one per event row)</text>
+
+        <text class="b2S" x="30" y="362">Constructed Kettle &amp; Co data; scorecard values computed in DuckDB 1.5.3 on the same file.</text>
+        <text class="b2S" x="30" y="380">Schematic, as documented; not a screenshot.</text>
+      </svg>
+      <figcaption>🔍 Click to zoom - the type decides how a value looks, the aggregation decides how many rows become one number; read both before you trust a scorecard</figcaption>
+    </figure>
+
+    <details class="card" open>
+      <summary><span class="mode live">Live</span>Dimension or metric, and the eight aggregations<span class="mini">3 min</span><span class="caret">▶</span></summary>
+      <div class="body">
+        <p>A dimension groups. A metric summarises, and "you can't group by a metric as you can with a dimension." The glossary adds a detail that matters for Tea Club: "Dimensions also include unaggregated numbers, such as price or a street number." A number is not automatically a measure.</p>
+        <p>The aggregation page lists exactly eight methods: <strong>Average</strong>, <strong>Count</strong>, <strong>Count Distinct</strong>, <strong>Max</strong>, <strong>Min</strong>, <strong>Sum</strong>, <strong>Auto</strong> and <strong>None</strong>. Two of them are special. "Auto is applied by Data Studio and can't be changed": it appears when a formula already contains its own aggregation. And "None is applied to dimensions and unaggregated metrics"; if a number field is left on None in the data source, reports sum it by default.</p>
+        <p>On the Tea Club file that gives two quick checks. <code>user_pseudo_id</code> with Count counts every event row that carries an id, the same user again and again ("including duplicates", says the COUNT page); with Count Distinct it reads 985, the number of users. And <code>event_timestamp</code>, as you fixed in session 1, is a number that should never be summed.</p>
+      </div>
+    </details>
+
+    <details class="card">
+      <summary><span class="mode self">Self-study</span>The twelve field types, and the one that lies politely<span class="mini">3 min</span><span class="caret">▶</span></summary>
+      <div class="body">
+        <p>The data types page names twelve: <strong>Number</strong>, <strong>Percent</strong>, <strong>Duration</strong>, <strong>Currency</strong>, <strong>Text</strong>, <strong>Date &amp; Time</strong>, <strong>Boolean</strong>, <strong>Geo</strong>, <strong>URL</strong>, <strong>Hyperlink</strong>, <strong>Image</strong> and <strong>Image Link</strong>. Duration is "An integer representing a length of time in seconds." Hyperlink, Image and Image Link are created by functions rather than read from a file. Change a type with the <strong>Type</strong> drop-down menu in the data source edit page.</p>
+        <p>Currency is the one to read twice: "Changing the currency type doesn't convert to the new type or change the decimal and comma placement. It simply applies the specified currency symbol to the metric value." That is why Kettle keeps two columns. <code>value</code> holds the price in the storefront's own money (a Japanese matcha order is 2600.0, in yen) and <code>value_gbp</code> holds the same order converted at the constructed rate of 190 yen to the pound (13.68). Type <code>value_gbp</code> as Currency with the pound symbol. Type <code>value</code> as Currency and every yen order would wear a pound sign, unconverted.</p>
+      </div>
+    </details>
+
+    <div class="callout example">
+      <span class="ex-pill">Real world</span>
+      <p><strong>The 2,600-pound pot of matcha.</strong> A constructed scene: to make a table "look like money", an analyst sets the <code>value</code> column to Currency in pounds. The Japanese rows now read £2,600.00 for a 40 g tin. Nothing errored, because nothing was converted: the type only changed the symbol. The fix is to report from <code>value_gbp</code> and leave <code>value</code> as a plain Number, labelled "local currency".</p>
+    </div>
+  </section>
+
+  <section class="section" id="part-2">
+    <div class="section-kicker">
+      <span class="klabel">Part 2 · covers data source and chart-specific calculated fields, CASE and IF</span>
+      <h2>A CASE field that sorts every row into a market</h2>
+      <span class="tag concept">5 min live</span>
+    </div>
+    <p class="lede">A calculated field is a formula over other fields. Kettle's file has <code>country</code> with codes GB and JP; the marketing lead wants to read "UK" and "Japan". One searched CASE does it, row by row, and every chart that groups by the new field gets the same answer. Where you create the field decides who can reuse it.</p>
+
+    <figure class="zoomable">
+      <svg viewBox="0 0 880 420" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="The CASE formula as a sorting machine. 9,122 event rows enter on the left. Inside the machine, three gates checked in order: WHEN country equals GB then UK, WHEN country equals JP then Japan, ELSE Other. Rows leave into three bins: UK, 6,240 events, 330 purchases, revenue 4,082.00 pounds; Japan, 2,882 events, 146 purchases, revenue 2,131.94 pounds; Other, 0 rows in September. The first true WHEN wins and the rest are not evaluated.">
+        <defs>
+          <filter id="b2bSk" x="-3%" y="-3%" width="106%" height="106%"><feTurbulence type="fractalNoise" baseFrequency="0.02" numOctaves="2" seed="6" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="2.2" xChannelSelector="R" yChannelSelector="G"/></filter>
+          <marker id="b2bAr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M1 1 L9 5 L1 9" fill="none" stroke="#1B1A29" stroke-width="1.6" stroke-linecap="round"/></marker>
+        </defs>
+        <style>
+          .b2bH { font: 800 12px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #1B1A29; }
+          .b2bL { font: 600 12px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #1B1A29; }
+          .b2bS { font: 400 11px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #4A4858; }
+          .b2bA { font: 700 11px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #48448A; }
+          .b2bK { font: 700 12px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #1B1A29; }
+        </style>
+
+        <text class="b2bH" x="30" y="26">CASE AS A SORTING MACHINE: EVERY ROW GOES THROUGH THE GATES IN ORDER</text>
+
+        <g filter="url(#b2bSk)" fill="none" stroke="#1B1A29" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="30" y="50" width="230" height="300" rx="12" fill="#FFFFFF"/>
+          <rect x="44" y="100" width="202" height="34" rx="6" fill="#FDF0F5"/>
+          <rect x="44" y="144" width="202" height="34" rx="6" fill="#EAF1FE"/>
+          <rect x="44" y="188" width="202" height="34" rx="6" fill="#EAF1FE"/>
+          <rect x="44" y="232" width="202" height="34" rx="6" fill="#FDF0F5"/>
+          <path d="M262 200 L298 200" marker-end="url(#b2bAr)"/>
+          <rect x="300" y="50" width="260" height="300" rx="14" fill="#DBDAF3"/>
+          <rect x="316" y="90" width="228" height="64" rx="8" fill="#FFFFFF"/>
+          <rect x="316" y="168" width="228" height="64" rx="8" fill="#FFFFFF"/>
+          <rect x="316" y="246" width="228" height="64" rx="8" fill="#FFFFFF"/>
+          <path d="M544 122 L598 96" marker-end="url(#b2bAr)"/>
+          <path d="M544 200 L598 200" marker-end="url(#b2bAr)"/>
+          <path d="M544 278 L598 302" marker-end="url(#b2bAr)"/>
+          <rect x="600" y="50" width="250" height="92" rx="10" fill="#AECBFA"/>
+          <rect x="600" y="156" width="250" height="92" rx="10" fill="#F3A6C4"/>
+          <rect x="600" y="262" width="250" height="88" rx="10" fill="#FFFFFF"/>
+        </g>
+
+        <text class="b2bA" x="46" y="74">9,122 EVENT ROWS IN</text>
+        <text class="b2bS" x="54" y="122">JP · purchase · 13.68</text>
+        <text class="b2bS" x="54" y="166">GB · purchase · 9.5</text>
+        <text class="b2bS" x="54" y="210">GB · session_start</text>
+        <text class="b2bS" x="54" y="254">JP · add_to_cart · 13.68</text>
+        <text class="b2bS" x="46" y="296">one row at a time; the</text>
+        <text class="b2bS" x="46" y="312">formula never sees a total</text>
+
+        <text class="b2bK" x="316" y="76">Market (searched CASE)</text>
+        <text class="b2bL" x="330" y="116">WHEN country = "GB"</text>
+        <text class="b2bS" x="330" y="138">THEN "UK"</text>
+        <text class="b2bL" x="330" y="194">WHEN country = "JP"</text>
+        <text class="b2bS" x="330" y="216">THEN "Japan"</text>
+        <text class="b2bL" x="330" y="272">ELSE</text>
+        <text class="b2bS" x="330" y="294">"Other" (then END)</text>
+        <text class="b2bS" x="316" y="334" style="fill:#1B1A29">first true WHEN wins</text>
+
+        <text class="b2bK" x="616" y="74">UK</text>
+        <text class="b2bS" x="616" y="96" style="fill:#1B1A29">6,240 events · 330 purchases</text>
+        <text class="b2bS" x="616" y="114" style="fill:#1B1A29">revenue £4,082.00</text>
+        <text class="b2bK" x="616" y="180">Japan</text>
+        <text class="b2bS" x="616" y="202" style="fill:#1B1A29">2,882 events · 146 purchases</text>
+        <text class="b2bS" x="616" y="220" style="fill:#1B1A29">revenue £2,131.94</text>
+        <text class="b2bK" x="616" y="286">Other</text>
+        <text class="b2bS" x="616" y="308">0 rows in September;</text>
+        <text class="b2bS" x="616" y="324">ready for a third market</text>
+
+        <text class="b2bS" x="30" y="376">No ELSE and no match would return NULL, a blank market. All THEN results must share one data type.</text>
+        <text class="b2bS" x="30" y="394">Purchases and revenue use the purchase chart filter; computed in DuckDB 1.5.3 on the same file.</text>
+      </svg>
+      <figcaption>🔍 Click to zoom - CASE works row by row and stops at the first true WHEN; the ELSE is your safety net for the market you have not launched yet</figcaption>
+    </figure>
+
+    <details class="card">
+      <summary><span class="mode live">Live</span>Data source field or chart-specific field<span class="mini">3 min</span><span class="caret">▶</span></summary>
+      <div class="body">
+        <p>The help page draws the line in a four-row table. A <strong>data source calculated field</strong> is created by "Data source editors", can include other calculated fields, and can be used in "Any report based on the data source". But "You can't use a data source calculated field with blended data." A <strong>chart-specific calculated field</strong> is created by "Report editors", works on blended data, and lives "Only the specific chart in which it was created". Its catch: "You can't reference other chart-specific calculated fields in your formula, even if those fields are defined in the same chart." It also needs <strong>Field Editing in Reports</strong> enabled in the data source.</p>
+        <p>Rule of thumb for Kettle: a definition the whole team should share (Market) goes in the data source, once. A quick calculation that only means something inside one filtered chart (revenue per purchase, tonight) can be chart-specific. Blends are session 5, and that is where chart-specific fields become the only option.</p>
+        <p>Where to click, as documented: in the data source, <strong>ADD A FIELD</strong>, then <strong>Add calculated field</strong>. For a chart-specific field, in the <strong>Setup</strong> tab of the <strong>Properties</strong> panel, click <strong>+ Add dimension</strong> or <strong>+ Add metric</strong>, then <strong>+ ADD FIELD</strong>.</p>
+      </div>
+    </details>
+
+    <details class="card">
+      <summary><span class="mode self">Self-study</span>Searched CASE, simple CASE and IF<span class="mini">3 min</span><span class="caret">▶</span></summary>
+      <div class="body">
+        <p>The function list prints searched CASE as <code>CASE WHEN condition THEN result [WHEN condition THEN result] [...] [ELSE else_result] END</code> and simple CASE as <code>CASE input_expression WHEN expression_to_match THEN result ... [ELSE result] END</code>. The simple-CASE page sums up the trade: "Searched CASE statements allow you to use more sophisticated logic, while simple CASE statements are simpler to construct." Market written the simple way:</p>
+        <div class="prompt-box good"><span class="label">★ Same Market field, simple CASE form</span>CASE country
+  WHEN "GB" THEN "UK"
+  WHEN "JP" THEN "Japan"
+  ELSE "Other"
+END</div>
+        <p>Two rules from the searched-CASE page catch people out. "All of the THEN clauses in a CASE statement must return the same data type." And if a CASE "has no ELSE clause, and none of the WHEN clauses are true, the CASE statement returns NULL." <code>IF(condition, true_result, false_result)</code> is the two-way version: "IF is limited to returning only one of two possible results". The data types page also shows CASE making a Boolean: <code>CASE WHEN... THEN TRUE ELSE FALSE END</code>.</p>
+      </div>
+    </details>
+
+    <div class="callout tip">
+      <p><strong>Pro only: Gemini "Help me write a calculated field".</strong> The Gemini page says "You must be a user under a Data Studio Pro subscription" and marks the feature Preview: "While in preview, Gemini in Data Studio features are available at no additional cost." Data Studio Pro (formerly Looker Studio Pro) is not needed for anything on this page; every formula here is typed by hand. Leader session 5 covers the AI features.</p>
+    </div>
+
+    <div class="callout example">
+      <span class="ex-pill">Real world</span>
+      <p><strong>Three markets, three spellings.</strong> A constructed scene: the marketing lead, the finance partner and customer care each build their own country grouping as a chart-specific field. Within a month, one table says "United Kingdom", another "UK", and a third quietly drops JP into "Other" because of a typo in its WHEN. One data source field called Market, created once by the reporting analyst, ends the argument.</p>
+    </div>
+  </section>
+
+  <section class="section" id="part-3">
+    <div class="section-kicker">
+      <span class="klabel">Part 3 · covers ratio fields, NULL values and the ratio-metric error</span>
+      <h2>The same ratio, three answers</h2>
+      <span class="tag concept">5 min live</span>
+    </div>
+    <p class="lede">Revenue per purchase is revenue divided by purchases. The order of the two operations decides the answer: divide the totals, or divide row by row and then aggregate. The help page's recommended form is a ratio of aggregates, <code>SUM(Profit) / SUM(Revenue)</code>, and when you write the aggregation into the formula "the field's default aggregation is set to Auto", so nobody can re-sum it by accident.</p>
+
+    <figure class="zoomable">
+      <svg viewBox="0 0 880 410" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Two ways to compute revenue per purchase from the same purchase rows. Right way, ratio of sums: ANDROID 201 purchases and 3,045.29 pounds, IOS 200 and 2,074.04, WEB 75 and 1,094.61, total 476 purchases and 6,213.94 pounds, so 6,213.94 divided by 476 equals 13.05. Wrong way, ratio per row then aggregate: ANDROID 15.15, IOS 10.37, WEB 14.59; their average is 13.37 and a summary row that sums them shows 40.12. Each platform row is right in both; only the total differs.">
+        <defs>
+          <filter id="b2cSk" x="-3%" y="-3%" width="106%" height="106%"><feTurbulence type="fractalNoise" baseFrequency="0.02" numOctaves="2" seed="8" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="2.2" xChannelSelector="R" yChannelSelector="G"/></filter>
+          <marker id="b2cAr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M1 1 L9 5 L1 9" fill="none" stroke="#1B1A29" stroke-width="1.6" stroke-linecap="round"/></marker>
+        </defs>
+        <style>
+          .b2cH { font: 800 12px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #1B1A29; }
+          .b2cL { font: 600 12px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #1B1A29; }
+          .b2cS { font: 400 11px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #4A4858; }
+          .b2cA { font: 700 11px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #48448A; }
+          .b2cN { font: 800 20px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #1B1A29; }
+          .b2cR { font: 700 11px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #991B1B; }
+          .b2cRN { font: 800 20px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #991B1B; }
+        </style>
+
+        <text class="b2cH" x="30" y="26">SAME PURCHASE ROWS, TWO ORDERS OF OPERATIONS, DIFFERENT TOTALS</text>
+
+        <g filter="url(#b2cSk)" fill="none" stroke="#1B1A29" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="30" y="46" width="400" height="300" rx="12" fill="#F5F4FC"/>
+          <rect x="450" y="46" width="400" height="300" rx="12" fill="#FEF2F2" stroke="#991B1B"/>
+          <rect x="46" y="226" width="368" height="30" rx="6" fill="#FFFFFF"/>
+          <rect x="46" y="270" width="368" height="58" rx="8" fill="#AECBFA"/>
+          <rect x="466" y="226" width="368" height="44" rx="6" fill="#FFFFFF" stroke="#FCA5A5"/>
+          <rect x="466" y="282" width="368" height="46" rx="8" fill="#FFFFFF" stroke="#FCA5A5"/>
+        </g>
+        <g fill="none" stroke="#C9C8D4" stroke-width="1">
+          <path d="M46 92 L414 92"/>
+          <path d="M466 92 L834 92"/>
+        </g>
+
+        <text class="b2cA" x="46" y="70">RIGHT WAY · RATIO OF SUMS</text>
+        <text class="b2cS" x="46" y="86">Platform</text>
+        <text class="b2cS" x="200" y="86">Purchases</text>
+        <text class="b2cS" x="300" y="86">Revenue, GBP</text>
+        <text class="b2cL" x="46" y="114">ANDROID</text>
+        <text class="b2cL" x="200" y="114">201</text>
+        <text class="b2cL" x="300" y="114">3,045.29</text>
+        <text class="b2cL" x="46" y="140">IOS</text>
+        <text class="b2cL" x="200" y="140">200</text>
+        <text class="b2cL" x="300" y="140">2,074.04</text>
+        <text class="b2cL" x="46" y="166">WEB</text>
+        <text class="b2cL" x="200" y="166">75</text>
+        <text class="b2cL" x="300" y="166">1,094.61</text>
+        <text class="b2cS" x="46" y="196">Add the columns first, divide once at the end.</text>
+        <text class="b2cL" x="60" y="246">Totals: 476 purchases, £6,213.94</text>
+        <text class="b2cN" x="60" y="300">6,213.94 / 476 = 13.05</text>
+        <text class="b2cS" x="60" y="318" style="fill:#1B1A29">SUM(value_gbp) / COUNT(event_name)</text>
+
+        <text class="b2cR" x="466" y="70">WRONG WAY · DIVIDE PER ROW, THEN AGGREGATE</text>
+        <text class="b2cS" x="466" y="86">Platform</text>
+        <text class="b2cS" x="640" y="86">Revenue per purchase</text>
+        <text class="b2cL" x="466" y="114">ANDROID</text>
+        <text class="b2cL" x="640" y="114">15.15</text>
+        <text class="b2cL" x="466" y="140">IOS</text>
+        <text class="b2cL" x="640" y="140">10.37</text>
+        <text class="b2cL" x="466" y="166">WEB</text>
+        <text class="b2cL" x="640" y="166">14.59</text>
+        <text class="b2cS" x="466" y="196">Each row is right. Now aggregate the ratios themselves:</text>
+        <text class="b2cR" x="480" y="244">Average of the three ratios</text>
+        <text class="b2cRN" x="740" y="256">13.37</text>
+        <text class="b2cR" x="480" y="302">Summary row that sums them</text>
+        <text class="b2cRN" x="740" y="314">40.12</text>
+
+        <text class="b2cS" x="30" y="372">Only the total changes: same shape as the help page's 0.41 against the correct 0.14 (Clicks over Impressions).</text>
+        <text class="b2cS" x="30" y="390">Computed in DuckDB 1.5.3 on the same file; revenue counts purchase rows only, NULL values skipped by SUM.</text>
+      </svg>
+      <figcaption>🔍 Click to zoom - a ratio is only right at every level when you sum first and divide last</figcaption>
+    </figure>
+
+    <details class="card">
+      <summary><span class="mode live">Live</span>Ratio of sums, and the help page's own example<span class="mini">3 min</span><span class="caret">▶</span></summary>
+      <div class="body">
+        <p>The reaggregation help page has a three-row table of Clicks and Impressions. Each row's ratio is right (0.15, 0.16, 0.1), "except the summary row, which shows the sum of the ratio column". Summed, the ratios make 0.41. "The correct result is 900 / 6500 = 0.14." The fix it gives is the formula <code>SUM(Clicks) / SUM(Impressions)</code>, which stays right in every row and in the total.</p>
+        <p>Tea Club does the same thing at a larger scale. With the purchase filter on, <code>SUM(value_gbp) / COUNT(event_name)</code> gives 15.15, 10.37 and 14.59 by platform and 13.05 overall: 6,213.94 pounds over 476 purchases. Averaging the three platform figures gives 13.37, which overweights WEB's 75 purchases as if they were 200. A summary row that sums a per-row ratio gives 40.12, which is not a revenue per purchase of anything. You meet the per-row version whenever the ratio arrives already computed: a pre-aggregated table, or a blend (session 5).</p>
+      </div>
+    </details>
+
+    <details class="card">
+      <summary><span class="mode self">Self-study</span>NULL is not zero, and the ratio-metric error<span class="mini">4 min</span><span class="caret">▶</span></summary>
+      <div class="body">
+        <p>In Data Studio, <code>NULL</code> "represents missing or unknown data rather than 0 or an empty string". Aggregation functions such as <code>SUM</code> and <code>AVG</code> "ignore NULL rows when aggregating a single field", but arithmetic does not: <code>MetricA + MetricB</code> is NULL for any row where either is NULL. On Tea Club, <code>value_gbp</code> is empty on 7,206 of 9,122 rows, and 66 of the 476 purchases have no value at all. That is why revenue per purchase divides by <code>COUNT(event_name)</code>, which counts all 476 purchases, and not by a count of values. Whether a purchase with no value should count is a question for the finance partner; the formula should make the choice visible, not hide it.</p>
+        <p>To treat NULL as zero inside a formula, wrap it: the page's example is <code>IFNULL(MetricA, 0) + IFNULL(MetricB, 0)</code>. The chart setting <strong>Missing data</strong> (for example <strong>Show "0"</strong>) is display only: "it doesn't convert NULL operands to 0 before Data Studio evaluates a calculated field formula."</p>
+        <p>The error page "Unable to aggregate ratio metrics in the request. Please select another metric." is a different problem. It appears when a filter forces Data Studio to recompute a ratio that arrived pre-aggregated, such as Google Ads CTR: "Google Ads ratio metrics are computed before Data Studio requests them." The page's fix is to use a non-ratio field or to filter on a plain field instead. On an uploaded CSV, where you send raw rows, you build your own ratio from sums and should not meet it.</p>
+      </div>
+    </details>
+
+    <div class="callout example">
+      <span class="ex-pill">Real world</span>
+      <p><strong>The 40-pound customer.</strong> A constructed scene: a revenue-per-purchase column built on a pre-aggregated platform table goes into a slide with its summary row switched on. Leadership reads "£40.12 per purchase" and asks why the UK price list tops out well below that. The rows were fine; the total summed three ratios. Rebuilt as <code>SUM(value_gbp) / COUNT(event_name)</code>, the total reads 13.05.</p>
+    </div>
+  </section>
+
+  <section class="section" id="demo-1">
+    <div class="section-kicker">
+      <span class="klabel">Build-along</span>
+      <h2>Market, Currency and revenue per purchase</h2>
+      <span class="tag demo">★ 22 min · everyone builds</span>
+    </div>
+    <p class="lede">Open your session 1 report on the "Tea Club events" data source (CSV upload, road B; road A on BigQuery behaves the same for every step here). You add one data source field, change one type, and build three tables, each with an answer key computed in DuckDB 1.5.3 on the same file. All steps are as documented; the UI is not shown as screenshots.</p>
+
+    <figure class="zoomable">
+      <svg viewBox="0 0 880 380" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Schematic of the finished page, not a screenshot. Table A, events by market, no filter: UK 6,240, Japan 2,882. Table B, purchases by market, with the purchase filter: UK 330 purchases and 4,082.00 pounds, Japan 146 and 2,131.94. Table C, by platform, with the purchase filter and a chart-specific revenue per purchase field: ANDROID 201, 3,045.29, 15.15; IOS 200, 2,074.04, 10.37; WEB 75, 1,094.61, 14.59; summary row 476, 6,213.94, 13.05. A pink strip under tables B and C reads chart filter Include event_name Equal to purchase.">
+        <defs>
+          <filter id="b2dSk" x="-3%" y="-3%" width="106%" height="106%"><feTurbulence type="fractalNoise" baseFrequency="0.02" numOctaves="2" seed="3" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="2.2" xChannelSelector="R" yChannelSelector="G"/></filter>
+          <marker id="b2dAr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M1 1 L9 5 L1 9" fill="none" stroke="#1B1A29" stroke-width="1.6" stroke-linecap="round"/></marker>
+        </defs>
+        <style>
+          .b2dH { font: 800 12px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #1B1A29; }
+          .b2dL { font: 600 12px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #1B1A29; }
+          .b2dS { font: 400 11px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #4A4858; }
+          .b2dA { font: 700 11px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #48448A; }
+          .b2dW { font: 700 11px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #FFFFFF; }
+        </style>
+
+        <text class="b2dH" x="30" y="26">THE PAGE YOU BUILD (SCHEMATIC, AS DOCUMENTED; NOT A SCREENSHOT)</text>
+
+        <g filter="url(#b2dSk)" fill="none" stroke="#1B1A29" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="30" y="46" width="250" height="230" rx="10" fill="#FFFFFF"/>
+          <rect x="30" y="46" width="250" height="30" rx="10" fill="#716DB0"/>
+          <rect x="300" y="46" width="260" height="230" rx="10" fill="#FFFFFF"/>
+          <rect x="300" y="46" width="260" height="30" rx="10" fill="#716DB0"/>
+          <rect x="580" y="46" width="270" height="230" rx="10" fill="#FFFFFF"/>
+          <rect x="580" y="46" width="270" height="30" rx="10" fill="#716DB0"/>
+          <rect x="590" y="208" width="250" height="28" rx="6" fill="#EAF1FE"/>
+          <rect x="300" y="290" width="550" height="32" rx="8" fill="#F3A6C4"/>
+          <path d="M430 290 L430 280" marker-end="url(#b2dAr)"/>
+          <path d="M715 290 L715 280" marker-end="url(#b2dAr)"/>
+        </g>
+
+        <text class="b2dW" x="44" y="66">A · EVENTS BY MARKET</text>
+        <text class="b2dS" x="44" y="98">no filter</text>
+        <text class="b2dS" x="44" y="124">Market</text>
+        <text class="b2dS" x="170" y="124">Record Count</text>
+        <text class="b2dL" x="44" y="150">UK</text>
+        <text class="b2dL" x="170" y="150">6,240</text>
+        <text class="b2dL" x="44" y="176">Japan</text>
+        <text class="b2dL" x="170" y="176">2,882</text>
+        <text class="b2dS" x="44" y="226">Other: no rows yet</text>
+
+        <text class="b2dW" x="314" y="66">B · PURCHASES BY MARKET</text>
+        <text class="b2dS" x="314" y="98">purchase filter</text>
+        <text class="b2dS" x="314" y="124">Market</text>
+        <text class="b2dS" x="384" y="124">Purchases</text>
+        <text class="b2dS" x="464" y="124">Revenue</text>
+        <text class="b2dL" x="314" y="150">UK</text>
+        <text class="b2dL" x="384" y="150">330</text>
+        <text class="b2dL" x="464" y="150">£4,082.00</text>
+        <text class="b2dL" x="314" y="176">Japan</text>
+        <text class="b2dL" x="384" y="176">146</text>
+        <text class="b2dL" x="464" y="176">£2,131.94</text>
+        <text class="b2dS" x="314" y="226">Purchases = Record Count</text>
+
+        <text class="b2dW" x="594" y="66">C · BY PLATFORM</text>
+        <text class="b2dS" x="594" y="98">purchase filter</text>
+        <text class="b2dS" x="594" y="124">Platform</text>
+        <text class="b2dS" x="664" y="124">Purch.</text>
+        <text class="b2dS" x="712" y="124">Revenue</text>
+        <text class="b2dS" x="790" y="124">Per p.</text>
+        <text class="b2dL" x="594" y="148">ANDROID</text>
+        <text class="b2dL" x="664" y="148">201</text>
+        <text class="b2dL" x="712" y="148">3,045.29</text>
+        <text class="b2dL" x="790" y="148">15.15</text>
+        <text class="b2dL" x="594" y="170">IOS</text>
+        <text class="b2dL" x="664" y="170">200</text>
+        <text class="b2dL" x="712" y="170">2,074.04</text>
+        <text class="b2dL" x="790" y="170">10.37</text>
+        <text class="b2dL" x="594" y="192">WEB</text>
+        <text class="b2dL" x="664" y="192">75</text>
+        <text class="b2dL" x="712" y="192">1,094.61</text>
+        <text class="b2dL" x="790" y="192">14.59</text>
+        <text class="b2dL" x="598" y="227">Total</text>
+        <text class="b2dL" x="664" y="227">476</text>
+        <text class="b2dL" x="712" y="227">6,213.94</text>
+        <text class="b2dL" x="790" y="227">13.05</text>
+        <text class="b2dS" x="594" y="258">Per p. = chart-specific field</text>
+
+        <text class="b2dL" x="316" y="311">Chart filter on B and C: Include event_name Equal to purchase</text>
+
+        <text class="b2dS" x="30" y="348">Answer key computed in DuckDB 1.5.3 on the same events file (constructed, September 2026).</text>
+        <text class="b2dS" x="30" y="366">Market is a data source field, so tables A and B share one definition.</text>
+      </svg>
+      <figcaption>🔍 Click to zoom - one shared Market field, one filter on the two charts that count purchases, and a ratio that sums first and divides last</figcaption>
+    </figure>
+
+    <div class="steps">
+      <div class="step">
+        <p><strong>Add Market to the data source.</strong> Edit the "Tea Club events" data source, click <strong>ADD A FIELD</strong>, select <strong>Add calculated field</strong>, name it <code>Market</code>, enter the formula below and click <strong>SAVE</strong>. A text CASE makes a <strong>Text</strong> dimension.</p>
+        <div class="prompt-box good"><span class="label">★ Market (data source calculated field)</span>CASE
+  WHEN country = "GB" THEN "UK"
+  WHEN country = "JP" THEN "Japan"
+  ELSE "Other"
+END</div>
+      </div>
+      <div class="step">
+        <p><strong>Type the money.</strong> Still in the data source, use the <strong>Type</strong> drop-down menu to set <code>value_gbp</code> to Currency, with the pound as its symbol. Leave its aggregation on Sum. Leave <code>value</code> as Number: it mixes pounds and yen.</p>
+      </div>
+      <div class="step">
+        <p><strong>Table A: events by market.</strong> Back in the report, add a table with dimension <code>Market</code> and metric Record Count. No filter.</p>
+      </div>
+      <div class="step">
+        <p><strong>Table B: purchases and revenue by market.</strong> Add a second table: dimension <code>Market</code>, metrics Record Count (rename it Purchases) and <code>value_gbp</code> (Sum). Add a filter on the chart: Include, <code>event_name</code>, Equal to, <code>purchase</code>.</p>
+      </div>
+      <div class="step">
+        <p><strong>Table C: revenue per purchase by platform.</strong> Add a third table with dimension <code>platform</code>, the same purchase filter, and metrics Record Count and <code>value_gbp</code>. Then, in the <strong>Setup</strong> tab of the <strong>Properties</strong> panel, click <strong>+ Add metric</strong>, then <strong>+ ADD FIELD</strong>, name it <code>Revenue per purchase</code>, enter the formula and click <strong>APPLY</strong>. Turn on <strong>Show summary row</strong>. This needs <strong>Field Editing in Reports</strong> enabled on the data source.</p>
+        <div class="prompt-box good"><span class="label">★ Revenue per purchase (chart-specific, ratio of sums)</span>SUM(value_gbp) / COUNT(event_name)</div>
+        <p>Why chart-specific, and why not one "purchase revenue" field for the whole data source? The ratio only means "per purchase" inside a chart filtered to purchases, so it belongs to that chart. A single data source field that picks out purchase rows inside an aggregation, such as a CASE wrapped in SUM, does not appear in the help pages read for this session, so we do not rely on it: the chart filter does that job, as documented.</p>
+      </div>
+      <div class="step">
+        <p><strong>Check against the answer key.</strong> Set the report's date range to 1 to 30 September 2026 if it is not already. Trimmed to the three tables; in DuckDB, <code>FILTER (WHERE event_name='purchase')</code> stands in for the chart filter.</p>
+        <div class="prompt-box good"><span class="label">★ Computed in DuckDB 1.5.3 on the same file (trimmed)</span>market | events | purchases | revenue_gbp
+Japan  | 2882   | 146       | 2131.94
+UK     | 6240   | 330       | 4082.0
+
+platform | purchases | revenue_gbp | revenue_per_purchase
+ANDROID  | 201       | 3045.29     | 15.15
+IOS      | 200       | 2074.04     | 10.37
+WEB      | 75        | 1094.61     | 14.59
+
+Ratio of sums (all platforms) = 13.05 GBP per purchase. Average of the
+three platform ratios = 13.37; their SUM (what a summary row of a
+row-level ratio shows) = 40.12.</div>
+        <p>Your table C summary row should read 13.05 under Revenue per purchase, because the formula carries its own SUMs and Data Studio sets its aggregation to Auto. If it reads 40.12 or 13.37, the ratio is being aggregated after the division.</p>
+      </div>
+    </div>
+
+    <div class="prompt-box bad"><span class="label">✗ The trap: value_gbp summed with no purchase filter</span>event_name     | rows_with_value | sum_value_gbp
+add_to_cart    | 943             | 14871.68
+begin_checkout | 563             | 8630.9
+purchase       | 410             | 6213.94
+
+sum_all_rows 29716.52   vs   purchase_revenue 6213.94
+(a basket is not a sale; 66 purchases have no value at all)</div>
+
+    <div class="callout tip">
+      <p><strong>Put the definition next to the number.</strong> Give every calculated field a name that says what it divides by ("Revenue per purchase", not "RPP"), and keep the answer key beside the report. When someone asks why Japan's revenue per purchase differs from the UK's, you can show the two sums rather than defend a number.</p>
+    </div>
+  </section>
+
+  <section class="section" id="exercise">
+    <div class="section-kicker">
+      <span class="klabel">Homework</span>
+      <h2>Before session 3</h2>
+      <span class="tag exercise">30 min</span>
+    </div>
+    <ol>
+      <li><strong>Prove the summary row by hand.</strong> From table C, average the three Revenue per purchase values, then add them up. You should get 13.37 and 40.12. Write two sentences for the marketing lead on why neither is the 13.05 in the summary row.</li>
+      <li><strong>Rewrite Market as simple CASE.</strong> Use the <code>CASE country WHEN "GB" THEN "UK" ...</code> form and check that table A still reads UK 6,240 and Japan 2,882.</li>
+      <li><strong>Find the NULLs.</strong> Add a chart-specific metric <code>COUNT(value_gbp)</code> to table C. The answer key has 410 purchases with a value and 66 without; the COUNT page read does not say whether NULL rows are counted, so a total of 410 or 476 tells you which way it behaves. Write one sentence for the finance partner on whether those purchases belong in the denominator.</li>
+      <li><strong>Make a Boolean.</strong> Create <code>Is purchase</code> with <code>CASE WHEN event_name = "purchase" THEN TRUE ELSE FALSE END</code> and check its type in the data source. Bring it to session 4, where filters use it.</li>
+    </ol>
+  </section>
+
+  <section class="section" id="quiz">
+    <div class="section-kicker">
+      <span class="klabel">Check yourself</span>
+      <h2>Three questions</h2>
+    </div>
+    <p>Clear all three and builder session 2 gets stamped in your passport.</p>
+
+    <div class="quiz-q" data-answer="1">
+      <p class="qtext">1 · Revenue per purchase by platform is 15.15, 10.37 and 14.59 (201, 200 and 75 purchases). What is the honest overall figure?</p>
+      <button class="qopt" type="button">A · 13.37, the average of the three platform figures</button>
+      <button class="qopt" type="button">B · 13.05, total revenue divided by total purchases</button>
+      <button class="qopt" type="button">C · 40.12, the summary row's sum of the three figures</button>
+      <button class="qopt" type="button">D · 15.15, the largest platform's figure</button>
+      <p class="qwhy">6,213.94 / 476 = 13.05. Averaging the ratios treats WEB's 75 purchases as if they were as many as ANDROID's 201; summing them means nothing. The help page's version: "The correct result is 900 / 6500 = 0.14", not the summed 0.41.</p>
+    </div>
+
+    <div class="quiz-q" data-answer="3">
+      <p class="qtext">2 · A calculated field is <code>value_gbp + shipping_gbp</code>, and <code>value_gbp</code> is NULL on some rows. What does it return on those rows?</p>
+      <button class="qopt" type="button">A · shipping_gbp, because NULL counts as zero</button>
+      <button class="qopt" type="button">B · Zero, if the chart's Missing data is set to Show "0"</button>
+      <button class="qopt" type="button">C · An error, and the field cannot be saved</button>
+      <button class="qopt" type="button">D · NULL, unless you wrap the fields in IFNULL(..., 0)</button>
+      <p class="qwhy">Arithmetic with a NULL operand returns NULL. Missing data only changes how a final NULL is shown: "it doesn't convert NULL operands to 0 before Data Studio evaluates a calculated field formula." <code>IFNULL(MetricA, 0) + IFNULL(MetricB, 0)</code> is the documented fix. (<code>shipping_gbp</code> is a constructed example field.)</p>
+    </div>
+
+    <div class="quiz-q" data-answer="0">
+      <p class="qtext">3 · In session 5 you blend AppsFlyer cost with installs and need a cost-per-install field. Where can it live?</p>
+      <button class="qopt" type="button">A · As a chart-specific calculated field on the blended chart</button>
+      <button class="qopt" type="button">B · As a data source calculated field on either source</button>
+      <button class="qopt" type="button">C · As a chart-specific field that references another chart-specific field</button>
+      <button class="qopt" type="button">D · Nowhere: calculated fields do not work with blends</button>
+      <p class="qwhy">"You can't use a data source calculated field with blended data." Chart-specific fields work on blends, but "You can't reference other chart-specific calculated fields in your formula, even if those fields are defined in the same chart."</p>
+    </div>
+
+    <p class="quiz-score"></p>
+  </section>
+
+  <section class="section" id="official">
+    <div class="section-kicker">
+      <span class="klabel">Sources covered</span>
+      <h2>What this session teaches, and where it came from</h2>
+    </div>
+    <div class="covered">
+      <div class="covered-row"><span class="status pill solid">✓</span><span class="name">Dimensions and metrics</span><span class="note">Dimension; Metric, Data Studio Help (docs.cloud.google.com/data-studio/dimension, /metric), read 13 December 2026</span></div>
+      <div class="covered-row"><span class="status pill solid">✓</span><span class="name">The eight aggregation methods; Auto and None</span><span class="note">Aggregation, Data Studio Help (docs.cloud.google.com/data-studio/aggregation), read 13 December 2026</span></div>
+      <div class="covered-row"><span class="status pill solid">✓</span><span class="name">The twelve field types; Currency adds a symbol and converts nothing; Type drop-down</span><span class="note">Data types, Data Studio Help (docs.cloud.google.com/data-studio/data-types), read 13 December 2026</span></div>
+      <div class="covered-row"><span class="status pill solid">✓</span><span class="name">Data source against chart-specific fields; ratio of aggregates and Auto; NULL values and Missing data</span><span class="note">About calculated fields, Data Studio Help (docs.cloud.google.com/data-studio/about-calculated-fields), read 13 December 2026</span></div>
+      <div class="covered-row"><span class="status pill solid">✓</span><span class="name">Creating both kinds of field; error messages</span><span class="note">Add, edit, and troubleshoot calculated fields, Data Studio Help (docs.cloud.google.com/data-studio/add-edit-and-troubleshoot-calculated-fields), read 13 December 2026</span></div>
+      <div class="covered-row"><span class="status pill solid">✓</span><span class="name">Searched CASE, simple CASE, IF, IFNULL syntax and rules</span><span class="note">CASE (Searched); CASE (simple); IF; Function list, Data Studio Help (docs.cloud.google.com/data-studio/case-searched, /case-simple, /if, /function-list), read 13 December 2026</span></div>
+      <div class="covered-row"><span class="status pill solid">✓</span><span class="name">The 0.41 against 0.14 summary-row example</span><span class="note">Use blending to reaggregate data, Data Studio Help (docs.cloud.google.com/data-studio/use-blending-to-reaggregate-data), read 13 December 2026</span></div>
+      <div class="covered-row"><span class="status pill solid">✓</span><span class="name">"Unable to aggregate ratio metrics" error</span><span class="note">What does the "Unable to aggregate ratio metrics" error mean?, Data Studio Help (docs.cloud.google.com/data-studio/what-does-the-unable-to-aggregate-ratio-metrics-error-mean), read 13 December 2026</span></div>
+      <div class="covered-row"><span class="status pill solid">✓</span><span class="name">Gemini calculated fields: Pro only, Preview</span><span class="note">Create calculated fields with Gemini, Data Studio Help (docs.cloud.google.com/data-studio/create-calculated-fields-gemini), read 13 December 2026</span></div>
+      <div class="covered-row"><span class="status pill light">◐</span><span class="name">A CASE wrapped inside an aggregation (one purchase-revenue field)</span><span class="note">Not shown in the pages read; the build-along uses a chart filter instead. Tier of calculated fields: the documentation read does not say (no Pro banner)</span></div>
+      <div class="covered-row"><span class="status pill light">◐</span><span class="name">The Tea Club files and every table value</span><span class="note">Constructed data; values computed in DuckDB 1.5.3 on the same file; the Data Studio steps are as documented, not screenshots</span></div>
+    </div>
+    <p class="mono" style="margin-top:14px">Every fact on this page, and its verification tier, is recorded in the course's source map.</p>
+  </section>
+
+  <section class="cheat" id="cheatsheet">
+    <h3>Builder session 2 cheat sheet <span>· pin this</span></h3>
+    <div class="grid-2">
+      <div class="cheat-item"><b>Type, then aggregation</b><span>Type says what a value is; aggregation says how many rows become one number. Auto cannot be changed.</span></div>
+      <div class="cheat-item"><b>Currency</b><span>Adds a symbol, converts nothing. Currency on value_gbp, never on the mixed value column.</span></div>
+      <div class="cheat-item"><b>Market</b><span>CASE WHEN country = "GB" THEN "UK" WHEN country = "JP" THEN "Japan" ELSE "Other" END.</span></div>
+      <div class="cheat-item"><b>Where a field lives</b><span>Data source: shared, no blends. Chart-specific: works on blends, cannot reference another chart-specific field.</span></div>
+      <div class="cheat-item"><b>Ratio of sums</b><span>SUM(value_gbp) / COUNT(event_name) on purchases: 13.05. Not 13.37 (average), not 40.12 (summed).</span></div>
+      <div class="cheat-item"><b>NULL is not zero</b><span>SUM skips NULLs, arithmetic returns NULL. 66 purchases have no value; IFNULL makes the choice explicit.</span></div>
+    </div>
+  </section>
+
+  <div class="callout next">
+    <span class="nx-pill">Next session</span>
+    <p>Charts that answer one question. Scorecard, time series, table and bar chart mechanics on the same data source, the limits each chart type has, and why daily active users summed over a month is not the number of users. Chart-choice principles live in <a href="https://phoebefu6.github.io/learn-dashboard-design-with-phoebe/">Learn dashboard design with Phoebe</a>.</p>
+  </div>
+
+  <footer class="pagefoot">
+    <span>Builder session 2 of 8 · learn-data-studio-with-phoebe · by Phoebe Fu &nbsp;·&nbsp; 📚 <a href="https://phoebefu6.github.io/learn-with-phoebe/">Learn with Phoebe ↗</a></span>
+    <span><a href="b1-first-report-on-tea-club.html">← Previous: First report on Tea Club</a> &nbsp;·&nbsp; <a href="b3-charts-that-answer-one-question.html">Next: Charts that answer one question →</a></span>
+  </footer>
+
+</main>
+
+<script src="../assets/app.js?v=1"></script>
+</body>
+</html>

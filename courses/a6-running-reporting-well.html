@@ -1,0 +1,571 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<!-- social:start -->
+<meta name="description" content="Leader session 6 of 6, the capstone. A report catalogue with two owners per report, a retirement rule and a hand-over checklist, three cost fences and a monthly check, and the Tea Club reporting scorecard.">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Learn with Phoebe">
+<meta property="og:title" content="Running reporting well - learn data studio with phoebe">
+<meta property="og:description" content="Leader session 6 of 6. Catalogue every report, retire and hand over without losing a chart, fence the bill, and score the estate in ten lines.">
+<meta property="og:url" content="https://phoebefu6.github.io/learn-data-studio-with-phoebe/courses/a6-running-reporting-well.html">
+<meta property="og:image" content="https://phoebefu6.github.io/learn-data-studio-with-phoebe/assets/og-cover.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Running reporting well - learn data studio with phoebe">
+<meta name="twitter:description" content="Leader session 6 of 6. Catalogue, retire, hand over, fence, and score the reporting estate.">
+<meta name="twitter:image" content="https://phoebefu6.github.io/learn-data-studio-with-phoebe/assets/og-cover.png">
+<!-- social:end -->
+<title>Leader session 6 · Running reporting well - learn data studio with phoebe</title>
+<link rel="stylesheet" href="../assets/style.css?v=1">
+</head>
+<body>
+
+<div class="toolbar">
+  <div class="wrap">
+    <span class="crumb"><a href="../index.html">learn-data-studio-with-phoebe</a> / Leader session 6 of 6</span>
+    <button class="btn" id="toggle-all" type="button">Expand all</button>
+    <button class="btn primary" id="zoom-toggle" type="button">Projector zoom: off</button>
+  </div>
+</div>
+
+<header class="masthead">
+  <div class="wrap">
+    <div class="eyebrow">Learn Data Studio with Phoebe · Leader track · Session 6 of 6</div>
+    <h1>Running reporting <span class="accent">well</span></h1>
+    <p class="sub">The capstone. Five sessions gave you the pieces: who owns a report, where its numbers come from, what it costs, whose login it runs on, and what AI adds. Running reporting well is putting them on one page and checking it every month. Tonight we build a report catalogue, write the rule for retiring a report and the checklist for handing one over, set three fences around the bill, and score Kettle &amp; Co's estate in ten lines.</p>
+    <div class="chip-row">
+      <span class="chip level">🔴 Capstone</span>
+      <span class="chip audience">Data, analytics and business leaders</span>
+      <span class="chip audience">No build, no account</span>
+      <span class="chip time">45 min</span>
+    </div>
+    <div class="agenda">
+      <span class="a1" style="flex:1">0-3 · Welcome</span>
+      <span class="a2" style="flex:4">3-18 · Catalogue, hand-over, fences</span>
+      <span class="a3" style="flex:5">18-40 · Build-along: the reporting scorecard</span>
+      <span class="a4" style="flex:1">40-45 · Q&amp;A</span>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <section class="section" id="intro">
+    <div class="section-kicker">
+      <span class="klabel">Part 0</span>
+      <h2>Where we start</h2>
+    </div>
+    <p class="lede">Kettle &amp; Co, a constructed direct-to-consumer tea brand, now has one Data Studio report that leadership opens every Monday: "Tea Club weekly growth", three pages, twelve charts, fourteen viewers, built and owned by the reporting analyst. By session 5 the finance partner had heard the cost, the credentials and the AI story. Her last question is the one that decides whether any of it lasts: "Who checks all this when we have twenty reports, and you are on holiday?" A report estate does not fail in one dramatic moment. It fails by drift: an owner leaves, a filter goes, a custom query loses its date parameter, and nobody looks. Tonight is the looking.</p>
+
+    <div class="callout tip">
+      <p><strong>One name change first.</strong> Data Studio was called Looker Studio until April 2026, when Google returned it to its original name; the old lookerstudio.google.com address redirects to datastudio.google.com. Same product, same reports. Many teams and search results still say Looker Studio.</p>
+    </div>
+
+    <div class="legend">
+      <span class="pill">🎫 Clear all three quiz questions to stamp your passport</span>
+      <span class="pill">Live = presented in the 45 minutes</span>
+      <span class="pill">Self-study = the full depth, after class</span>
+      <span class="pill">★ Build-along = you make the artifact</span>
+    </div>
+
+    <div class="callout win">
+      <p><strong>★ What you walk out with tonight.</strong> The Tea Club reporting scorecard: ten pass-or-fail lines for Kettle &amp; Co's constructed estate, from "second owner named" to "retirement date set", scored for today and ready to re-run every month. Plus one sentence for the finance partner: every report has two names, a rung on the cost ladder, three fences and a date by which it is reviewed or retired.</p>
+    </div>
+  </section>
+
+  <section class="section" id="part-1">
+    <div class="section-kicker">
+      <span class="klabel">Part 1 · covers the report catalogue and measuring report usage</span>
+      <h2>One row per report, ten columns that matter</h2>
+      <span class="tag concept">5 min live</span>
+    </div>
+    <p class="lede">Session 1's register listed assets and owners. A catalogue adds the four columns that tell you whether a report should still exist: who views it, how often, which rung of the cost ladder it sits on, and when it was last touched. The rung comes from the bench in <a href="b8-the-dashboard-bill-bench.html">builder session 8</a>: rung 1 is a live custom query on the raw export, rung 5 is a pre-aggregated mart table under an extract. The usage column is the one most teams leave blank, because nobody knows Data Studio can send report traffic to Google Analytics.</p>
+
+    <figure class="zoomable">
+      <svg viewBox="0 0 880 330" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="One catalogue row for Kettle's constructed Tea Club weekly growth report, laid out as ten fields in two panels. Left: report name, owner the reporting analyst, second owner not yet named, credential owner the reporting analyst with Owner's credentials, five reusable BigQuery data sources. Right: 14 viewers by role and about 10 a day, free tier owned by a person, last edited date, rung 3 today with rung 5 as the target, and usage not measured because no GA4 measurement ID is set. The second owner and usage fields are highlighted as the gaps.">
+        <defs>
+          <filter id="a6Sk" x="-3%" y="-3%" width="106%" height="106%"><feTurbulence type="fractalNoise" baseFrequency="0.02" numOctaves="2" seed="7" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="2.2" xChannelSelector="R" yChannelSelector="G"/></filter>
+          <marker id="a6Ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M1 1 L9 5 L1 9" fill="none" stroke="#1B1A29" stroke-width="1.6" stroke-linecap="round"/></marker>
+        </defs>
+        <style>
+          .a6H { font: 800 12px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #1B1A29; }
+          .a6L { font: 600 12px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #1B1A29; }
+          .a6S { font: 400 11px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #4A4858; }
+          .a6A { font: 700 11px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #48448A; }
+          .a6N { font: 400 12px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #4A4858; }
+          .a6W { font: 700 12px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #FFFFFF; }
+          .a6B { font: 800 11px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #99245A; }
+        </style>
+
+        <text class="a6H" x="30" y="26">ONE CATALOGUE ROW: TEA CLUB WEEKLY GROWTH (CONSTRUCTED)</text>
+
+        <g filter="url(#a6Sk)" fill="none" stroke="#1B1A29" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="30" y="44" width="400" height="230" rx="12" fill="#F5F4FC"/>
+          <rect x="450" y="44" width="400" height="230" rx="12" fill="#F5F4FC"/>
+          <rect x="40" y="142" width="380" height="36" rx="6" fill="#FDF0F5"/>
+          <rect x="460" y="230" width="380" height="36" rx="6" fill="#FDF0F5"/>
+          <path d="M44 94 L416 94"/>
+          <path d="M44 138 L416 138"/>
+          <path d="M44 182 L416 182"/>
+          <path d="M44 226 L416 226"/>
+          <path d="M464 94 L836 94"/>
+          <path d="M464 138 L836 138"/>
+          <path d="M464 182 L836 182"/>
+          <path d="M464 226 L836 226"/>
+        </g>
+
+        <text class="a6L" x="46" y="76">Report</text>
+        <text class="a6S" x="180" y="76">Tea Club weekly growth, 3 pages, 12 charts</text>
+        <text class="a6L" x="46" y="120">Owner</text>
+        <text class="a6S" x="180" y="120">the reporting analyst</text>
+        <text class="a6L" x="46" y="164">Second owner</text>
+        <text class="a6B" x="180" y="164">NOT NAMED YET</text>
+        <text class="a6L" x="46" y="208">Credential owner</text>
+        <text class="a6S" x="180" y="208">the reporting analyst (Owner's)</text>
+        <text class="a6L" x="46" y="252">Data sources</text>
+        <text class="a6S" x="180" y="252">5 reusable, BigQuery, one custom query</text>
+
+        <text class="a6L" x="466" y="76">Viewers</text>
+        <text class="a6S" x="600" y="76">14 by role, about 10 a day</text>
+        <text class="a6L" x="466" y="120">Tier</text>
+        <text class="a6S" x="600" y="120">free: owned by a person</text>
+        <text class="a6L" x="466" y="164">Last edited</text>
+        <text class="a6S" x="600" y="164">write the date, ask the owner</text>
+        <text class="a6L" x="466" y="208">Rung</text>
+        <text class="a6S" x="600" y="208">3 today (cache); target 5 (mart)</text>
+        <text class="a6L" x="466" y="252">Usage</text>
+        <text class="a6B" x="600" y="252">NOT MEASURED: NO GA4 ID</text>
+
+        <text class="a6N" x="30" y="300">Session 1's register plus viewers, rung, last edited and usage: does this report still deserve to exist?</text>
+      </svg>
+      <figcaption>🔍 Click to zoom - a catalogue row is only finished when both pink cells are filled: a second person and a usage number</figcaption>
+    </figure>
+
+    <details class="card" open>
+      <summary><span class="mode live">Live</span>The ten columns, and where each answer lives<span class="mini">3 min</span><span class="caret">▶</span></summary>
+      <div class="body">
+        <p>Report name; owner; second owner; credential owner for each data source; the data sources themselves; viewers by role with a count; tier (free or Pro); last edited; rung on the cost ladder; usage. Six of the ten come straight from session 1's register. Viewers and credentials come from session 4. The rung comes from session 3 and the bench: Kettle's report today uses <code>teaclub_mart.events_flat</code> with a date range dimension and the BigQuery default data freshness of 12 hours, which is rung 3 on the bench's ladder (a constructed reading). Last edited is a date you write down when you fill the row; ask the owner if you cannot see it.</p>
+        <p>Keep one catalogue for the whole estate, not one per team. Two lists of reports will disagree within a quarter, and the one nobody updates is the one an auditor finds.</p>
+      </div>
+    </details>
+
+    <details class="card">
+      <summary><span class="mode self">Self-study</span>Measuring report usage with a GA4 measurement ID<span class="mini">4 min</span><span class="caret">▶</span></summary>
+      <div class="body">
+        <p>The help page frames the questions plainly, starting with "How many views are my reports getting?" The setup, as documented: edit the report, select <strong>File &gt; Report settings</strong>, and at the bottom of the <strong>Report Settings</strong> panel enter the measurement ID. "Google Analytics 4 measurement IDs begin with "G-"." Then expect a wait: "It may take up to 24 hours before data from your reports begins to show up in Google Analytics."</p>
+        <p>Two limits belong in the catalogue's notes. "Your reports can have only one Google Analytics 4 measurement ID." And the limits list also says "Google Analytics collects only the duplicate_report event", which Data Studio sends when someone copies a report. The page does not reconcile that line with its promise of view counts, so check what actually arrives in your GA4 property before you build a retirement rule on it.</p>
+        <p>Tier: the page carries no Pro banner, but the documentation read does not say in so many words that it is free. Google Analytics itself is described as "a free digital analytics service". Treat usage measurement as available to free reports, and confirm in your own account.</p>
+      </div>
+    </details>
+
+    <div class="callout example">
+      <span class="ex-pill">Real world</span>
+      <p><strong>Forty reports, nine in use.</strong> A constructed but common scene: a data team counts its Data Studio reports for the first time and finds forty. Each one was built for a meeting, shared with a channel and never retired. Nobody knows which are opened, so nobody dares delete any, and every one still sends queries to BigQuery whenever someone stumbles into it. A usage column filled for one month would have turned the conversation from fear into a list.</p>
+    </div>
+  </section>
+
+  <section class="section" id="part-2">
+    <div class="section-kicker">
+      <span class="klabel">Part 2 · covers retiring reports and handing over ownership</span>
+      <h2>Retire on purpose, hand over before the last day</h2>
+      <span class="tag concept">5 min live</span>
+    </div>
+    <p class="lede">Session 1 drew the departure timeline. Tonight it becomes two written rules. The retirement rule says when a report stops existing. The hand-over checklist says how a report changes hands without a blank Monday. Both exist because of one sentence in the transfer page: "If you don't restore a deleted user account or transfer its no-cost Data Studio assets within 20 days of deletion, Data Studio permanently deletes the assets."</p>
+
+    <figure class="zoomable">
+      <svg viewBox="0 0 880 352" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="A five-step hand-over flow. One: share the asset with the second owner first, as Editor or Viewer. Two: make them owner, which is one-way and inside the domain only. Three, highlighted: the new owner reconnects each data source, clicking need to be fixed, FIX IT, EDIT CONNECTION and RECONNECT. Four: re-create CSV upload sources, which cannot be transferred. Five: update the catalogue. Below, a red panel: an admin transfer after deletion moves the assets but not the credential owner, so owner's-credential sources stop loading until step three; assets not restored or transferred within 20 days are permanently deleted. A Pro only panel: Pro content is owned by the organisation through a Google Cloud project and keeps working when the creator leaves.">
+        <defs>
+          <filter id="a6bSk" x="-3%" y="-3%" width="106%" height="106%"><feTurbulence type="fractalNoise" baseFrequency="0.02" numOctaves="2" seed="5" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="2.2" xChannelSelector="R" yChannelSelector="G"/></filter>
+          <marker id="a6bAr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M1 1 L9 5 L1 9" fill="none" stroke="#1B1A29" stroke-width="1.6" stroke-linecap="round"/></marker>
+        </defs>
+        <style>
+          .a6bH { font: 800 12px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #1B1A29; }
+          .a6bL { font: 600 12px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #1B1A29; }
+          .a6bS { font: 400 11px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #4A4858; }
+          .a6bA { font: 700 11px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #48448A; }
+          .a6bN { font: 400 12px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #4A4858; }
+          .a6bR { font: 700 11px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #991B1B; }
+        </style>
+
+        <text class="a6bH" x="30" y="26">HANDING OVER A FREE REPORT: FIVE STEPS, AND THE ONE AN ADMIN TRANSFER SKIPS</text>
+
+        <g filter="url(#a6bSk)" fill="none" stroke="#1B1A29" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="30" y="56" width="148" height="134" rx="10" fill="#F5F4FC"/>
+          <rect x="198" y="56" width="148" height="134" rx="10" fill="#F5F4FC"/>
+          <rect x="366" y="56" width="148" height="134" rx="10" fill="#AECBFA"/>
+          <rect x="534" y="56" width="148" height="134" rx="10" fill="#F5F4FC"/>
+          <rect x="702" y="56" width="148" height="134" rx="10" fill="#F5F4FC"/>
+          <path d="M178 123 L194 123" marker-end="url(#a6bAr)"/>
+          <path d="M346 123 L362 123" marker-end="url(#a6bAr)"/>
+          <path d="M514 123 L530 123" marker-end="url(#a6bAr)"/>
+          <path d="M682 123 L698 123" marker-end="url(#a6bAr)"/>
+          <rect x="30" y="216" width="500" height="96" rx="12" fill="#FEF2F2" stroke="#991B1B"/>
+          <rect x="550" y="216" width="300" height="96" rx="12" fill="#F5F4FC" stroke-dasharray="7 6"/>
+        </g>
+
+        <text class="a6bL" x="42" y="82">1. Share first</text>
+        <text class="a6bS" x="42" y="104">with the second</text>
+        <text class="a6bS" x="42" y="120">owner, as Editor</text>
+        <text class="a6bS" x="42" y="136">or Viewer</text>
+
+        <text class="a6bL" x="210" y="82">2. Make owner</text>
+        <text class="a6bS" x="210" y="104">one-way: no</text>
+        <text class="a6bS" x="210" y="120">transfer back</text>
+        <text class="a6bS" x="210" y="136">same domain only</text>
+
+        <text class="a6bL" x="378" y="82">3. Reconnect</text>
+        <text class="a6bS" x="378" y="104" style="fill:#1B1A29">need to be fixed,</text>
+        <text class="a6bS" x="378" y="120" style="fill:#1B1A29">FIX IT, then</text>
+        <text class="a6bS" x="378" y="136" style="fill:#1B1A29">EDIT CONNECTION,</text>
+        <text class="a6bS" x="378" y="152" style="fill:#1B1A29">RECONNECT</text>
+
+        <text class="a6bL" x="546" y="82">4. Re-create CSVs</text>
+        <text class="a6bS" x="546" y="104">upload sources</text>
+        <text class="a6bS" x="546" y="120">cannot transfer;</text>
+        <text class="a6bS" x="546" y="136">new owner uploads</text>
+
+        <text class="a6bL" x="714" y="82">5. Catalogue</text>
+        <text class="a6bS" x="714" y="104">new owner, new</text>
+        <text class="a6bS" x="714" y="120">second owner,</text>
+        <text class="a6bS" x="714" y="136">date of transfer</text>
+
+        <text class="a6bR" x="46" y="240">ADMIN TRANSFER AFTER THE ACCOUNT IS DELETED</text>
+        <text class="a6bS" x="46" y="262">Assets move, the credential owner does not: owner's-credential</text>
+        <text class="a6bS" x="46" y="278">sources stop loading until someone does step 3.</text>
+        <text class="a6bS" x="46" y="298">Not restored or transferred within 20 days: permanently deleted.</text>
+
+        <text class="a6bA" x="566" y="240">PRO ONLY</text>
+        <text class="a6bS" x="566" y="262">Content owned by the organisation</text>
+        <text class="a6bS" x="566" y="278">through a Google Cloud project;</text>
+        <text class="a6bS" x="566" y="298">keeps working when the creator leaves</text>
+
+        <text class="a6bN" x="30" y="336">Steps as documented; schematic, not a screenshot. Step 3 is where a blank Monday is won or lost.</text>
+      </svg>
+      <figcaption>🔍 Click to zoom - share, make owner, reconnect: the reconnect step is the one that keeps the charts loading</figcaption>
+    </figure>
+
+    <details class="card">
+      <summary><span class="mode live">Live</span>The hand-over checklist, in the documentation's words<span class="mini">3 min</span><span class="caret">▶</span></summary>
+      <div class="body">
+        <p>Share first: "Before you can make someone else the owner of an asset, you must first share that asset with the new intended owner." Then, in the share dialog, the role drop-down next to that person offers <strong>Make owner</strong>. Read the warning before you click: "Once the new owner is assigned, you won't be able to transfer ownership again, even back to yourself." And "You can transfer ownership only within your domain."</p>
+        <p>The new owner then claims each data source. The completion page, as documented: click <strong>need to be fixed</strong> in the message bar, which opens <strong>Resource &gt; Manage added data sources</strong>; for each data source shown as "Ownership changed", click <strong>FIX IT</strong>, then <strong>EDIT CONNECTION</strong>, then <strong>RECONNECT</strong>. The page is blunt about urgency: unclaimed reports work for now, but "these reports may stop working until the data sources are claimed."</p>
+        <p>Two exceptions go on the checklist as their own lines. "You can't transfer ownership of CSV file upload data sources to another user." And the admin route: "Asset ownership transfer doesn't update the data source credential owner." A transfer the owner makes herself is gentler, because "When you transfer ownership of a data source, the data credentials remain intact." That is the whole case for handing over before the last day rather than after it.</p>
+      </div>
+    </details>
+
+    <details class="card">
+      <summary><span class="mode self">Self-study</span>A retirement rule you can defend<span class="mini">3 min</span><span class="caret">▶</span></summary>
+      <div class="body">
+        <p>Kettle's rule (constructed, set by the data team): a report with no views in 90 days is retired. Retiring is three documented moves, in order. Stop sharing: the share dialog's <strong>Manage access</strong> lets the owner <strong>Remove</strong> each person. Delete its delivery schedule, knowing "You can't restore a deleted schedule." Then remove the report, and note the warning on the stop-sharing page: "People who can view or edit the asset can make a copy until you permanently delete it."</p>
+        <p>Write a retirement date into the catalogue, and a named person who confirms it. Ninety days is a constructed number; pick yours, but pick one. The rule only works if the usage column from Part 1 is filled, which is why "usage measured" is a line on tonight's scorecard.</p>
+      </div>
+    </details>
+
+    <div class="callout tip">
+      <p><strong>Pro only.</strong> In Data Studio Pro (formerly Looker Studio Pro) the departure problem changes shape: "Data Studio Pro content, on the other hand, is owned by your organization. That content will continue to work even if the creator of that content leaves the organization." Pro also adds Cloud Audit Logs, which "let you track administrative and data-access operations on your resources". Free reports have neither, so the checklist above is the free estate's substitute. The Pro price snapshot, "$9 per user per project per month" on the product page, is as read on 13 December 2026, re-verify.</p>
+    </div>
+
+    <div class="callout example">
+      <span class="ex-pill">Real world</span>
+      <p><strong>The handbook that saved a Monday.</strong> A constructed scene: an analyst gives notice with four weeks to go. Her manager opens the catalogue, sees eleven reports with her name in the owner column and a colleague's in the second-owner column, and books one hour in week three. They share, make owner, and reconnect every data source together while the analyst can still answer questions. On her last Friday, nothing happens. That is what success looks like here: nothing happening.</p>
+    </div>
+  </section>
+
+  <section class="section" id="part-3">
+    <div class="section-kicker">
+      <span class="klabel">Part 3 · covers the three fences, the monthly check, freshness and scheduled delivery</span>
+      <h2>Three fences and one monthly look</h2>
+      <span class="tag concept">5 min live</span>
+    </div>
+    <p class="lede">The bench in builder session 8 prices Kettle's report from $57.82 a month list price at rung 1 to $0.38 at rung 5, with the defaults of ten viewers a day, four charts a page and eighteen months of history (constructed and modelled). The climb is a one-off piece of work. Staying at the top needs three fences, one for each of the bench's break buttons, and one person who reads the bill every month.</p>
+
+    <figure class="zoomable">
+      <svg viewBox="0 0 880 352" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="A monthly loop of four steps, clockwise. One: read the bill in BigQuery job history filtered on the label requestor:looker_studio, bytes billed per day, alarm above four times the rung price, constructed. Two: count extract rows against the 750,000 row limit, where the extract is truncated, and the 100 MB limit, where it fails; act at 500,000, constructed. Three: walk the three fences: custom queries use DS_START_DATE and DS_END_DATE, no live source in a blend, a date range control on every page. Four: catalogue and usage: are the owner and second owner still here, views from GA4, free scheduled delivery is one schedule per report at most daily, no views in 90 days means retire, constructed.">
+        <defs>
+          <filter id="a6cSk" x="-3%" y="-3%" width="106%" height="106%"><feTurbulence type="fractalNoise" baseFrequency="0.02" numOctaves="2" seed="9" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="2.2" xChannelSelector="R" yChannelSelector="G"/></filter>
+          <marker id="a6cAr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M1 1 L9 5 L1 9" fill="none" stroke="#1B1A29" stroke-width="1.6" stroke-linecap="round"/></marker>
+        </defs>
+        <style>
+          .a6cH { font: 800 12px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #1B1A29; }
+          .a6cL { font: 600 12px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #1B1A29; }
+          .a6cS { font: 400 11px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #4A4858; }
+          .a6cA { font: 700 11px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #48448A; }
+          .a6cN { font: 400 12px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #4A4858; }
+          .a6cW { font: 700 12px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #FFFFFF; }
+        </style>
+
+        <text class="a6cH" x="30" y="26">THE MONTHLY CHECK: FOUR STOPS, ONE PERSON, THE FIRST WORKING DAY (CONSTRUCTED)</text>
+
+        <g filter="url(#a6cSk)" fill="none" stroke="#1B1A29" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="40" y="50" width="330" height="100" rx="12" fill="#EAF1FE"/>
+          <rect x="510" y="50" width="330" height="100" rx="12" fill="#F5F4FC"/>
+          <rect x="510" y="210" width="330" height="100" rx="12" fill="#DBDAF3"/>
+          <rect x="40" y="210" width="330" height="100" rx="12" fill="#FDF0F5"/>
+          <path d="M374 100 L504 100" marker-end="url(#a6cAr)"/>
+          <path d="M675 152 L675 204" marker-end="url(#a6cAr)"/>
+          <path d="M506 260 L376 260" marker-end="url(#a6cAr)"/>
+          <path d="M205 208 L205 156" marker-end="url(#a6cAr)"/>
+        </g>
+
+        <text class="a6cL" x="56" y="74">1. Read the bill</text>
+        <text class="a6cS" x="56" y="94">BigQuery job history filtered on the label</text>
+        <text class="a6cS" x="56" y="112">requestor:looker_studio, bytes billed per day</text>
+        <text class="a6cS" x="56" y="130">alarm: above 4 x the rung price (constructed)</text>
+
+        <text class="a6cL" x="526" y="74">2. Count extract rows</text>
+        <text class="a6cS" x="526" y="94">above 750,000 rows the extract is truncated</text>
+        <text class="a6cS" x="526" y="112">above 100 MB the extract fails</text>
+        <text class="a6cS" x="526" y="130">act at 500,000 rows (constructed)</text>
+
+        <text class="a6cL" x="526" y="234">3. Walk the three fences</text>
+        <text class="a6cS" x="526" y="254" style="fill:#1B1A29">custom queries use @DS_START_DATE, @DS_END_DATE</text>
+        <text class="a6cS" x="526" y="272" style="fill:#1B1A29">no live source in a blend</text>
+        <text class="a6cS" x="526" y="290" style="fill:#1B1A29">a date range control on every page</text>
+
+        <text class="a6cL" x="56" y="234">4. Catalogue and usage</text>
+        <text class="a6cS" x="56" y="254">owner and second owner still here?</text>
+        <text class="a6cS" x="56" y="272">GA4 views; free schedule: 1 a report, daily</text>
+        <text class="a6cS" x="56" y="290">no views in 90 days: retire (constructed)</text>
+
+        <text class="a6cA" x="386" y="90">every month</text>
+
+        <text class="a6cN" x="30" y="336">Bench canon (constructed, modelled): rung 1 lists at $57.82 a month, rung 5 at $0.38.</text>
+      </svg>
+      <figcaption>🔍 Click to zoom - the climb to rung 5 is a project; staying there is a 30-minute look on the first working day of each month</figcaption>
+    </figure>
+
+    <details class="card">
+      <summary><span class="mode live">Live</span>The three fences, and what breaking each one costs<span class="mini">3 min</span><span class="caret">▶</span></summary>
+      <div class="body">
+        <p><strong>Fence 1: every custom query on a dated table uses the date parameters.</strong> The parameter page is exact: enable the parameters in the connection panel, and "In your query, use uppercase formatting when typing the parameter names." The bench's custom-query break moves rung 3 from $7.98 to $10.43 a month list price.</p>
+        <p><strong>Fence 2: no live source in a blend.</strong> A blend takes the shortest freshness of its parts; the freshness page's example ends with "the resulting blended data source will have a refresh time of 15 minutes". The bench's blend break moves rung 3 from $7.98 to $8.06, and rung 5 from $0.38 to $0.68.</p>
+        <p><strong>Fence 3: a date range control on every page.</strong> Remove it and every chart reads the full history. This is the expensive one: on the bench, dropping the date control moves rung 3 from $7.98 to $23.26 a month. It leaves rung 5 at $0.38, because the mart is already small, which is exactly why rung 5 is the target.</p>
+        <p>All bench numbers are list prices from the bench canon, constructed for Kettle &amp; Co and modelled; BigQuery on-demand is $6.25 per TiB, as read on 13 December 2026, re-verify.</p>
+      </div>
+    </details>
+
+    <details class="card">
+      <summary><span class="mode self">Self-study</span>The monthly check, stop by stop<span class="mini">4 min</span><span class="caret">▶</span></summary>
+      <div class="body">
+        <p><strong>The bill.</strong> "Every query that is sent from Data Studio to BigQuery includes the job label requestor:looker_studio." One filter on that label in BigQuery's job history shows every query the reports sent, with bytes billed. Write the monthly total in the catalogue next to the rung.</p>
+        <p><strong>The extracts.</strong> "Extracted data sources can contain up to 750,000 rows. If your extract contains more than 750,000 rows, Data Studio will truncate the extract." Truncation is silent; a 100 MB extract fails with an error instead. The bench shows why this matters: at rung 4 the events extract would need 36,354,955 rows and keeps 750,000. Kettle's constructed alarm line is 500,000.</p>
+        <p><strong>Freshness.</strong> New BigQuery data sources default to 12 hours; Google Sheets to 15 minutes. Any data source someone has dropped to minutes should have a reason written in the catalogue.</p>
+        <p><strong>Scheduled delivery.</strong> Free reports: "If you don't have Data Studio Pro, each report can have no more than one schedule." and "If you don't have Data Studio Pro, the highest frequency you can set a schedule is once per day." Every schedule is limited too: "You can include no more than 50 recipient addresses." If a team asks for an hourly email, that is a Pro conversation, not a workaround.</p>
+      </div>
+    </details>
+
+    <div class="callout tip">
+      <p><strong>Pro only.</strong> Pro raises scheduled delivery to "up to 200 schedules" a report and "up to once per hour", adds <strong>Send now</strong>, custom subjects, Google Chat and Slack destinations, and removes the individual email quotas. None of that is needed for a monthly check; it is listed so nobody builds a free workaround for a Pro feature.</p>
+    </div>
+
+    <div class="callout example">
+      <span class="ex-pill">Real world</span>
+      <p><strong>The filter someone tidied away.</strong> A constructed scene: a marketing analyst tidies the Retention page and deletes the date range control because "everyone uses the default anyway". The page looks the same. On the bench, Kettle's rung-3 report goes from $7.98 to $23.26 a month for exactly this change. Nobody notices for two months, until the monthly check reads the job history and sees the daily bytes billed step up on one date. The catalogue's "last edited" column points straight at the change.</p>
+    </div>
+  </section>
+
+  <section class="section" id="demo-1">
+    <div class="section-kicker">
+      <span class="klabel">Build-along</span>
+      <h2>The Tea Club reporting scorecard</h2>
+      <span class="tag demo">★ 22 min · everyone builds</span>
+    </div>
+    <p class="lede">Ten lines, each pass or fail, for Kettle &amp; Co's constructed estate today. Each line is one thing from sessions 1 to 6 that a leader can check without opening the report editor. You fill it for Kettle first, then for one report your own team depends on, writing "ask" wherever you do not know. No Google account is needed.</p>
+
+    <figure class="zoomable">
+      <svg viewBox="0 0 880 296" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="The Tea Club reporting scorecard as ten lines in two panels, each with a pass or fail pill, for Kettle's constructed estate today. Fail: second owner named. Pass: credential owner documented, rung 3 or higher, custom queries use date parameters, no live source in a blend, date range control on every page, no public link with an embedded source, extracts under 500,000 rows. Fail: usage measured, retirement date set. Score six of ten.">
+        <defs>
+          <filter id="a6dSk" x="-3%" y="-3%" width="106%" height="106%"><feTurbulence type="fractalNoise" baseFrequency="0.02" numOctaves="2" seed="11" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="2.2" xChannelSelector="R" yChannelSelector="G"/></filter>
+        </defs>
+        <style>
+          .a6dH { font: 800 12px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #1B1A29; }
+          .a6dL { font: 600 12px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #1B1A29; }
+          .a6dS { font: 400 11px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #4A4858; }
+          .a6dN { font: 400 12px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #4A4858; }
+          .a6dP { font: 800 11px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #1B1A29; }
+        </style>
+
+        <text class="a6dH" x="30" y="26">TEN LINES, PASS OR FAIL: KETTLE'S ESTATE TODAY (CONSTRUCTED)</text>
+
+        <g filter="url(#a6dSk)" fill="none" stroke="#1B1A29" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="30" y="44" width="400" height="212" rx="12" fill="#F5F4FC"/>
+          <rect x="450" y="44" width="400" height="212" rx="12" fill="#F5F4FC"/>
+          <rect x="346" y="57" width="70" height="26" rx="13" fill="#F3A6C4"/>
+          <rect x="346" y="97" width="70" height="26" rx="13" fill="#DBDAF3"/>
+          <rect x="346" y="137" width="70" height="26" rx="13" fill="#DBDAF3"/>
+          <rect x="346" y="177" width="70" height="26" rx="13" fill="#DBDAF3"/>
+          <rect x="346" y="217" width="70" height="26" rx="13" fill="#DBDAF3"/>
+          <rect x="766" y="57" width="70" height="26" rx="13" fill="#DBDAF3"/>
+          <rect x="766" y="97" width="70" height="26" rx="13" fill="#DBDAF3"/>
+          <rect x="766" y="137" width="70" height="26" rx="13" fill="#DBDAF3"/>
+          <rect x="766" y="177" width="70" height="26" rx="13" fill="#F3A6C4"/>
+          <rect x="766" y="217" width="70" height="26" rx="13" fill="#F3A6C4"/>
+        </g>
+
+        <text class="a6dL" x="46" y="75">1. Second owner named</text>
+        <text class="a6dL" x="46" y="115">2. Credential owner documented</text>
+        <text class="a6dL" x="46" y="155">3. Rung 3 or higher on the ladder</text>
+        <text class="a6dL" x="46" y="195">4. Custom queries use date parameters</text>
+        <text class="a6dL" x="46" y="235">5. No live source in a blend</text>
+        <text class="a6dP" x="364" y="75">FAIL</text>
+        <text class="a6dP" x="364" y="115">PASS</text>
+        <text class="a6dP" x="364" y="155">PASS</text>
+        <text class="a6dP" x="364" y="195">PASS</text>
+        <text class="a6dP" x="364" y="235">PASS</text>
+
+        <text class="a6dL" x="466" y="75">6. Date range control, every page</text>
+        <text class="a6dL" x="466" y="115">7. No public link, embedded source</text>
+        <text class="a6dL" x="466" y="155">8. Extracts under 500,000 rows</text>
+        <text class="a6dL" x="466" y="195">9. Usage measured (GA4 ID)</text>
+        <text class="a6dL" x="466" y="235">10. Retirement date set</text>
+        <text class="a6dP" x="784" y="75">PASS</text>
+        <text class="a6dP" x="784" y="115">PASS</text>
+        <text class="a6dP" x="784" y="155">PASS</text>
+        <text class="a6dP" x="784" y="195">FAIL</text>
+        <text class="a6dP" x="784" y="235">FAIL</text>
+
+        <text class="a6dN" x="30" y="280">Score today: 6 of 10 (constructed). The cost lines pass; the fails are ownership and measurement.</text>
+      </svg>
+      <figcaption>🔍 Click to zoom - Kettle's estate is cheap and fenced but fragile: every fail is a missing name, number or date</figcaption>
+    </figure>
+
+    <div class="steps">
+      <div class="step">
+        <p><strong>Write the ownership lines.</strong> Lines 1 and 2, from your session 1 register.</p>
+        <div class="prompt-box good"><span class="label">★ Ownership (constructed)</span>1  Second owner named          FAIL  column is empty for the report and all 5 sources
+2  Credential owner documented  PASS  Owner's credentials, the reporting analyst,
+                                      billing project kettle-teaclub-prod</div>
+      </div>
+      <div class="step">
+        <p><strong>Write the cost lines.</strong> Lines 3 to 5, from session 3 and the bench. Rung 3 is the constructed reading of the report as it stands.</p>
+        <div class="prompt-box good"><span class="label">★ Cost and fences (constructed; bench list prices)</span>3  Rung 3 or higher            PASS  rung 3 today, $7.98 a month; target rung 5, $0.38
+4  Custom queries use dates     PASS  weekly cohort query uses @DS_START_DATE, @DS_END_DATE
+5  No live source in a blend    PASS  c7 and c8 blend BigQuery sources only, no Sheet</div>
+      </div>
+      <div class="step">
+        <p><strong>Write the exposure lines.</strong> Lines 6 to 8, from sessions 2 and 4.</p>
+        <div class="prompt-box good"><span class="label">★ Exposure (constructed)</span>6  Date range control, every page   PASS  report default last 28 days
+7  No public link with embedded src  PASS  all sources reusable; shared with 14 people
+8  Extracts under 500,000 rows       PASS  no extracts yet at rung 3; recheck at rung 4-5</div>
+      </div>
+      <div class="step">
+        <p><strong>Write the lifecycle lines and the score.</strong> Lines 9 and 10, from tonight's Parts 1 and 2.</p>
+        <div class="prompt-box good"><span class="label">★ Lifecycle and score (constructed)</span>9  Usage measured (GA4 ID)   FAIL  no measurement ID in File &gt; Report settings
+10 Retirement date set       FAIL  no review date; rule is 90 days with no views
+Score  6 of 10    Owner of the scorecard: the reporting analyst
+Re-run first working day of each month; fix lines 1, 9, 10 by next month</div>
+      </div>
+      <div class="step">
+        <p><strong>Score one report your own team depends on.</strong> Write "ask" and a person's role next to any line you cannot answer. An "ask" is not a fail; it is a meeting.</p>
+        <div class="prompt-box good"><span class="label">★ Your scorecard</span>Report: ____________   Owner: ________   Second owner: ________
+Lines 1-10: PASS / FAIL / ask (who) ____
+Score: __ of 10    Re-run date: ________</div>
+      </div>
+    </div>
+
+    <div class="prompt-box bad"><span class="label">✗ The scorecard that helps nobody</span>Weekly growth report: healthy, cheap, well used.
+(no lines, no pass or fail, no owner, no re-run date)</div>
+
+    <div class="callout tip">
+      <p><strong>Score the fails first, not the passes.</strong> A cheap report with no second owner is one resignation away from twenty days of countdown. Kettle's three fails take an afternoon to fix; the five cost passes took weeks. Start with the afternoon.</p>
+    </div>
+  </section>
+
+  <section class="section" id="exercise">
+    <div class="section-kicker">
+      <span class="klabel">Homework</span>
+      <h2>After the last session</h2>
+      <span class="tag exercise">45 min</span>
+    </div>
+    <ol>
+      <li><strong>Start one catalogue for your whole estate.</strong> Ten columns; one row per report your team owns or depends on. Leave nothing blank: write "ask" and a role.</li>
+      <li><strong>Name a second owner for every report.</strong> Then share each report and its reusable data sources with that person now, so a hand-over is a click, not a scramble.</li>
+      <li><strong>Add a GA4 measurement ID to your busiest report.</strong> Or ask its owner to. Wait at least 24 hours, then check what actually arrives before you write a retirement rule on it.</li>
+      <li><strong>Book the monthly check.</strong> First working day, 30 minutes, one named person: job history on <code>requestor:looker_studio</code>, extract row counts, the three fences, the catalogue. Score your scorecard again in a month.</li>
+    </ol>
+  </section>
+
+  <section class="section" id="quiz">
+    <div class="section-kicker">
+      <span class="klabel">Check yourself</span>
+      <h2>Three questions</h2>
+    </div>
+    <p>Clear all three and leader session 6 gets stamped in your passport.</p>
+
+    <div class="quiz-q" data-answer="2">
+      <p class="qtext">1 · The reporting analyst's account is deleted and nobody transfers her free Data Studio assets. What happens to the weekly growth report?</p>
+      <button class="qopt" type="button">A · It is deleted the same day</button>
+      <button class="qopt" type="button">B · It moves automatically into Kettle's Google Cloud project</button>
+      <button class="qopt" type="button">C · It is hidden, then permanently deleted if not restored or transferred within 20 days</button>
+      <button class="qopt" type="button">D · It stays in Trash, where any viewer can restore it</button>
+      <p class="qwhy">"If you don't restore a deleted user account or transfer its no-cost Data Studio assets within 20 days of deletion, Data Studio permanently deletes the assets." Until then, deleting a user hides their assets "from all views (including Trash)". Ownership by a Google Cloud project is Pro only.</p>
+    </div>
+
+    <div class="quiz-q" data-answer="1">
+      <p class="qtext">2 · After the account is deleted, a Google Workspace administrator transfers the report and its data sources to the finance partner. What does that transfer not change?</p>
+      <button class="qopt" type="button">A · Who owns the report</button>
+      <button class="qopt" type="button">B · The data source credential owner, so owner's-credential sources stop loading</button>
+      <button class="qopt" type="button">C · Whether the report can be found in Data Studio</button>
+      <button class="qopt" type="button">D · Who can edit the data sources</button>
+      <p class="qwhy">"Asset ownership transfer doesn't update the data source credential owner. Data sources that use owner's credentials from the deleted account stop loading data because the credential owner isn't active." The new owner claims each source by reconnecting it: FIX IT, EDIT CONNECTION, RECONNECT.</p>
+    </div>
+
+    <div class="quiz-q" data-answer="3">
+      <p class="qtext">3 · On the bench, one change moves Kettle's rung-3 report from $7.98 to $23.26 a month list price. Which fence did it break?</p>
+      <button class="qopt" type="button">A · No live source in a blend</button>
+      <button class="qopt" type="button">B · A second owner for every report</button>
+      <button class="qopt" type="button">C · Extracts under 500,000 rows</button>
+      <button class="qopt" type="button">D · A date range control on every page</button>
+      <p class="qwhy">Dropping the date control makes every chart read the full history: rung 3 goes from $7.98 to $23.26 a month in the bench canon (constructed, modelled). The blend break moves rung 3 only to $8.06. At rung 5 the same drop leaves $0.38, because the mart is already small.</p>
+    </div>
+
+    <p class="quiz-score"></p>
+  </section>
+
+  <section class="section" id="official">
+    <div class="section-kicker">
+      <span class="klabel">Sources covered</span>
+      <h2>What this session teaches, and where it came from</h2>
+    </div>
+    <div class="covered">
+      <div class="covered-row"><span class="status pill solid">✓</span><span class="name">Measuring report usage with a GA4 measurement ID, its setup and limits</span><span class="note">Measure report usage, Data Studio Help (docs.cloud.google.com/data-studio/measure-report-usage), read 13 December 2026; tier not stated (no Pro banner)</span></div>
+      <div class="covered-row"><span class="status pill solid">✓</span><span class="name">Transfer rules, the 20-day window, claiming data sources, admin transfers and credential owners</span><span class="note">Transfer ownership (docs.cloud.google.com/data-studio/transfer-ownership); Complete a data source ownership transfer (docs.cloud.google.com/data-studio/complete-data-source-ownership-transfer), Data Studio Help, read 13 December 2026</span></div>
+      <div class="covered-row"><span class="status pill solid">✓</span><span class="name">Retiring a report: stop sharing, delete schedules, delete the asset</span><span class="note">Stop sharing your reports and data sources; Schedule automatic report delivery, Data Studio Help (docs.cloud.google.com/data-studio/...), read 13 December 2026</span></div>
+      <div class="covered-row"><span class="status pill solid">✓</span><span class="name">Pro only: org-owned content, Cloud Audit Logs, 200 schedules and hourly delivery; price snapshot</span><span class="note">About Data Studio Pro content; Audit logging; Schedule automatic report delivery, Data Studio Help, read 13 December 2026; product page cloud.google.com/looker-studio, read 13 December 2026</span></div>
+      <div class="covered-row"><span class="status pill solid">✓</span><span class="name">The monthly check: job label, extract limits, freshness defaults, custom query parameters, free delivery limits</span><span class="note">Monitor BigQuery queries (docs.cloud.google.com/data-studio/bigquery-monitor); Extract data for faster performance; Manage data freshness; Use parameters in a custom query; Schedule automatic report delivery, Data Studio Help, read 13 December 2026</span></div>
+      <div class="covered-row"><span class="status pill light">◐</span><span class="name">The three fences and every rung and break price</span><span class="note">The bench in builder session 8: modelled from the documentation on Kettle &amp; Co's constructed tables; BigQuery pricing as read on 13 December 2026, re-verify</span></div>
+      <div class="covered-row"><span class="status pill light">◐</span><span class="name">Kettle &amp; Co, the catalogue row, the 90-day retirement rule, the 500,000-row alarm and the scorecard</span><span class="note">Constructed for these sessions</span></div>
+    </div>
+    <p class="mono" style="margin-top:14px">Every fact on this page, and its verification tier, is recorded in the course's source map.</p>
+  </section>
+
+  <section class="cheat" id="cheatsheet">
+    <h3>Leader session 6 cheat sheet <span>· pin this</span></h3>
+    <div class="grid-2">
+      <div class="cheat-item"><b>The catalogue</b><span>One row per report: owner, second owner, credentials, sources, viewers, tier, last edited, rung, usage.</span></div>
+      <div class="cheat-item"><b>Usage</b><span>File &gt; Report settings, one GA4 ID per report (starts "G-"); allow 24 hours; check what arrives.</span></div>
+      <div class="cheat-item"><b>Hand-over</b><span>Share, Make owner (one-way, same domain), new owner reconnects every source; CSVs are re-uploaded.</span></div>
+      <div class="cheat-item"><b>Twenty days</b><span>A deleted user's free assets are permanently deleted unless restored or transferred within 20 days.</span></div>
+      <div class="cheat-item"><b>Three fences</b><span>Date parameters in custom queries; no live source in a blend; a date range control on every page.</span></div>
+      <div class="cheat-item"><b>Monthly check</b><span>Job history on requestor:looker_studio; extracts vs 750,000 rows; fences; catalogue; re-score.</span></div>
+    </div>
+  </section>
+
+  <div class="callout next">
+    <span class="nx-pill">Next session</span>
+    <p>That is the Leader track complete. If you want to build the report yourself, the Builder track starts at <a href="b1-first-report-on-tea-club.html">First report on Tea Club</a>. Metric definitions and a governed semantic layer live in <a href="https://phoebefu6.github.io/learn-business-intelligence-with-phoebe/">Learn Business Intelligence with Phoebe</a>; what makes a dashboard readable lives in <a href="https://phoebefu6.github.io/learn-dashboard-design-with-phoebe/">Learn Dashboard Design with Phoebe</a>.</p>
+  </div>
+
+  <footer class="pagefoot">
+    <span>Leader session 6 of 6 · learn-data-studio-with-phoebe · by Phoebe Fu &nbsp;·&nbsp; 📚 <a href="https://phoebefu6.github.io/learn-with-phoebe/">Learn with Phoebe ↗</a></span>
+    <span><a href="a5-ai-in-reports.html">← Previous: AI in reports</a> &nbsp;·&nbsp; <a href="../index.html">Course home →</a></span>
+  </footer>
+
+</main>
+
+<script src="../assets/app.js?v=1"></script>
+</body>
+</html>

@@ -1,0 +1,484 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<!-- social:start -->
+<meta name="description" content="Builder session 1 of 8. Connect Data Studio to the Tea Club data through BigQuery, a CSV upload or a Google Sheet, read the data source's fields, and build four scorecards that match a computed answer key.">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Learn with Phoebe">
+<meta property="og:title" content="First report on Tea Club - learn data studio with phoebe">
+<meta property="og:description" content="Builder session 1 of 8. Three ways in, one data source, four scorecards with an answer key.">
+<meta property="og:url" content="https://phoebefu6.github.io/learn-data-studio-with-phoebe/courses/b1-first-report-on-tea-club.html">
+<meta property="og:image" content="https://phoebefu6.github.io/learn-data-studio-with-phoebe/assets/og-cover.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="First report on Tea Club - learn data studio with phoebe">
+<meta name="twitter:description" content="Builder session 1 of 8. Connect, read the fields, build four scorecards.">
+<meta name="twitter:image" content="https://phoebefu6.github.io/learn-data-studio-with-phoebe/assets/og-cover.png">
+<!-- social:end -->
+<title>Builder session 1 · First report on Tea Club - learn data studio with phoebe</title>
+<link rel="stylesheet" href="../assets/style.css?v=1">
+</head>
+<body>
+
+<div class="toolbar">
+  <div class="wrap">
+    <span class="crumb"><a href="../index.html">learn-data-studio-with-phoebe</a> / Builder session 1 of 8</span>
+    <button class="btn" id="toggle-all" type="button">Expand all</button>
+    <button class="btn primary" id="zoom-toggle" type="button">Projector zoom: off</button>
+  </div>
+</div>
+
+<header class="masthead">
+  <div class="wrap">
+    <div class="eyebrow">Learn Data Studio with Phoebe · Builder track · Session 1 of 8</div>
+    <h1>First report on <span class="accent">Tea Club</span></h1>
+    <p class="sub">Every Data Studio report starts the same way: pick a connector, point it at data, and let it build a data source with a list of fields. Tonight we take three routes into the same constructed Tea Club data (BigQuery, a CSV upload and a Google Sheet), read what the data source decided about each field, and put four scorecards on a page. Each one has an answer key computed on the same file, so you know your report is right before anyone else sees it.</p>
+    <div class="chip-row">
+      <span class="chip level">🟢 Foundations</span>
+      <span class="chip audience">Analysts and report builders</span>
+      <span class="chip audience">A Google account; no card</span>
+      <span class="chip time">45 min</span>
+    </div>
+    <div class="agenda">
+      <span class="a1" style="flex:1">0-3 · Welcome</span>
+      <span class="a2" style="flex:4">3-18 · Connectors, data sources, fields</span>
+      <span class="a3" style="flex:5">18-40 · Build-along: four scorecards</span>
+      <span class="a4" style="flex:1">40-45 · Q&amp;A</span>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <section class="section" id="intro">
+    <div class="section-kicker">
+      <span class="klabel">Part 0</span>
+      <h2>Where we start</h2>
+    </div>
+    <p class="lede">Kettle &amp; Co, a constructed tea brand, runs the Tea Club app in the UK and Japan. Its September app events sit in one flat table, <code>teaclub_mart.events_flat</code>: 9,122 rows, one per event, with the platform, the country and, for some events, a value in pounds. Its AppsFlyer cost and install files sit beside it. The reporting analyst is about to rebuild the team's weekly growth report from scratch, and wants the first page to show four numbers everyone already trusts. You build the same page tonight.</p>
+
+    <div class="callout tip">
+      <p><strong>One name change first.</strong> Data Studio was called Looker Studio until April 2026, when Google returned it to its original name; the old lookerstudio.google.com address redirects to datastudio.google.com. Same product, same menus. Menu names below are quoted as the help pages print them on 13 December 2026.</p>
+    </div>
+
+    <div class="legend">
+      <span class="pill">🎫 Clear all three quiz questions to stamp your passport</span>
+      <span class="pill">Live = presented in the 45 minutes</span>
+      <span class="pill">Self-study = the full depth, after class</span>
+      <span class="pill">★ Build-along = you make the artifact</span>
+    </div>
+
+    <div class="callout win">
+      <p><strong>★ What you walk out with tonight.</strong> A Data Studio report called "Tea Club weekly growth (my copy)" with one reusable data source on the events file and four scorecards: Record Count 9,122, users 985, purchases 476 and revenue £6,213.94. Each matches a count computed in DuckDB on the same file. Every later Builder session adds to this report.</p>
+    </div>
+  </section>
+
+  <section class="section" id="part-1">
+    <div class="section-kicker">
+      <span class="klabel">Part 1 · covers the BigQuery, CSV upload and Google Sheets connectors</span>
+      <h2>Three roads into the same data</h2>
+      <span class="tag concept">5 min live</span>
+    </div>
+    <p class="lede">A connector is the pipe; the data source is what Data Studio builds at the end of it. The BigQuery connector reads tables where they sit and sends a query each time a chart needs data. CSV file upload copies a file into Data Studio's own storage: "Uploading data to Data Studio using file upload is free." The Google Sheets connector reads one worksheet of a spreadsheet. All three produce the same kind of data source, with the same field list, so the rest of the course works on any of them.</p>
+
+    <figure class="zoomable">
+      <svg viewBox="0 0 880 400" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Three roads from the Tea Club data to one data source. Road A, BigQuery: the table stays in a Google Cloud project, a billing project is required, every chart sends a query. Road B, CSV file upload: the file is copied into Data Studio, free, appended never merged, refreshed only by uploading again. Road C, Google Sheets: one worksheet, header row single, default freshness 15 minutes. All three arrive at the same box: a data source with 15 fields, each a dimension or a metric.">
+        <defs>
+          <filter id="b1Sk" x="-3%" y="-3%" width="106%" height="106%"><feTurbulence type="fractalNoise" baseFrequency="0.02" numOctaves="2" seed="7" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="2.2" xChannelSelector="R" yChannelSelector="G"/></filter>
+          <marker id="b1Ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M1 1 L9 5 L1 9" fill="none" stroke="#1B1A29" stroke-width="1.6" stroke-linecap="round"/></marker>
+        </defs>
+        <style>
+          .b1H { font: 800 12px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #1B1A29; }
+          .b1L { font: 600 12px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #1B1A29; }
+          .b1S { font: 400 11px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #4A4858; }
+          .b1A { font: 700 11px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #48448A; }
+          .b1W { font: 700 12px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #FFFFFF; }
+        </style>
+
+        <text class="b1H" x="30" y="26">THREE CONNECTORS, ONE KIND OF DATA SOURCE AT THE END</text>
+
+        <g filter="url(#b1Sk)" fill="none" stroke="#1B1A29" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="30" y="48" width="300" height="96" rx="12" fill="#EAF1FE"/>
+          <rect x="30" y="160" width="300" height="96" rx="12" fill="#F5F4FC"/>
+          <rect x="30" y="272" width="300" height="96" rx="12" fill="#FFFFFF"/>
+          <path d="M330 96 L560 190" marker-end="url(#b1Ar)"/>
+          <path d="M330 208 L560 208" marker-end="url(#b1Ar)"/>
+          <path d="M330 320 L560 226" marker-end="url(#b1Ar)"/>
+          <rect x="566" y="120" width="284" height="176" rx="14" fill="#716DB0"/>
+          <rect x="584" y="196" width="118" height="84" rx="8" fill="#AECBFA"/>
+          <rect x="714" y="196" width="118" height="84" rx="8" fill="#DBDAF3"/>
+        </g>
+
+        <text class="b1A" x="46" y="70">A · BIGQUERY CONNECTOR</text>
+        <text class="b1L" x="46" y="92">Table stays in your project</text>
+        <text class="b1S" x="46" y="110">every chart sends a query; needs a</text>
+        <text class="b1S" x="46" y="126">billing project (see the disagreement)</text>
+
+        <text class="b1A" x="46" y="182">B · CSV FILE UPLOAD (WORKS FOR EVERYONE)</text>
+        <text class="b1L" x="46" y="204">File copied into Data Studio</text>
+        <text class="b1S" x="46" y="222">free; new files are appended, never</text>
+        <text class="b1S" x="46" y="238">merged; refresh = upload again</text>
+
+        <text class="b1A" x="46" y="294">C · GOOGLE SHEETS CONNECTOR</text>
+        <text class="b1L" x="46" y="316">One worksheet per data source</text>
+        <text class="b1S" x="46" y="334">header must be a single row;</text>
+        <text class="b1S" x="46" y="350">default data freshness 15 minutes</text>
+
+        <text class="b1W" x="584" y="146">Data source</text>
+        <text class="b1W" x="584" y="166">"Tea Club events" (15 fields)</text>
+        <text class="b1L" x="596" y="220">Dimensions</text>
+        <text class="b1S" x="596" y="238" style="fill:#1B1A29">event_name,</text>
+        <text class="b1S" x="596" y="254" style="fill:#1B1A29">platform, country</text>
+        <text class="b1L" x="726" y="220">Metrics</text>
+        <text class="b1S" x="726" y="238" style="fill:#1B1A29">value_gbp,</text>
+        <text class="b1S" x="726" y="254" style="fill:#1B1A29">Record Count</text>
+
+        <text class="b1S" x="566" y="326">Same fields, same charts, whichever road.</text>
+        <text class="b1S" x="566" y="344">Only cost and freshness differ (sessions 3, 6).</text>
+      </svg>
+      <figcaption>🔍 Click to zoom - pick the road by where the data lives; the data source at the end looks the same on all three</figcaption>
+    </figure>
+
+    <details class="card" open>
+      <summary><span class="mode live">Live</span>Which road to take tonight<span class="mini">3 min</span><span class="caret">▶</span></summary>
+      <div class="body">
+        <p><strong>Road B, the CSV upload, works for everyone</strong> with a Google account, and every build-along in the Builder track works on it. Use it if you have no Google Cloud project, or if you are unsure.</p>
+        <p><strong>Road A, BigQuery,</strong> is how Kettle's real report runs, and it is the road whose cost leader session 3 and the Builder bench measure. The connector page is firm: "you must provide a Google Cloud project that has an associated Google Cloud Billing account". The BigQuery sandbox page, on the other hand, describes a project with no billing account and a free terabyte of queries a month. The two pages do not say how they fit together, so the honest advice is: try the BigQuery connector against a sandbox project, and if it asks for billing, switch to road B. Loading the Tea Club files into BigQuery is taught in <a href="https://phoebefu6.github.io/learn-bigquery-with-phoebe/courses/b1-sandbox-datasets-and-loading.html">Learn BigQuery with Phoebe, Builder session 1</a>; it is not repeated here.</p>
+        <p><strong>Road C, Google Sheets,</strong> suits small, hand-maintained tables. Import the CSV into a sheet, keep the header in one row ("The header row must be a single row"), and tick "Use first row as headers" when you connect.</p>
+      </div>
+    </details>
+
+    <details class="card">
+      <summary><span class="mode self">Self-study</span>What the CSV upload will refuse<span class="mini">2 min</span><span class="caret">▶</span></summary>
+      <div class="body">
+        <p>The upload page lists its rules. Files must be UTF-8 and tabular, comma-separated, with "a header row" whose column names "Contain only letters, numbers, or underscores" and "Start with a letter or underscore". "Every file that you upload to a given dataset must have exactly the same structure, with the same fields in the same order." And the one that bites later: "Uploaded data is appended (added) to existing data, not merged with it." Upload September twice and every count doubles; Data Studio "does not remove duplicate records".</p>
+        <p>The Tea Club files already follow the rules: the events file's header is <code>event_date,event_timestamp,event_name,user_pseudo_id,...,value_gbp,item_id,quantity</code>, 15 columns, 1.05 MB. The limits page allows 100 MB per dataset and 2 GB per user.</p>
+      </div>
+    </details>
+
+    <div class="callout example">
+      <span class="ex-pill">Real world</span>
+      <p><strong>The month that counted twice.</strong> A constructed scene: an analyst uploads September, spots a typo in one row, fixes the file and uploads it again into the same dataset. The installs scorecard jumps from 891 to 1,782. Nothing is broken; the upload appended, as documented. The fix is to delete the old file from the dataset, or start a new dataset, and to write the expected row count next to every upload.</p>
+    </div>
+  </section>
+
+  <section class="section" id="part-2">
+    <div class="section-kicker">
+      <span class="klabel">Part 2 · covers the data source fields panel</span>
+      <h2>What the data source decided about your columns</h2>
+      <span class="tag concept">6 min live</span>
+    </div>
+    <p class="lede">When you click Connect, Data Studio reads the columns and opens the data source's fields panel: one row per field, with a type and a default aggregation. Text and date columns arrive as dimensions, things you group by; number columns arrive as metrics, things you add up. Data Studio also adds a field you did not upload, <strong>Record Count</strong>, which counts rows. Reading this panel before building a single chart is the cheapest check in the whole course.</p>
+
+    <figure class="zoomable">
+      <svg viewBox="0 0 880 400" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="A schematic of the data source fields panel, not a screenshot. Rows: event_date, type Date, dimension; event_name, Text, dimension; platform, Text, dimension; user_pseudo_id, Text, dimension; value_gbp, Number, metric, aggregation Sum; quantity, Number, metric, Sum; event_timestamp, Number, metric, Sum, flagged as wrong because adding timestamps means nothing; Record Count, added by Data Studio. Callouts: change event_timestamp aggregation to None or make it a dimension; for a BigQuery partitioned table, tick Use event_date as date range dimension.">
+        <defs>
+          <filter id="b1bSk" x="-3%" y="-3%" width="106%" height="106%"><feTurbulence type="fractalNoise" baseFrequency="0.02" numOctaves="2" seed="5" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="2.2" xChannelSelector="R" yChannelSelector="G"/></filter>
+          <marker id="b1bAr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M1 1 L9 5 L1 9" fill="none" stroke="#1B1A29" stroke-width="1.6" stroke-linecap="round"/></marker>
+        </defs>
+        <style>
+          .b1bH { font: 800 12px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #1B1A29; }
+          .b1bL { font: 600 12px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #1B1A29; }
+          .b1bS { font: 400 11px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #4A4858; }
+          .b1bA { font: 700 11px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #48448A; }
+          .b1bW { font: 700 11px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #FFFFFF; }
+          .b1bR { font: 700 11px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #99245A; }
+        </style>
+
+        <text class="b1bH" x="30" y="26">THE FIELDS PANEL, DRAWN (SCHEMATIC, AS DOCUMENTED; NOT A SCREENSHOT)</text>
+
+        <g filter="url(#b1bSk)" fill="none" stroke="#1B1A29" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="30" y="44" width="520" height="320" rx="12" fill="#FFFFFF"/>
+          <rect x="30" y="44" width="520" height="34" rx="12" fill="#716DB0"/>
+          <rect x="44" y="260" width="492" height="30" rx="6" fill="#FDF0F5"/>
+          <rect x="600" y="70" width="250" height="110" rx="12" fill="#F5F4FC"/>
+          <rect x="600" y="214" width="250" height="110" rx="12" fill="#FDF0F5"/>
+          <path d="M540 275 L594 270" marker-end="url(#b1bAr)"/>
+          <path d="M540 110 L594 116" marker-end="url(#b1bAr)"/>
+        </g>
+
+        <text class="b1bW" x="48" y="66">FIELD</text>
+        <text class="b1bW" x="210" y="66">TYPE</text>
+        <text class="b1bW" x="330" y="66">DEFAULT AGGREGATION</text>
+        <text class="b1bL" x="48" y="106">event_date</text>
+        <text class="b1bS" x="210" y="106">Date</text>
+        <text class="b1bS" x="330" y="106">None (dimension)</text>
+        <text class="b1bL" x="48" y="136">event_name</text>
+        <text class="b1bS" x="210" y="136">Text</text>
+        <text class="b1bS" x="330" y="136">None (dimension)</text>
+        <text class="b1bL" x="48" y="166">platform, country</text>
+        <text class="b1bS" x="210" y="166">Text</text>
+        <text class="b1bS" x="330" y="166">None (dimension)</text>
+        <text class="b1bL" x="48" y="196">user_pseudo_id</text>
+        <text class="b1bS" x="210" y="196">Text</text>
+        <text class="b1bS" x="330" y="196">None (dimension)</text>
+        <text class="b1bL" x="48" y="226">value_gbp, quantity</text>
+        <text class="b1bS" x="210" y="226">Number</text>
+        <text class="b1bS" x="330" y="226">Sum (metric)</text>
+        <text class="b1bL" x="56" y="280">event_timestamp</text>
+        <text class="b1bS" x="210" y="280">Number</text>
+        <text class="b1bR" x="330" y="280">Sum: adds timestamps</text>
+        <text class="b1bL" x="48" y="326">Record Count</text>
+        <text class="b1bS" x="210" y="326">Number</text>
+        <text class="b1bS" x="330" y="326">added by Data Studio</text>
+        <text class="b1bS" x="48" y="350">Check types against your schema before any chart.</text>
+
+        <text class="b1bA" x="616" y="94">BIGQUERY ONLY</text>
+        <text class="b1bL" x="616" y="116">Tick "Use event_date as</text>
+        <text class="b1bL" x="616" y="134">date range dimension"</text>
+        <text class="b1bS" x="616" y="154">cleared by default; partitioned</text>
+        <text class="b1bS" x="616" y="170">tables only (session 6)</text>
+
+        <text class="b1bR" x="616" y="238">FIX BEFORE YOU CHART</text>
+        <text class="b1bL" x="616" y="260">A number is not always</text>
+        <text class="b1bL" x="616" y="278">a measure: set None,</text>
+        <text class="b1bS" x="616" y="298">or the scorecard will happily</text>
+        <text class="b1bS" x="616" y="314">add up 9,122 timestamps</text>
+      </svg>
+      <figcaption>🔍 Click to zoom - the fields panel is a list of decisions Data Studio made for you; read it once, fix the wrong ones, then chart</figcaption>
+    </figure>
+
+    <details class="card">
+      <summary><span class="mode live">Live</span>Dimensions, metrics and Record Count<span class="mini">4 min</span><span class="caret">▶</span></summary>
+      <div class="body">
+        <p>A dimension is a category you group by: event name, platform, country, date. A metric is a number Data Studio aggregates: a sum, a count, an average. The help pages illustrate it with "a <strong>Record Count</strong> metric that is grouped by a <strong>DestState</strong> dimension". Record Count is the number of rows behind each group, which for an event table is the number of events.</p>
+        <p>Two traps in the Tea Club file. <code>event_timestamp</code> is a number, so it may arrive as a metric with Sum; a timestamp is not something to add, so change its aggregation or treat it as a dimension. And <code>value_gbp</code> is filled on three event types, not one; the revenue scorecard below needs a filter, and Builder session 2 shows what happens without it.</p>
+      </div>
+    </details>
+
+    <details class="card">
+      <summary><span class="mode self">Self-study</span>The checkbox that matters on road A<span class="mini">2 min</span><span class="caret">▶</span></summary>
+      <div class="body">
+        <p>If <code>events_flat</code> is a partitioned BigQuery table (as Kettle's is, by <code>event_date</code>), the connection page offers a checkbox: "select the <strong>Use</strong> <em>fieldname</em> <strong>as date range dimension</strong> checkbox (where <em>fieldname</em> is the name of the partition field in the BigQuery table)". It is "cleared by default". Ticked, the report's date range becomes a filter on the partition, and BigQuery reads only the days in view. Leader session 3 prices the difference; Builder session 6 shows it in full. On road B there is nothing to tick: an upload has no partitions.</p>
+      </div>
+    </details>
+
+    <div class="callout example">
+      <span class="ex-pill">Real world</span>
+      <p><strong>The timestamp scorecard.</strong> A constructed scene: a new analyst drags every number onto the page to see what is there. One scorecard reads 16 quintillion and something. It is the sum of 9,122 event timestamps, faithfully computed. The field panel had said "Sum" all along. One minute reading it saves the conversation about why the dashboard has a number nobody can explain.</p>
+    </div>
+  </section>
+
+  <section class="section" id="part-3">
+    <div class="section-kicker">
+      <span class="klabel">Part 3 · covers reports, scorecards and chart-level filters</span>
+      <h2>A page, a scorecard, and a filter that belongs to one chart</h2>
+      <span class="tag concept">4 min live</span>
+    </div>
+    <p class="lede">A scorecard shows one metric for whatever date range and filters apply to it. Most of Kettle's first-page numbers are counts of one kind of event, so each scorecard carries its own filter: purchases are rows where <code>event_name</code> equals <code>purchase</code>. The filter properties page names the two kinds: "<strong>Include filters</strong> retrieve only the records that <em>match</em> the conditions" and "<strong>Exclude filters</strong> retrieve only the records that <em>don't</em> <em>match</em>". A filter can sit on one chart, on a page, or on the whole report.</p>
+
+    <figure class="zoomable">
+      <svg viewBox="0 0 880 360" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="One page with four scorecards. Record Count 9,122 with no filter. Users 985, metric user_pseudo_id with Count Distinct. Purchases 476, Record Count with an include filter event_name equal to purchase. Revenue 6,213.94 pounds, value_gbp summed with the same purchase filter. Each scorecard sends its own query; the filter is attached to the chart, not the page.">
+        <defs>
+          <filter id="b1cSk" x="-3%" y="-3%" width="106%" height="106%"><feTurbulence type="fractalNoise" baseFrequency="0.02" numOctaves="2" seed="9" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="2.2" xChannelSelector="R" yChannelSelector="G"/></filter>
+          <marker id="b1cAr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M1 1 L9 5 L1 9" fill="none" stroke="#1B1A29" stroke-width="1.6" stroke-linecap="round"/></marker>
+        </defs>
+        <style>
+          .b1cH { font: 800 12px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #1B1A29; }
+          .b1cL { font: 600 12px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #1B1A29; }
+          .b1cS { font: 400 11px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #4A4858; }
+          .b1cA { font: 700 11px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #48448A; }
+          .b1cN { font: 800 24px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #1B1A29; }
+        </style>
+
+        <text class="b1cH" x="30" y="26">THE FIRST PAGE: FOUR SCORECARDS, TWO WITH THEIR OWN FILTER</text>
+
+        <g filter="url(#b1cSk)" fill="none" stroke="#1B1A29" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="30" y="44" width="820" height="200" rx="14" fill="#F5F4FC"/>
+          <rect x="50" y="70" width="180" height="110" rx="10" fill="#FFFFFF"/>
+          <rect x="250" y="70" width="180" height="110" rx="10" fill="#FFFFFF"/>
+          <rect x="450" y="70" width="180" height="110" rx="10" fill="#FFFFFF"/>
+          <rect x="650" y="70" width="180" height="110" rx="10" fill="#FFFFFF"/>
+          <rect x="450" y="196" width="380" height="34" rx="8" fill="#F3A6C4"/>
+          <path d="M540 196 L540 184" marker-end="url(#b1cAr)"/>
+          <path d="M740 196 L740 184" marker-end="url(#b1cAr)"/>
+        </g>
+
+        <text class="b1cA" x="64" y="94">RECORD COUNT</text>
+        <text class="b1cN" x="64" y="134">9,122</text>
+        <text class="b1cS" x="64" y="160">no filter: every event</text>
+        <text class="b1cA" x="264" y="94">USERS</text>
+        <text class="b1cN" x="264" y="134">985</text>
+        <text class="b1cS" x="264" y="160">user_pseudo_id, Count Distinct</text>
+        <text class="b1cA" x="464" y="94">PURCHASES</text>
+        <text class="b1cN" x="464" y="134">476</text>
+        <text class="b1cS" x="464" y="160">Record Count</text>
+        <text class="b1cA" x="664" y="94">REVENUE, GBP</text>
+        <text class="b1cN" x="664" y="134">£6,213.94</text>
+        <text class="b1cS" x="664" y="160">value_gbp, Sum</text>
+        <text class="b1cL" x="466" y="218">Chart filter: Include event_name Equal to purchase</text>
+
+        <text class="b1cS" x="30" y="274">Answer key computed in DuckDB 1.5.3 on the same events file (constructed, September 2026).</text>
+        <text class="b1cS" x="30" y="294">Each scorecard is its own query; four scorecards on BigQuery means four queries per view.</text>
+        <text class="b1cS" x="30" y="314">Set the report's date range to cover 1 to 30 September 2026, or the default range may show nothing.</text>
+      </svg>
+      <figcaption>🔍 Click to zoom - a scorecard is one metric plus whatever filter you attach; the filter decides what the number means</figcaption>
+    </figure>
+
+    <details class="card">
+      <summary><span class="mode live">Live</span>Why the date range comes first<span class="mini">3 min</span><span class="caret">▶</span></summary>
+      <div class="body">
+        <p>Charts use a date range: the report's default, or one set on the chart or by a date range control. The Tea Club data covers 1 to 30 September 2026. If the report's default range is a rolling window ending today, a chart over a fixed historical month can show no data at all, which looks like a broken connection and is not one. Set the report's default date range to a fixed range covering September before you judge any number. Builder session 4 makes the range a control your viewers can change.</p>
+      </div>
+    </details>
+
+    <details class="card">
+      <summary><span class="mode self">Self-study</span>Chart, page or report filter<span class="mini">2 min</span><span class="caret">▶</span></summary>
+      <div class="body">
+        <p>A filter on a chart affects that chart only. A page filter affects every chart on the page; a report filter, every chart in the report, with a documented catch: "Report-level filters only apply to components that use the default data source. If you include charts that use a different data source, you'll need to create a chart-level filter for that chart." Tonight's purchase filter belongs on the two charts that need it, and nowhere else.</p>
+      </div>
+    </details>
+
+    <div class="callout example">
+      <span class="ex-pill">Real world</span>
+      <p><strong>The page filter that ate the Record Count.</strong> A constructed scene: to save time, an analyst puts the purchase filter on the page rather than on two scorecards. The revenue is right, and the "events" scorecard now reads 476 instead of 9,122. Nobody notices for a week, because 476 looks like a reasonable number. A filter belongs to the narrowest thing that needs it.</p>
+    </div>
+  </section>
+
+  <section class="section" id="demo-1">
+    <div class="section-kicker">
+      <span class="klabel">Build-along</span>
+      <h2>Four scorecards with an answer key</h2>
+      <span class="tag demo">★ 22 min · everyone builds</span>
+    </div>
+    <p class="lede">One data source, one page, four scorecards, each checked against a count computed on the same file. Road B (CSV upload) is written out; road A differs only in the first step. The Tea Club files are in the course repository's <a href="https://github.com/phoebefu6/learn-data-studio-with-phoebe/tree/main/materials/data">data folder ↗</a>: download <code>teaclub_events_mart.csv</code> (9,122 rows, constructed).</p>
+
+    <div class="steps">
+      <div class="step">
+        <p><strong>Create the data source.</strong> Road B, as documented on the upload page: sign in, click <strong>Create</strong> and select <strong>Data source</strong>, select the <strong>CSV file upload</strong> connector, click <strong>Add data set</strong>, upload the file, then click <strong>Connect</strong>. Name the data source "Tea Club events". Road A: choose the <strong>BigQuery</strong> connector instead, then your project, the dataset and the <code>events_flat</code> table, and tick "Use event_date as date range dimension".</p>
+        <div class="prompt-box good"><span class="label">★ What you should see (both roads)</span>Data source  Tea Club events
+Fields       15 from the file + Record Count
+Dimensions   event_date (Date), event_name, platform, country,
+             user_pseudo_id, traffic_source, ... (Text)
+Metrics      value, value_gbp, quantity, event_timestamp (Number, Sum)</div>
+      </div>
+      <div class="step">
+        <p><strong>Fix the one wrong default.</strong> In the fields panel, set <code>event_timestamp</code>'s aggregation to None (or change it to a dimension). Leave <code>value_gbp</code> on Sum.</p>
+      </div>
+      <div class="step">
+        <p><strong>Create the report and set the date range.</strong> From the data source, click <strong>Create report</strong> (the Sheets page calls it <strong>CREATE REPORT</strong>, then <strong>ADD TO REPORT</strong>). Name it "Tea Club weekly growth (my copy)". In the report settings, set the default date range to a fixed range, 1 to 30 September 2026. Delete the table Data Studio adds for you.</p>
+      </div>
+      <div class="step">
+        <p><strong>Add four scorecards.</strong> Record Count with no filter. <code>user_pseudo_id</code> with aggregation Count Distinct. Record Count again, then add a filter on the chart: Include, <code>event_name</code>, Equal to, <code>purchase</code>. Finally <code>value_gbp</code> (Sum) with the same filter. Label them Events, Users, Purchases and Revenue, GBP.</p>
+      </div>
+      <div class="step">
+        <p><strong>Check against the answer key.</strong> These were computed on the same file before class; if a number differs, the fields panel or a filter is the first suspect, not the data.</p>
+        <div class="prompt-box good"><span class="label">★ Run locally in DuckDB 1.5.3 on the same file (Python 3.11.11, 13 December 2026)</span>record_count | users | first_day  | last_day
+9122         | 985   | 2026-09-01 | 2026-09-30
+
+installs_first_open | purchases | revenue_gbp
+891                 | 476       | 6213.94</div>
+      </div>
+      <div class="step">
+        <p><strong>Optional: add the two AppsFlyer files as their own data sources.</strong> Upload <code>appsflyer_cost_sept.csv</code> and <code>appsflyer_installs_sept.csv</code> as two more CSV data sources. Builder session 5 blends them; for now, check the counts.</p>
+        <div class="prompt-box good"><span class="label">★ Answer key for the AppsFlyer files (DuckDB 1.5.3)</span>appsflyer_cost_sept.csv      180 rows   cost 2278.85 GBP
+appsflyer_installs_sept.csv  891 rows   859 installs + 32 reinstalls</div>
+      </div>
+    </div>
+
+    <div class="prompt-box bad"><span class="label">✗ The first page that misleads</span>Revenue scorecard = SUM(value_gbp) with no filter   -> 29,716.52
+(adds basket and checkout values to real purchases; session 2 takes it apart)</div>
+
+    <div class="callout tip">
+      <p><strong>Write the expected number before you build the chart.</strong> A report checked against nothing is checked against your hopes. The four numbers above are the first entries in a habit the Builder track keeps up to session 8.</p>
+    </div>
+  </section>
+
+  <section class="section" id="exercise">
+    <div class="section-kicker">
+      <span class="klabel">Homework</span>
+      <h2>Before session 2</h2>
+      <span class="tag exercise">30 min</span>
+    </div>
+    <ol>
+      <li><strong>Add an Installs scorecard.</strong> Record Count filtered to <code>event_name</code> Equal to <code>first_open</code>. It should read 891.</li>
+      <li><strong>Try road C.</strong> Import the events file into a Google Sheet, connect it with "Use first row as headers" ticked, and check that Record Count still reads 9,122.</li>
+      <li><strong>Make the data source reusable on purpose.</strong> If you created it from inside the report, it is embedded; note which kind yours is and why it matters (leader session 1).</li>
+      <li><strong>List every field whose default aggregation is wrong for Tea Club.</strong> Bring the list to session 2.</li>
+    </ol>
+  </section>
+
+  <section class="section" id="quiz">
+    <div class="section-kicker">
+      <span class="klabel">Check yourself</span>
+      <h2>Three questions</h2>
+    </div>
+    <p>Clear all three and builder session 1 gets stamped in your passport.</p>
+
+    <div class="quiz-q" data-answer="2">
+      <p class="qtext">1 · You upload the corrected September file into the same CSV dataset that already holds September. What happens to the Record Count?</p>
+      <button class="qopt" type="button">A · It stays at 9,122: Data Studio replaces the old file</button>
+      <button class="qopt" type="button">B · It stays at 9,122: duplicate rows are removed</button>
+      <button class="qopt" type="button">C · It doubles: uploaded data is appended, not merged</button>
+      <button class="qopt" type="button">D · The upload is refused because the dataset exists</button>
+      <p class="qwhy">"Uploaded data is appended (added) to existing data, not merged with it. Data Studio does not remove duplicate records that may be shared across your CSV files." Delete the old file or start a new dataset.</p>
+    </div>
+
+    <div class="quiz-q" data-answer="0">
+      <p class="qtext">2 · Your Revenue scorecard sums <code>value_gbp</code> with no filter and shows 29,716.52 instead of 6,213.94. Most likely cause?</p>
+      <button class="qopt" type="button">A · value_gbp is also filled on non-purchase events, so the chart needs an Include filter on event_name = purchase</button>
+      <button class="qopt" type="button">B · The CSV was uploaded twice</button>
+      <button class="qopt" type="button">C · Data Studio converts pounds to yen</button>
+      <button class="qopt" type="button">D · Record Count is being added to the value</button>
+      <p class="qwhy">In the Tea Club file, add_to_cart and begin_checkout rows also carry a value. A chart-level Include filter, <code>event_name</code> Equal to <code>purchase</code>, keeps only the rows the number is meant to describe. A double upload would double every count, Record Count included.</p>
+    </div>
+
+    <div class="quiz-q" data-answer="3">
+      <p class="qtext">3 · Which statement about the BigQuery connector matches the documentation read on 13 December 2026?</p>
+      <button class="qopt" type="button">A · It copies the table into Data Studio once, like a CSV upload</button>
+      <button class="qopt" type="button">B · It needs no Google Cloud project at all</button>
+      <button class="qopt" type="button">C · It ticks "Use event_date as date range dimension" by default</button>
+      <button class="qopt" type="button">D · It needs a Google Cloud project with a billing account, while the sandbox page describes a no-billing project: the docs do not reconcile the two</button>
+      <p class="qwhy">The connector page says "you must provide a Google Cloud project that has an associated Google Cloud Billing account"; the sandbox page offers BigQuery "without providing a credit card or creating a billing account". The partition checkbox "is cleared by default".</p>
+    </div>
+
+    <p class="quiz-score"></p>
+  </section>
+
+  <section class="section" id="official">
+    <div class="section-kicker">
+      <span class="klabel">Sources covered</span>
+      <h2>What this session teaches, and where it came from</h2>
+    </div>
+    <div class="covered">
+      <div class="covered-row"><span class="status pill solid">✓</span><span class="name">BigQuery connector steps, connection options, billing project requirement</span><span class="note">Connect to Google BigQuery, Data Studio Help (docs.cloud.google.com/data-studio/connect-to-google-bigquery), read 13 December 2026</span></div>
+      <div class="covered-row"><span class="status pill solid">✓</span><span class="name">Use the partition field as date range dimension, cleared by default</span><span class="note">Connect to BigQuery partitioned tables, Data Studio Help (connect-to-bq-partitioned-tables), read 13 December 2026</span></div>
+      <div class="covered-row"><span class="status pill solid">✓</span><span class="name">CSV upload steps, free, append behaviour, file format rules, limits</span><span class="note">Upload CSV files, Data Studio Help (upload-csv-files), read 13 December 2026</span></div>
+      <div class="covered-row"><span class="status pill solid">✓</span><span class="name">Google Sheets steps, first row as headers, single header row</span><span class="note">Connect to Google Sheets, Data Studio Help (connect-to-google-sheets), read 13 December 2026</span></div>
+      <div class="covered-row"><span class="status pill solid">✓</span><span class="name">Include and exclude filters; chart, page and report filters</span><span class="note">About filter properties, Data Studio Help (about-filter-properties), read 13 December 2026</span></div>
+      <div class="covered-row"><span class="status pill light">◐</span><span class="name">Whether the BigQuery connector works against a sandbox project</span><span class="note">The documentation disagrees (connector page against the BigQuery sandbox page, cloud.google.com/bigquery/docs/sandbox); taught as a disagreement</span></div>
+      <div class="covered-row"><span class="status pill light">◐</span><span class="name">The Tea Club files and every scorecard value</span><span class="note">Constructed data; values computed in DuckDB 1.5.3 on the same files; the Data Studio steps are as documented, not screenshots</span></div>
+    </div>
+    <p class="mono" style="margin-top:14px">Every fact on this page, and its verification tier, is recorded in the course's source map.</p>
+  </section>
+
+  <section class="cheat" id="cheatsheet">
+    <h3>Builder session 1 cheat sheet <span>· pin this</span></h3>
+    <div class="grid-2">
+      <div class="cheat-item"><b>Three roads</b><span>BigQuery (live, billing project), CSV upload (free, appended), Google Sheets (one worksheet).</span></div>
+      <div class="cheat-item"><b>Read the fields</b><span>Text and dates arrive as dimensions, numbers as Sum metrics; fix the wrong ones first.</span></div>
+      <div class="cheat-item"><b>Record Count</b><span>Added by Data Studio; counts rows. On an event table, it counts events.</span></div>
+      <div class="cheat-item"><b>Date range first</b><span>Fixed range over September 2026, or a historical file can look empty.</span></div>
+      <div class="cheat-item"><b>Chart filters</b><span>Include event_name Equal to purchase: 476 purchases, £6,213.94 revenue.</span></div>
+      <div class="cheat-item"><b>Answer key</b><span>9,122 events, 985 users, 476 purchases, £6,213.94. Write it before you chart.</span></div>
+    </div>
+  </section>
+
+  <div class="callout next">
+    <span class="nx-pill">Next session</span>
+    <p>Fields and calculated fields. Dimensions against metrics in depth, field types and aggregation, CASE for a Market field, and the ratio that comes out wrong when it is averaged instead of summed.</p>
+  </div>
+
+  <footer class="pagefoot">
+    <span>Builder session 1 of 8 · learn-data-studio-with-phoebe · by Phoebe Fu &nbsp;·&nbsp; 📚 <a href="https://phoebefu6.github.io/learn-with-phoebe/">Learn with Phoebe ↗</a></span>
+    <span><a href="../index.html">← Course home</a> &nbsp;·&nbsp; <a href="b2-fields-and-calculated-fields.html">Next: Fields and calculated fields →</a></span>
+  </footer>
+
+</main>
+
+<script src="../assets/app.js?v=1"></script>
+</body>
+</html>

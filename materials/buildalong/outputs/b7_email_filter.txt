@@ -1,0 +1,9 @@
+Run 2026-12-13 with DuckDB 1.5.3, Python 3.11.11 on the repo's materials/data files.
+
+Constructed access table (viewer_email, country); filter by viewer email keeps the rows whose email matches:
+viewer_email                   | rows_visible | revenue_gbp_visible
+finance.partner@kettle.example | 6240         | 4082.0             
+jp.partner@kettle.example      | 2882         | 2131.94            
+marketing.lead@kettle.example  | 9122         | 6213.94            
+
+Note: Looker Studio needs the viewer to be signed in and to consent to sharing their email; addresses must match case.

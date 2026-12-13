@@ -1,0 +1,639 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<!-- social:start -->
+<meta name="description" content="Builder session 7 of 8. Set data credentials, share a Data Studio report as viewer with downloads disabled, filter rows by viewer email, set the one free delivery schedule, and embed the report, with the Pro differences marked.">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Learn with Phoebe">
+<meta property="og:title" content="Sharing, scheduling and embedding - learn data studio with phoebe">
+<meta property="og:description" content="Builder session 7 of 8. The share dialog, filter by email, the free schedule and the embed code, with an answer key for three viewers.">
+<meta property="og:url" content="https://phoebefu6.github.io/learn-data-studio-with-phoebe/courses/b7-sharing-scheduling-and-embedding.html">
+<meta property="og:image" content="https://phoebefu6.github.io/learn-data-studio-with-phoebe/assets/og-cover.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Sharing, scheduling and embedding - learn data studio with phoebe">
+<meta name="twitter:description" content="Builder session 7 of 8. Share, filter by email, schedule, embed.">
+<meta name="twitter:image" content="https://phoebefu6.github.io/learn-data-studio-with-phoebe/assets/og-cover.png">
+<!-- social:end -->
+<title>Builder session 7 · Sharing, scheduling and embedding - learn data studio with phoebe</title>
+<link rel="stylesheet" href="../assets/style.css?v=1">
+</head>
+<body>
+
+<div class="toolbar">
+  <div class="wrap">
+    <span class="crumb"><a href="../index.html">learn-data-studio-with-phoebe</a> / Builder session 7 of 8</span>
+    <button class="btn" id="toggle-all" type="button">Expand all</button>
+    <button class="btn primary" id="zoom-toggle" type="button">Projector zoom: off</button>
+  </div>
+</div>
+
+<header class="masthead">
+  <div class="wrap">
+    <div class="eyebrow">Learn Data Studio with Phoebe · Builder track · Session 7 of 8</div>
+    <h1>Sharing, scheduling and <span class="accent">embedding</span></h1>
+    <p class="sub">A report nobody can open is a private hobby; a report everybody can open is a data leak with charts. Tonight we sit between the two. You set whose credentials run the data source, share your Tea Club report as view-only with downloads switched off, see how one report shows three viewers three different row sets, set the one delivery schedule free Data Studio allows, and generate an embed code. Every Pro difference is marked, and the row-level part has an answer key computed on the same file.</p>
+    <div class="chip-row">
+      <span class="chip level">🟠 Hands-on</span>
+      <span class="chip audience">Analysts and report builders</span>
+      <span class="chip audience">A Google account; no card</span>
+      <span class="chip time">45 min</span>
+    </div>
+    <div class="agenda">
+      <span class="a1" style="flex:1">0-3 · Welcome</span>
+      <span class="a2" style="flex:4">3-18 · Share, filter by email, schedule, embed</span>
+      <span class="a3" style="flex:5">18-40 · Build-along: hand the report over</span>
+      <span class="a4" style="flex:1">40-45 · Q&amp;A</span>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <section class="section" id="intro">
+    <div class="section-kicker">
+      <span class="klabel">Part 0</span>
+      <h2>Where we start</h2>
+    </div>
+    <p class="lede">Kettle &amp; Co, a constructed tea brand, has one headline report, "Tea Club weekly growth", owned by the reporting analyst and read by 14 people: leadership, the marketing team, finance, customer care and the two developers. Until now you have built your copy alone. Tonight it leaves your hands. The finance partner wants a Monday PDF, the Japan partner should see Japan only, customer care wants to look but not download, and the marketing lead wants the Overview page inside the team's intranet page. Four requests, four different Data Studio features, and each one has a setting that decides who sees which rows.</p>
+
+    <div class="callout tip">
+      <p><strong>One name change first.</strong> Data Studio was called Looker Studio until April 2026, when Google returned it to its original name; the old lookerstudio.google.com address redirects to datastudio.google.com. Same product, same reports. Menu names below are quoted as the help pages print them on 13 December 2026.</p>
+    </div>
+
+    <div class="legend">
+      <span class="pill">🎫 Clear all three quiz questions to stamp your passport</span>
+      <span class="pill">Live = presented in the 45 minutes</span>
+      <span class="pill">Self-study = the full depth, after class</span>
+      <span class="pill">★ Build-along = you make the artifact</span>
+    </div>
+
+    <div class="callout win">
+      <p><strong>★ What you walk out with tonight.</strong> Your "Tea Club weekly growth (my copy)" shared with one colleague as Can view with download, print and copy disabled; one delivery schedule that sends the report every Monday to three constructed role addresses plus you; an embed code for the Overview page; and an answer key for the three viewers of a filtered-by-email report: 6,240, 2,882 and 9,122 rows.</p>
+    </div>
+  </section>
+
+  <section class="section" id="part-1">
+    <div class="section-kicker">
+      <span class="klabel">Part 1 · covers data credentials, the share dialog and its owner-only locks</span>
+      <h2>Credentials first, then the share dialog</h2>
+      <span class="tag concept">5 min live</span>
+    </div>
+    <p class="lede">Sharing a report decides who can open it. It does not decide what the charts return to them: that is the data source's credentials. The roles page is blunt: "Roles and permissions don't govern who can actually see the data that is provided by a data source." So the order of work is always the same. Check the credentials, then open the share dialog, then lock what the people you share with may do.</p>
+
+    <figure class="zoomable">
+      <svg viewBox="0 0 880 440" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Schematic of the Share with people and groups dialog, as documented, not a screenshot. Add people: finance.partner@kettle.example with Can view. Notify people checkbox. Link settings with five options for a standard user: Anyone on the Internet can find and view, Anyone on the Internet can find and edit, Anyone with the link can view, Anyone with the link can edit, Off - Only specific people can access. Manage access, owner only: Prevent editors from changing access and adding new people; Disable options to download, print, and copy for viewers. Side notes: roles are not data access, credentials decide; a public link also exposes embedded data sources, so use a reusable data source; sharing is capped at 1,500 principals.">
+        <defs>
+          <filter id="b7Sk" x="-3%" y="-3%" width="106%" height="106%"><feTurbulence type="fractalNoise" baseFrequency="0.02" numOctaves="2" seed="7" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="2.2" xChannelSelector="R" yChannelSelector="G"/></filter>
+          <marker id="b7Ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M1 1 L9 5 L1 9" fill="none" stroke="#1B1A29" stroke-width="1.6" stroke-linecap="round"/></marker>
+        </defs>
+        <style>
+          .b7H { font: 800 12px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #1B1A29; }
+          .b7L { font: 600 12px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #1B1A29; }
+          .b7S { font: 400 11px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #4A4858; }
+          .b7A { font: 700 11px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #48448A; }
+          .b7W { font: 700 12px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #FFFFFF; }
+          .b7R { font: 700 11px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #99245A; }
+        </style>
+
+        <text class="b7H" x="30" y="26">THE SHARE DIALOG, DRAWN (SCHEMATIC, AS DOCUMENTED; NOT A SCREENSHOT)</text>
+
+        <g filter="url(#b7Sk)" fill="none" stroke="#1B1A29" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="30" y="44" width="500" height="356" rx="12" fill="#FFFFFF"/>
+          <rect x="30" y="44" width="500" height="34" rx="12" fill="#716DB0"/>
+          <rect x="46" y="108" width="300" height="30" rx="6" fill="#F5F4FC"/>
+          <rect x="356" y="108" width="158" height="30" rx="6" fill="#DBDAF3"/>
+          <rect x="46" y="166" width="14" height="14" rx="3" fill="#FFFFFF"/>
+          <rect x="46" y="214" width="468" height="96" rx="8" fill="#EAF1FE"/>
+          <rect x="46" y="342" width="14" height="14" rx="3" fill="#FFFFFF"/>
+          <rect x="46" y="366" width="14" height="14" rx="3" fill="#FFFFFF"/>
+          <rect x="570" y="44" width="280" height="100" rx="12" fill="#F5F4FC"/>
+          <rect x="570" y="160" width="280" height="100" rx="12" fill="#FDF0F5"/>
+          <rect x="570" y="276" width="280" height="84" rx="12" fill="#EAF1FE"/>
+          <path d="M516 123 L564 98" marker-end="url(#b7Ar)"/>
+          <path d="M516 262 L564 214" marker-end="url(#b7Ar)"/>
+        </g>
+        <g fill="none" stroke="#1B1A29" stroke-width="2" stroke-linecap="round">
+          <path d="M49 349 L53 353 L58 345"/>
+          <path d="M49 373 L53 377 L58 369"/>
+          <path d="M49 173 L53 177 L58 169"/>
+        </g>
+
+        <text class="b7W" x="46" y="66">Share with people and groups</text>
+        <text class="b7A" x="46" y="100">ADD PEOPLE</text>
+        <text class="b7S" x="56" y="128" style="fill:#1B1A29">finance.partner@kettle.example</text>
+        <text class="b7L" x="370" y="128">Can view</text>
+        <text class="b7S" x="46" y="156">Can edit: edit, schedules, alerts, share. Can view: see, no share.</text>
+        <text class="b7S" x="68" y="178">Notify people (clear it to share without an email)</text>
+
+        <text class="b7A" x="46" y="206">LINK SETTINGS (FIVE OPTIONS FOR A STANDARD USER)</text>
+        <text class="b7S" x="60" y="232" style="fill:#1B1A29">Anyone on the Internet can find and view</text>
+        <text class="b7S" x="60" y="248" style="fill:#1B1A29">Anyone on the Internet can find and edit</text>
+        <text class="b7S" x="60" y="264" style="fill:#1B1A29">Anyone with the link can view</text>
+        <text class="b7S" x="60" y="280" style="fill:#1B1A29">Anyone with the link can edit</text>
+        <text class="b7L" x="60" y="298">Off - Only specific people can access</text>
+
+        <text class="b7A" x="46" y="332">MANAGE ACCESS (THE OWNER ONLY)</text>
+        <text class="b7S" x="68" y="354">Prevent editors from changing access and adding new people.</text>
+        <text class="b7S" x="68" y="378">Disable options to download, print, and copy for viewers.</text>
+
+        <text class="b7A" x="586" y="68">ROLES ARE NOT DATA ACCESS</text>
+        <text class="b7L" x="586" y="90">Credentials decide what a</text>
+        <text class="b7L" x="586" y="108">viewer's charts return</text>
+        <text class="b7S" x="586" y="128">Owner's credentials: the default</text>
+
+        <text class="b7R" x="586" y="184">PUBLIC LINK + EMBEDDED SOURCE</text>
+        <text class="b7L" x="586" y="206">Anyone with the link can</text>
+        <text class="b7L" x="586" y="224">reach the embedded source</text>
+        <text class="b7S" x="586" y="244">fix: make the source reusable</text>
+
+        <text class="b7A" x="586" y="300">THE CAP</text>
+        <text class="b7L" x="586" y="322">1,500 principals per asset</text>
+        <text class="b7S" x="586" y="342">people or Google Groups</text>
+
+        <text class="b7S" x="30" y="422">Sharing a report does not share its reusable data sources; viewers do not need them shared.</text>
+      </svg>
+      <figcaption>🔍 Click to zoom - the dialog decides who opens the report; the data source's credentials decide what the charts return</figcaption>
+    </figure>
+
+    <details class="card" open>
+      <summary><span class="mode live">Live</span>Whose login runs the charts<span class="mini">3 min</span><span class="caret">▶</span></summary>
+      <div class="body">
+        <p>Every data source has a credential type. With <strong>Owner's Credentials</strong>, the help page says, Owner's Credentials "let other users access the data by using the credential owner's authorization." With <strong>Viewer's Credentials</strong>, each viewer must "provide their own credentials to access the dataset", and a viewer without access sees no data. You choose when you add data: after you pick the data source and before you click <strong>Add</strong>, click <strong>Data credentials</strong>. "If a data source supports Owner's Credentials, then Owner's Credentials is selected and you are the data credential owner by default."</p>
+        <p>That default is why sharing is a data decision. Your Tea Club data source runs on your login; everyone you share the report with sees what your login sees. The glossary page puts it plainly: "Before sharing a report or data source that uses Owner's credentials, be sure that you trust the person or persons with whom you share them." The same article adds that Owner's Credentials do not give anyone direct access to the dataset itself.</p>
+        <p>The third type, <strong>Service Account Credentials</strong>, is "available only for BigQuery data sources" and only for "Google Workspace or Cloud Identity managed organizations"; an administrator sets it up. Leader session 4 compares the three as a policy choice: <a href="a4-whose-credentials-whose-data.html">Whose credentials, whose data</a>.</p>
+      </div>
+    </details>
+
+    <details class="card">
+      <summary><span class="mode self">Self-study</span>The five link options and the public-link trap<span class="mini">3 min</span><span class="caret">▶</span></summary>
+      <div class="body">
+        <p>Click <strong>Share</strong> and the <strong>Share with people and groups</strong> dialog appears. Under <strong>Add people</strong> you type addresses or Google Groups and choose <strong>Can edit</strong> or <strong>Can view</strong>. Under <strong>Link settings</strong>, a standard user gets five options, quoted as listed: "Anyone on the Internet can find and view", "Anyone on the Internet can find and edit", "Anyone with the link can view", "Anyone with the link can edit" and "Off - Only specific people can access". A Google Workspace user may find these restricted to the domain.</p>
+        <p>Two consequences of a public link. First, "No login is required for a user to view a report that is shared with public link sharing." Second, the one to remember: "When you share a report using a public link, any embedded data sources within that report will also be accessible to anyone who has the link. To prevent viewers from accessing the data source, you should make the data source reusable instead of embedded." Leader session 1 explains embedded against reusable.</p>
+        <p>One small inconsistency: the embed page asks for "Public on the web" or "Anyone with the link can view" for a public embed, and "Public on the web" is not one of the five options the invite page lists. Use the five names from the dialog.</p>
+      </div>
+    </details>
+
+    <details class="card">
+      <summary><span class="mode self">Self-study</span>Owner-only locks, the cap, and a disagreement<span class="mini">3 min</span><span class="caret">▶</span></summary>
+      <div class="body">
+        <p>"If you are the owner of the asset, you can also prevent someone you've shared with from:" sharing it on, changing access, copying or printing, and exporting chart data. The path, as documented: at the top select <strong>Reports</strong>, find the report, click <strong>More</strong>, <strong>Share</strong>, <strong>Manage Access</strong>, then tick "Prevent editors from changing access and adding new people." or "Disable options to download, print, and copy for viewers." and click <strong>Save</strong>. The page notes that admins can override the download setting in the Google Admin console.</p>
+        <p>The cap: "You can share Data Studio and Data Studio Pro assets with a maximum of 1,500 <em>principals</em>." A Google Group counts as one principal, which is the usual way round it.</p>
+        <p><strong>The docs disagree on viewers.</strong> The viewer glossary says "Viewers can share the report or data source with other people, but only with Can View permission." The invite page says Can view users "can see the asset but can't edit or share it with others." Neither page reconciles the two; if it matters, tick the owner-only lock rather than rely on either reading.</p>
+        <p>Credentials and CSV uploads: the credentials article notes that an organisation can restrict Owner's Credentials through Workspace policy, "which can prevent you from sharing reports that are based on static files like CSV uploads." Its documented workaround is to load the file into BigQuery and use a service account.</p>
+      </div>
+    </details>
+
+    <div class="callout example">
+      <span class="ex-pill">Real world</span>
+      <p><strong>The agency link.</strong> A constructed scene: the marketing lead asks for the Acquisition page to go to an outside agency by Friday. The quickest route is "Anyone with the link can view". The report's cost chart sits on an embedded data source, so the agency can now reach that data source too, as documented. The reporting analyst instead makes the cost source reusable, shares the report with the agency's two addresses as Can view, and ticks "Disable options to download, print, and copy for viewers." Ten minutes slower, and nothing leaves that was not meant to.</p>
+    </div>
+  </section>
+
+  <section class="section" id="part-2">
+    <div class="section-kicker">
+      <span class="klabel">Part 2 · covers filter by email address and @DS_USER_EMAIL</span>
+      <h2>One report, three viewers, three row sets</h2>
+      <span class="tag concept">6 min live</span>
+    </div>
+    <p class="lede">Filter by email is Data Studio's row-level security. The viewer signs in and consents; the data source compares that sign-in address with an email <em>field</em> in the data and returns only the rows that carry it. "This is known as "row-level data security."" It works on any connector, which is the good news. The work is upstream: every row must already carry the address that may see it.</p>
+
+    <figure class="zoomable">
+      <svg viewBox="0 0 880 410" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="One data source with Filter data by viewer email switched on, built from the Tea Club events joined to a constructed access table: finance.partner GB, jp.partner JP, marketing.lead GB and JP. Three viewers open the same report. finance.partner sees 6,240 rows and 4,082.00 pounds of revenue. jp.partner sees 2,882 rows and 2,131.94 pounds. marketing.lead sees 9,122 rows and 6,213.94 pounds. A viewer who is not signed in, or who does not consent, sees only the consent request.">
+        <defs>
+          <filter id="b7bSk" x="-3%" y="-3%" width="106%" height="106%"><feTurbulence type="fractalNoise" baseFrequency="0.02" numOctaves="2" seed="5" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="2.2" xChannelSelector="R" yChannelSelector="G"/></filter>
+          <marker id="b7bAr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M1 1 L9 5 L1 9" fill="none" stroke="#1B1A29" stroke-width="1.6" stroke-linecap="round"/></marker>
+        </defs>
+        <style>
+          .b7bH { font: 800 12px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #1B1A29; }
+          .b7bL { font: 600 12px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #1B1A29; }
+          .b7bS { font: 400 11px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #4A4858; }
+          .b7bA { font: 700 11px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #48448A; }
+          .b7bN { font: 800 16px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #1B1A29; }
+          .b7bR { font: 700 11px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #99245A; }
+        </style>
+
+        <text class="b7bH" x="30" y="26">FILTER BY EMAIL: THE SIGN-IN ADDRESS PICKS THE ROWS (CONSTRUCTED ACCESS TABLE)</text>
+
+        <g filter="url(#b7bSk)" fill="none" stroke="#1B1A29" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="30" y="48" width="300" height="228" rx="12" fill="#F5F4FC"/>
+          <rect x="46" y="150" width="268" height="112" rx="8" fill="#FFFFFF"/>
+          <rect x="420" y="48" width="430" height="80" rx="12" fill="#EAF1FE"/>
+          <rect x="420" y="148" width="430" height="80" rx="12" fill="#FDF0F5"/>
+          <rect x="420" y="248" width="430" height="80" rx="12" fill="#DBDAF3"/>
+          <rect x="30" y="292" width="300" height="64" rx="12" fill="#FDF0F5"/>
+          <path d="M330 150 L414 90" marker-end="url(#b7bAr)"/>
+          <path d="M330 162 L414 188" marker-end="url(#b7bAr)"/>
+          <path d="M330 174 L414 284" marker-end="url(#b7bAr)"/>
+        </g>
+        <g fill="none" stroke="#C9C8D4" stroke-width="1">
+          <path d="M54 180 L306 180"/>
+        </g>
+
+        <text class="b7bA" x="46" y="70">DATA SOURCE, FILTER BY EMAIL ON</text>
+        <text class="b7bL" x="46" y="92">Tea Club events + report_access</text>
+        <text class="b7bS" x="46" y="112">Filter data by viewer email: ticked</text>
+        <text class="b7bS" x="46" y="130">field compared: the email column</text>
+        <text class="b7bA" x="54" y="172">email</text>
+        <text class="b7bA" x="270" y="172">country</text>
+        <text class="b7bS" x="54" y="198">finance.partner@kettle.example</text>
+        <text class="b7bS" x="270" y="198">GB</text>
+        <text class="b7bS" x="54" y="214">jp.partner@kettle.example</text>
+        <text class="b7bS" x="270" y="214">JP</text>
+        <text class="b7bS" x="54" y="230">marketing.lead@kettle.example</text>
+        <text class="b7bS" x="270" y="230">GB</text>
+        <text class="b7bS" x="54" y="246">marketing.lead@kettle.example</text>
+        <text class="b7bS" x="270" y="246">JP</text>
+
+        <text class="b7bL" x="436" y="76">finance.partner@kettle.example</text>
+        <text class="b7bS" x="436" y="96">signed in, consented: country GB</text>
+        <text class="b7bS" x="436" y="114">same report, same charts</text>
+        <text class="b7bN" x="690" y="84">6,240 rows</text>
+        <text class="b7bN" x="690" y="110">£4,082.00</text>
+
+        <text class="b7bL" x="436" y="176">jp.partner@kettle.example</text>
+        <text class="b7bS" x="436" y="196">signed in, consented: country JP</text>
+        <text class="b7bS" x="436" y="214">same report, same charts</text>
+        <text class="b7bN" x="690" y="184">2,882 rows</text>
+        <text class="b7bN" x="690" y="210">£2,131.94</text>
+
+        <text class="b7bL" x="436" y="276">marketing.lead@kettle.example</text>
+        <text class="b7bS" x="436" y="296" style="fill:#1B1A29">two access rows: GB and JP</text>
+        <text class="b7bS" x="436" y="314" style="fill:#1B1A29">sees every row</text>
+        <text class="b7bN" x="690" y="284">9,122 rows</text>
+        <text class="b7bN" x="690" y="310">£6,213.94</text>
+
+        <text class="b7bR" x="46" y="316">NOT SIGNED IN, OR NO CONSENT</text>
+        <text class="b7bS" x="46" y="336">charts show only the consent request</text>
+
+        <text class="b7bS" x="30" y="378">Constructed access table; rows and purchase revenue computed in DuckDB 1.5.3 on the same events file.</text>
+        <text class="b7bS" x="30" y="396">Email case must match the account: the filter treats Bob@ and bob@ as two different addresses.</text>
+      </svg>
+      <figcaption>🔍 Click to zoom - the report is shared once; the email field in the data decides which rows each signed-in viewer gets</figcaption>
+    </figure>
+
+    <details class="card">
+      <summary><span class="mode live">Live</span>Switching it on<span class="mini">3 min</span><span class="caret">▶</span></summary>
+      <div class="body">
+        <p>The requirement comes first: "To use filtering by email address, your underlying data must contain a field that stores the email address for your report viewers." Then the steps, as documented: edit the data source, click <strong>FILTER BY EMAIL</strong>, check the <strong>Filter data by viewer email</strong> checkbox, select the field that holds viewer addresses, and click <strong>ALL FIELDS</strong> to return to the editor. "Filtering by email is available for any kind of data source."</p>
+        <p>What each viewer then sees is in the figure: the finance partner's address sits on the GB rows, so 6,240 rows and £4,082.00 of purchase revenue; the Japan partner, 2,882 rows and £2,131.94; the marketing lead, on both, all 9,122 rows and £6,213.94. Same report, one share, three answers. The documentation read does not tie email filtering to a credential type.</p>
+      </div>
+    </details>
+
+    <details class="card">
+      <summary><span class="mode self">Self-study</span>Where the email column comes from<span class="mini">4 min</span><span class="caret">▶</span></summary>
+      <div class="body">
+        <p>The Tea Club events have a <code>country</code> column, not an email column. Kettle's constructed answer, on road A, is a small access table, <code>kettle_ops.report_access</code> (email, country), and a custom query that keeps only the countries the signed-in viewer is allowed. The filter page: "In a BigQuery data source, you can filter by email address using the <code>@DS_USER_EMAIL</code> parameter in a custom query." The parameters page describes it as the one that "Gets the email address of the logged-in user", and asks you to enable it: "In the Parameters section of the connection panel, enable the parameters that you want to use." The query then does the filtering itself; it is the BigQuery alternative to the checkbox.</p>
+        <div class="prompt-box good"><span class="label">★ Road A only: shape, as documented for @DS_USER_EMAIL (access table constructed)</span>SELECT e.*
+FROM `kettle-teaclub-prod.teaclub_mart.events_flat` AS e
+WHERE e.country IN (
+  SELECT country
+  FROM `kettle-teaclub-prod.kettle_ops.report_access`
+  WHERE email = @DS_USER_EMAIL
+)</div>
+        <p>Because the access table can hold two rows for the marketing lead, the <code>IN</code> list returns GB and JP and she sees everything. With the checkbox route, a row carries one email field, so a viewer who needs several countries is the hard case; the filter page links a separate article, "Use data blending to filter by multiple email addresses per row", which was not part of the pages read. Modelling the access table properly is warehouse work: <a href="https://phoebefu6.github.io/learn-bigquery-with-phoebe/courses/a4-who-can-see-what.html">Learn BigQuery with Phoebe, Who can see what</a>.</p>
+      </div>
+    </details>
+
+    <details class="card">
+      <summary><span class="mode self">Self-study</span>Sign-in, consent and case<span class="mini">2 min</span><span class="caret">▶</span></summary>
+      <div class="body">
+        <p>Four limits, all from the filter page. "Your underlying dataset must contain the full email address of the viewers who will be accessing your report." "The case of the email addresses in your data must match the case in the users' accounts." "Viewers must sign in to view a report with email filtering applied, even if the report is shared publicly." And "Viewers must consent to providing their email address." A viewer who declines sees components that "will show only the consent request. They won't show any data."</p>
+        <p>So filter by email quietly turns a public link into a sign-in link. That is the right trade for a partner report, and the wrong one for a page meant for anyone.</p>
+      </div>
+    </details>
+
+    <div class="callout example">
+      <span class="ex-pill">Real world</span>
+      <p><strong>The forwarded link.</strong> A constructed scene: the Japan partner forwards the report to a new colleague, who opens it, signs in, allows the email request and sees empty charts. Nothing is broken. Their address is not in <code>report_access</code>, so no rows carry it, exactly like the documentation's own example of a viewer with no data. The fix is one row in the access table, added by the person who owns it, not a new share.</p>
+    </div>
+  </section>
+
+  <section class="section" id="part-3">
+    <div class="section-kicker">
+      <span class="klabel">Part 3 · covers scheduled email delivery and embedding</span>
+      <h2>Send it on a timer, or put it on a page</h2>
+      <span class="tag concept">4 min live</span>
+    </div>
+    <p class="lede">Two ways to take the report to people instead of asking them to come to it. Scheduled delivery emails a PDF: "You can regularly send a PDF of your Data Studio report to yourself and your stakeholders by setting up a delivery schedule." Embedding puts the live, interactive report inside your own page with an iframe. Both are free; both have limits that Data Studio Pro (formerly Looker Studio Pro) lifts, and the free limits are tighter than most people expect.</p>
+
+    <figure class="zoomable">
+      <svg viewBox="0 0 880 420" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Two paths out of one report. Scheduled delivery, free: one schedule per report, at most once a day, up to 50 recipients, PDF attached, individual quota 200 a day and 800 a month, Workspace 500 and 3000. Pro only: up to 200 schedules, hourly, no quota, Send now, custom subject and message, Google Chat and Slack, filter by recipient's email. Embedding, free: File, Embed report, Enable embedding; Embed Code or Embed URL; the standard shareable link does not work; public report visible to anyone on the page; private report needs Google sign-in; no menu bar; watermark stays; viewers cannot manually refresh.">
+        <defs>
+          <filter id="b7cSk" x="-3%" y="-3%" width="106%" height="106%"><feTurbulence type="fractalNoise" baseFrequency="0.02" numOctaves="2" seed="9" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="2.2" xChannelSelector="R" yChannelSelector="G"/></filter>
+          <marker id="b7cAr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M1 1 L9 5 L1 9" fill="none" stroke="#1B1A29" stroke-width="1.6" stroke-linecap="round"/></marker>
+        </defs>
+        <style>
+          .b7cH { font: 800 12px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #1B1A29; }
+          .b7cL { font: 600 12px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #1B1A29; }
+          .b7cS { font: 400 11px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #4A4858; }
+          .b7cA { font: 700 11px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #48448A; }
+          .b7cW { font: 700 12px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #FFFFFF; }
+          .b7cR { font: 700 11px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #99245A; }
+        </style>
+
+        <text class="b7cH" x="30" y="26">TWO WAYS OUT OF ONE REPORT: A TIMED PDF, OR A LIVE IFRAME (FREE AND PRO LANES)</text>
+
+        <g filter="url(#b7cSk)" fill="none" stroke="#1B1A29" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="30" y="150" width="190" height="100" rx="12" fill="#716DB0"/>
+          <rect x="260" y="44" width="290" height="136" rx="12" fill="#F5F4FC"/>
+          <rect x="570" y="44" width="280" height="136" rx="12" fill="#FDF0F5"/>
+          <rect x="260" y="210" width="590" height="140" rx="12" fill="#EAF1FE"/>
+          <path d="M220 182 L254 120" marker-end="url(#b7cAr)"/>
+          <path d="M220 222 L254 270" marker-end="url(#b7cAr)"/>
+        </g>
+        <g fill="none" stroke="#99245A" stroke-width="1.5" stroke-dasharray="4 4">
+          <path d="M550 112 L568 112"/>
+        </g>
+
+        <text class="b7cW" x="46" y="190">Your report</text>
+        <text class="b7cW" x="46" y="210">Tea Club weekly</text>
+        <text class="b7cW" x="46" y="228">growth (my copy)</text>
+
+        <text class="b7cA" x="276" y="66">FREE · SHARE &gt; SCHEDULE DELIVERY</text>
+        <text class="b7cL" x="276" y="88">1 schedule per report</text>
+        <text class="b7cS" x="276" y="106">at most once per day</text>
+        <text class="b7cS" x="276" y="122">up to 50 recipients; PDF attached</text>
+        <text class="b7cS" x="276" y="138">quota 200 a day, 800 a month</text>
+        <text class="b7cS" x="276" y="154">(Google Workspace: 500 and 3000)</text>
+
+        <text class="b7cR" x="586" y="66">PRO ONLY</text>
+        <text class="b7cL" x="586" y="88">Up to 200 schedules, hourly</text>
+        <text class="b7cS" x="586" y="106">no quota; Send now</text>
+        <text class="b7cS" x="586" y="122">custom subject and message</text>
+        <text class="b7cS" x="586" y="138">Google Chat and Slack</text>
+        <text class="b7cS" x="586" y="154">filter by recipient's email</text>
+
+        <text class="b7cA" x="276" y="232">FREE · FILE &gt; EMBED REPORT &gt; ENABLE EMBEDDING</text>
+        <text class="b7cL" x="276" y="254">Embed Code (iframe) or Embed URL; the standard shareable link will not work</text>
+        <text class="b7cS" x="276" y="274">Public report: anyone viewing your page sees it</text>
+        <text class="b7cS" x="276" y="290">Private report: viewers must be logged into a Google account</text>
+        <text class="b7cS" x="276" y="306">No menu bar: viewers can't edit, copy or share; the watermark always stays</text>
+        <text class="b7cS" x="276" y="322">Viewers can't manually refresh; data refreshes when the freshness threshold expires</text>
+
+        <text class="b7cS" x="30" y="374">Email filtering still forces sign-in: viewers must sign in even if the report is shared publicly.</text>
+        <text class="b7cS" x="30" y="392">Quotas and limits as read on 13 December 2026; re-verify before you promise a stakeholder a cadence.</text>
+      </svg>
+      <figcaption>🔍 Click to zoom - free gives you one daily-at-most schedule and a full embed; Pro widens the schedule lane, not the embed</figcaption>
+    </figure>
+
+    <details class="card">
+      <summary><span class="mode live">Live</span>The one free schedule<span class="mini">2 min</span><span class="caret">▶</span></summary>
+      <div class="body">
+        <p>As documented: view the report, click <strong>Share</strong>, select <strong>Schedule delivery</strong>; the <strong>Create schedule</strong> dialog appears. Enter recipients ("You are always included in the recipient list."), pick the pages, set the date and time to begin, use the <strong>Repeat</strong> options for the frequency (select <strong>Custom</strong> for patterns "such as every Tuesday and Thursday, or every two weeks on Friday"), and click <strong>Schedule</strong>.</p>
+        <p>The free limits, quoted: "If you don't have Data Studio Pro, each report can have no more than one schedule." "If you don't have Data Studio Pro, the highest frequency you can set a schedule is once per day." "You can include no more than 50 recipient addresses." The quota table gives an individual account a daily email limit of 200 and a monthly limit of 800; Google Workspace 500 and 3000. "If you exceed one of the quotas, further emails from your account won't be sent", and "It's not possible to check your progress against each quota."</p>
+        <p>One schedule per report means one audience, one cadence. If finance wants Monday and leadership wants Friday, free Data Studio gives you a choice, not both.</p>
+      </div>
+    </details>
+
+    <details class="card">
+      <summary><span class="mode self">Self-study</span>Embedding, step by step<span class="mini">3 min</span><span class="caret">▶</span></summary>
+      <div class="body">
+        <p>"You can embed a report in any site or app that supports the HTML iframe tag", and in Google Sites or any oEmbed site. As documented: share the report first (publicly, or with specific users or groups), select <strong>File &gt; Embed report</strong> (or click <strong>Embed</strong> in the upper right), click <strong>Enable embedding</strong>, keep <strong>Embed Code</strong> selected, adjust width and height if you like, and click <strong>COPY TO CLIPBOARD</strong>. To embed one page, navigate to it before generating the link. "You must use the link generated by this dialog. You can't embed a report using the standard shareable link."</p>
+        <p>What viewers get: "If the report is shared with specific users, groups, or domains, then only those people can see the embedded report. These viewers must be logged into a Google account." Filters and date range controls work, but "users can't edit, copy, or share the report, as there is no menu bar." "Embedded reports always contain the Data Studio watermark and full-screen option. You can't remove these." And "Viewers can't manually refresh the data in an embedded report." To stop, uncheck <strong>Enable embedding</strong> in the same dialog.</p>
+        <p>An embed is a window onto the report, so its sharing setting is the embed's sharing setting. A public report on a public page carries everything Part 1 warned about.</p>
+      </div>
+    </details>
+
+    <details class="card">
+      <summary><span class="mode self">Self-study</span>Small print that surprises people<span class="mini">2 min</span><span class="caret">▶</span></summary>
+      <div class="body">
+        <p>"The delivery schedule is based on your operating system's timezone. You can't change this inside Data Studio." The PDF uses the report's default filter and date range settings unless you change control values on the schedule's <strong>Filters</strong> tab. "The person who created the schedule must be included in the recipient list." And "You can't restore a deleted schedule."</p>
+        <p><strong>The docs disagree on Google Chat.</strong> The filter by email page says "You can include email address filters in reports that get delivered by scheduled email and Google Chat." The scheduling page says "Filter by recipient email address isn't available for Chat schedules and Slack schedules." Both are Pro territory; neither page resolves the other.</p>
+      </div>
+    </details>
+
+    <div class="callout tip">
+      <p><strong>Pro only.</strong> Data Studio Pro lifts the schedule lane: "If you have Data Studio Pro, each report can have up to 200 schedules" and "you can send a schedule up to once per hour"; "If you have Data Studio Pro, no such quotas apply." "You can select Send now only if you have Data Studio Pro." "You can set a custom subject and message only if you have Data Studio Pro." Google Chat and Slack destinations need Pro, and so does the schedule option "Filter the delivered report data by recipient's email address". Pro users can also give viewers a Can create schedules permission. A catch: reports in Owned by me "are considered to be personal reports and will be subject to quotas." None of this is in tonight's build-along. Price snapshot "$9 per user per project per month" (product page), as read on 13 December 2026, re-verify.</p>
+    </div>
+
+    <div class="callout example">
+      <span class="ex-pill">Real world</span>
+      <p><strong>The Monday that arrived on Sunday.</strong> A constructed scene: the reporting analyst sets the finance schedule for Monday 08:00 while working from Tokyo for a week. The schedule follows the operating system's time zone, as documented, so in London the PDF lands at midnight on Sunday night. Nobody is hurt, but finance asks whether the numbers were final. The fix is to set schedules from the time zone the readers live in, and to write that time zone in the report's description.</p>
+    </div>
+  </section>
+
+  <section class="section" id="demo-1">
+    <div class="section-kicker">
+      <span class="klabel">Build-along</span>
+      <h2>Hand the report over, safely</h2>
+      <span class="tag demo">★ 22 min · everyone builds</span>
+    </div>
+    <p class="lede">Four settings on your own copy of "Tea Club weekly growth (my copy)". Steps 1 to 4 work on the CSV upload route from Builder session 1, with any Google account. Step 5 is optional: the email filter needs an email field in the data, and Kettle's pattern for it needs BigQuery, so on the CSV route you read it and check the answer key instead. Every step is as documented; the drawing is a schematic, not a screenshot.</p>
+
+    <figure class="zoomable">
+      <svg viewBox="0 0 880 290" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Build-along in four boxes. One, share: Can view to a colleague, Notify people on. Two, lock: Disable options to download, print, and copy for viewers, under Manage Access. Three, schedule: every Monday to you plus three constructed role addresses; this is the report's one free schedule. Four, embed: File, Embed report, Enable embedding, copy the iframe. An optional fifth idea: Filter by email needs an email field; road A uses @DS_USER_EMAIL.">
+        <defs>
+          <filter id="b7dSk" x="-3%" y="-3%" width="106%" height="106%"><feTurbulence type="fractalNoise" baseFrequency="0.02" numOctaves="2" seed="3" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="2.2" xChannelSelector="R" yChannelSelector="G"/></filter>
+          <marker id="b7dAr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M1 1 L9 5 L1 9" fill="none" stroke="#1B1A29" stroke-width="1.6" stroke-linecap="round"/></marker>
+        </defs>
+        <style>
+          .b7dH { font: 800 12px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #1B1A29; }
+          .b7dL { font: 600 12px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #1B1A29; }
+          .b7dS { font: 400 11px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #4A4858; }
+          .b7dA { font: 700 11px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #48448A; }
+        </style>
+
+        <text class="b7dH" x="30" y="26">TONIGHT'S FOUR SETTINGS, IN ORDER (SCHEMATIC, AS DOCUMENTED; NOT A SCREENSHOT)</text>
+
+        <g filter="url(#b7dSk)" fill="none" stroke="#1B1A29" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="30" y="50" width="190" height="170" rx="12" fill="#F5F4FC"/>
+          <rect x="245" y="50" width="190" height="170" rx="12" fill="#FDF0F5"/>
+          <rect x="460" y="50" width="190" height="170" rx="12" fill="#EAF1FE"/>
+          <rect x="675" y="50" width="175" height="170" rx="12" fill="#FFFFFF"/>
+          <path d="M220 135 L240 135" marker-end="url(#b7dAr)"/>
+          <path d="M435 135 L455 135" marker-end="url(#b7dAr)"/>
+          <path d="M650 135 L670 135" marker-end="url(#b7dAr)"/>
+        </g>
+
+        <text class="b7dA" x="46" y="74">1 · SHARE</text>
+        <text class="b7dL" x="46" y="96">Can view</text>
+        <text class="b7dS" x="46" y="118">one colleague's address</text>
+        <text class="b7dS" x="46" y="134">Notify people: on</text>
+        <text class="b7dS" x="46" y="150">link settings: Off</text>
+        <text class="b7dS" x="46" y="166">click Send</text>
+
+        <text class="b7dA" x="261" y="74">2 · LOCK</text>
+        <text class="b7dL" x="261" y="96">Manage Access</text>
+        <text class="b7dS" x="261" y="118">tick "Disable options to</text>
+        <text class="b7dS" x="261" y="134">download, print, and</text>
+        <text class="b7dS" x="261" y="150">copy for viewers."</text>
+        <text class="b7dS" x="261" y="166">click Save</text>
+
+        <text class="b7dA" x="476" y="74">3 · SCHEDULE</text>
+        <text class="b7dL" x="476" y="96">Every Monday</text>
+        <text class="b7dS" x="476" y="118">you + 3 role addresses</text>
+        <text class="b7dS" x="476" y="134">pages: Overview</text>
+        <text class="b7dS" x="476" y="150">the report's one free</text>
+        <text class="b7dS" x="476" y="166">schedule</text>
+
+        <text class="b7dA" x="691" y="74">4 · EMBED</text>
+        <text class="b7dL" x="691" y="96">Embed Code</text>
+        <text class="b7dS" x="691" y="118">File &gt; Embed report</text>
+        <text class="b7dS" x="691" y="134">Enable embedding</text>
+        <text class="b7dS" x="691" y="150">COPY TO CLIPBOARD</text>
+        <text class="b7dS" x="691" y="166">private: sign-in needed</text>
+
+        <text class="b7dS" x="30" y="248">Optional step 5, filter by email, needs an email field; Kettle's pattern uses @DS_USER_EMAIL on BigQuery.</text>
+        <text class="b7dS" x="30" y="266">Constructed addresses only: finance.partner@, marketing.lead@ and jp.partner@kettle.example.</text>
+      </svg>
+      <figcaption>🔍 Click to zoom - share narrow, lock downloads, then schedule and embed: the order means nothing goes out wider than you meant</figcaption>
+    </figure>
+
+    <div class="steps">
+      <div class="step">
+        <p><strong>Share with one colleague as a viewer.</strong> Open your report, click <strong>Share</strong>. In <strong>Share with people and groups</strong>, under <strong>Add people</strong>, enter one colleague's address (or a second account of your own), choose <strong>Can view</strong>, leave <strong>Notify people</strong> ticked, and click <strong>Send</strong>. Leave <strong>Link settings</strong> on "Off - Only specific people can access". Before you send, check the data source's credentials: if it shows Owner's Credentials, your colleague will see what your login sees.</p>
+        <div class="prompt-box good"><span class="label">★ Settings to check before you click Send</span>Add people      one colleague address
+Access          Can view
+Notify people   ticked
+Link settings   Off - Only specific people can access
+Data source     Data credentials: Owner's Credentials (the default where supported)</div>
+      </div>
+      <div class="step">
+        <p><strong>Switch off download, print and copy.</strong> As documented: at the top select <strong>Reports</strong>, find your report, click <strong>More</strong>, <strong>Share</strong>, <strong>Manage Access</strong>, tick "Disable options to download, print, and copy for viewers." and click <strong>Save</strong>. Only the owner sees this; you own your copy. If your organisation's admin has set download controls, theirs win.</p>
+        <div class="prompt-box good"><span class="label">★ Owner-only boxes after this step</span>Prevent editors from changing access and adding new people.   (leave as you like)
+Disable options to download, print, and copy for viewers.     ticked</div>
+      </div>
+      <div class="step">
+        <p><strong>Set one weekly schedule.</strong> Click <strong>Share</strong>, select <strong>Schedule delivery</strong>. In <strong>Create schedule</strong>, enter three constructed role addresses (they will bounce harmlessly, or use real colleagues who agreed), select the Overview page, set the start to a Monday at 08:00, use the <strong>Repeat</strong> options to repeat every week (choose <strong>Custom</strong> if the pattern you want is not offered), and click <strong>Schedule</strong>. This is the report's only schedule on free Data Studio.</p>
+        <div class="prompt-box good"><span class="label">★ The schedule, and what it costs your quota (arithmetic, constructed addresses)</span>Recipients   you (always included)
+             finance.partner@kettle.example
+             marketing.lead@kettle.example
+             jp.partner@kettle.example
+Pages        Overview
+Start        a Monday, 08:00, your operating system's time zone
+Repeat       every week
+
+Per send     4 recipients  (limit 50)
+Per day      4 at most     (individual quota 200)
+Per month    16 to 20      (individual quota 800)</div>
+      </div>
+      <div class="step">
+        <p><strong>Generate an embed code.</strong> Go to the Overview page, select <strong>File &gt; Embed report</strong>, click <strong>Enable embedding</strong>, keep <strong>Embed Code</strong> selected and click <strong>COPY TO CLIPBOARD</strong>. Paste it into a plain text file; you do not need a website tonight. Because the report is shared with specific people, anyone who opens a page carrying this iframe must be signed in and on your share list.</p>
+        <div class="prompt-box good"><span class="label">★ What you now hold (shape only; your link is generated by the dialog)</span>&lt;iframe ... (src: the embed link the dialog generates) ...&gt;&lt;/iframe&gt;
+
+Works      only with the link from this dialog
+Fails      with the standard shareable link
+Viewers    signed in, on the share list; no menu bar; watermark stays</div>
+      </div>
+      <div class="step">
+        <p><strong>Optional: filter by email.</strong> On road A with BigQuery, build the custom query from Part 2 against your sandbox copy of an access table, enable <code>@DS_USER_EMAIL</code> in the connection panel's Parameters section, and open the report as each test account. On the CSV route there is no email column and no join, so read the steps (<strong>FILTER BY EMAIL</strong>, <strong>Filter data by viewer email</strong>, select the field) and check the answer key: these are the rows and revenue each viewer would see.</p>
+        <div class="prompt-box good"><span class="label">★ Computed in DuckDB 1.5.3 on the same file (constructed access table)</span>viewer_email                   | rows_visible | revenue_gbp_visible
+finance.partner@kettle.example | 6240         | 4082.0
+jp.partner@kettle.example      | 2882         | 2131.94
+marketing.lead@kettle.example  | 9122         | 6213.94
+
+Note: Data Studio needs the viewer to be signed in and to consent to sharing their email; addresses must match case.</div>
+        <p>Your Revenue scorecard (purchase filter from Builder session 1) should read £4,082.00 for the finance partner, £2,131.94 for the Japan partner and £6,213.94 for the marketing lead; Record Count 6,240, 2,882 and 9,122. The finance and Japan numbers match the Market split from Builder session 2: filter by email is the same split, chosen by the viewer's address instead of a control.</p>
+      </div>
+    </div>
+
+    <div class="prompt-box bad"><span class="label">✗ The access row that matches nobody</span>report_access:  Finance.Partner@kettle.example | GB
+signed in as:   finance.partner@kettle.example
+result:         empty charts, no error
+(the filter compares case: "The case of the email addresses in your data must match the case in the users' accounts.")</div>
+
+    <div class="callout tip">
+      <p><strong>Test as the viewer, not as yourself.</strong> You see your report through your own login and your own access. Open it once in a private window with a second account on the share list before you tell anyone it is ready; that is the only test that shows what the share, the lock and the email filter actually do.</p>
+    </div>
+  </section>
+
+  <section class="section" id="exercise">
+    <div class="section-kicker">
+      <span class="klabel">Homework</span>
+      <h2>Before session 8</h2>
+      <span class="tag exercise">30 min</span>
+    </div>
+    <ol>
+      <li><strong>Find every embedded data source in your report.</strong> For each, write whether it would be exposed by a public link and whether you would make it reusable.</li>
+      <li><strong>Write a one-line sharing rule for each of Kettle's 14 viewers by role.</strong> Can view or Can edit, download locked or not, filtered by email or not.</li>
+      <li><strong>Try to add a second schedule to your copy.</strong> Note exactly what free Data Studio lets you do, and which Pro limit the request would need.</li>
+      <li><strong>Draft the access table for a third market.</strong> If Kettle opened in a third country, list the rows you would add to <code>report_access</code> and who should own that table.</li>
+    </ol>
+  </section>
+
+  <section class="section" id="quiz">
+    <div class="section-kicker">
+      <span class="klabel">Check yourself</span>
+      <h2>Three questions</h2>
+    </div>
+    <p>Clear all three and builder session 7 gets stamped in your passport.</p>
+
+    <div class="quiz-q" data-answer="1">
+      <p class="qtext">1 · On free Data Studio, finance wants the report every Monday and leadership every Friday, each to their own list. What does the documentation allow on one report?</p>
+      <button class="qopt" type="button">A · Two schedules, one per audience, each up to hourly</button>
+      <button class="qopt" type="button">B · One schedule per report, at most once a day, up to 50 recipients</button>
+      <button class="qopt" type="button">C · Unlimited schedules as long as the quota of 800 a month holds</button>
+      <button class="qopt" type="button">D · No schedules at all without Pro</button>
+      <p class="qwhy">"If you don't have Data Studio Pro, each report can have no more than one schedule." The highest free frequency is "once per day", and "You can include no more than 50 recipient addresses." Pro allows up to 200 schedules, hourly, with no quota.</p>
+    </div>
+
+    <div class="quiz-q" data-answer="3">
+      <p class="qtext">2 · You set your report to "Anyone with the link can view". Its cost chart uses an embedded data source. What else did you just share?</p>
+      <button class="qopt" type="button">A · Nothing: link sharing only covers the report pages</button>
+      <button class="qopt" type="button">B · Edit rights to the report for anyone with the link</button>
+      <button class="qopt" type="button">C · Direct access to the BigQuery dataset behind it</button>
+      <button class="qopt" type="button">D · The embedded data source, which anyone with the link can now access</button>
+      <p class="qwhy">"When you share a report using a public link, any embedded data sources within that report will also be accessible to anyone who has the link." The documented fix is to make the data source reusable instead of embedded.</p>
+    </div>
+
+    <div class="quiz-q" data-answer="0">
+      <p class="qtext">3 · A report uses filter by email and is shared publicly. A visitor opens it without signing in. What do they see?</p>
+      <button class="qopt" type="button">A · They must sign in and consent; until then the filtered charts show only the consent request</button>
+      <button class="qopt" type="button">B · All rows, because the report is public</button>
+      <button class="qopt" type="button">C · The rows for the report owner's email address</button>
+      <button class="qopt" type="button">D · A random sample of rows</button>
+      <p class="qwhy">"Viewers must sign in to view a report with email filtering applied, even if the report is shared publicly." Without consent, components "will show only the consent request. They won't show any data."</p>
+    </div>
+
+    <p class="quiz-score"></p>
+  </section>
+
+  <section class="section" id="official">
+    <div class="section-kicker">
+      <span class="klabel">Sources covered</span>
+      <h2>What this session teaches, and where it came from</h2>
+    </div>
+    <div class="covered">
+      <div class="covered-row"><span class="status pill solid">✓</span><span class="name">Owner's, Viewer's and Service Account Credentials; Owner's as the default; setting credentials</span><span class="note">Data credentials, Data Studio Help (docs.cloud.google.com/data-studio/data-credentials-article), read 13 December 2026</span></div>
+      <div class="covered-row"><span class="status pill solid">✓</span><span class="name">Share dialog, Can edit and Can view, five link options, public links and embedded data sources, 1,500 principals</span><span class="note">Invite others to your reports, Data Studio Help (docs.cloud.google.com/data-studio/invite-others-to-your-reports), read 13 December 2026</span></div>
+      <div class="covered-row"><span class="status pill solid">✓</span><span class="name">Owner-only locks: prevent editors, disable download, print and copy</span><span class="note">Stop sharing your reports and data sources, Data Studio Help (docs.cloud.google.com/data-studio/stop-sharing-your-reports-and-data-sources), read 13 December 2026</span></div>
+      <div class="covered-row"><span class="status pill solid">✓</span><span class="name">Filter by email: steps, sign-in, consent, case, @DS_USER_EMAIL in a custom query</span><span class="note">Filter by email address, Data Studio Help (docs.cloud.google.com/data-studio/filter-by-email-address), read 13 December 2026; Use parameters in a custom query (use-parameters-in-a-custom-query), read 13 December 2026</span></div>
+      <div class="covered-row"><span class="status pill solid">✓</span><span class="name">Scheduled delivery: free limits, quotas, Pro-only extras, time zone</span><span class="note">Schedule automatic report delivery, Data Studio Help (docs.cloud.google.com/data-studio/schedule-automatic-report-delivery), read 13 December 2026</span></div>
+      <div class="covered-row"><span class="status pill solid">✓</span><span class="name">Embedding: File &gt; Embed report, embed link only, sign-in for private, watermark, no manual refresh</span><span class="note">Embed a report, Data Studio Help (docs.cloud.google.com/data-studio/embed-a-report), read 13 December 2026</span></div>
+      <div class="covered-row"><span class="status pill light">◐</span><span class="name">Can viewers re-share; is recipient-email filtering available for Chat schedules</span><span class="note">The documentation disagrees (viewer user type vs invite others to your reports; filter by email address vs schedule automatic report delivery); taught as disagreements</span></div>
+      <div class="covered-row"><span class="status pill light">◐</span><span class="name">Kettle &amp; Co, the access table, the role addresses and the viewer answer key</span><span class="note">Constructed; rows and revenue computed in DuckDB 1.5.3 on the same file; the Data Studio steps are as documented, not screenshots; Pro price snapshot from the product page, re-verify</span></div>
+    </div>
+    <p class="mono" style="margin-top:14px">Every fact on this page, and its verification tier, is recorded in the course's source map.</p>
+  </section>
+
+  <section class="cheat" id="cheatsheet">
+    <h3>Builder session 7 cheat sheet <span>· pin this</span></h3>
+    <div class="grid-2">
+      <div class="cheat-item"><b>Credentials first</b><span>Owner's Credentials is the default where supported: viewers see what your login sees.</span></div>
+      <div class="cheat-item"><b>Share narrow</b><span>Can view, specific people, link Off; tick "Disable options to download, print, and copy for viewers."</span></div>
+      <div class="cheat-item"><b>Public link trap</b><span>A public link also opens every embedded data source. Make them reusable first.</span></div>
+      <div class="cheat-item"><b>Filter by email</b><span>Needs an email field, sign-in, consent and matching case. 6,240 / 2,882 / 9,122 rows.</span></div>
+      <div class="cheat-item"><b>Free schedule</b><span>1 per report, at most daily, 50 recipients, 200 a day and 800 a month. Pro: 200, hourly, no quota.</span></div>
+      <div class="cheat-item"><b>Embed</b><span>File &gt; Embed report, Enable embedding, use that link only. Private embeds need sign-in.</span></div>
+    </div>
+  </section>
+
+  <div class="callout next">
+    <span class="nx-pill">Next session</span>
+    <p>The dashboard bill bench. Your report, priced: viewers, charts, filter changes and data freshness turned into BigQuery queries and a monthly bill, rung by rung from a live custom query to a pre-aggregated mart.</p>
+  </div>
+
+  <footer class="pagefoot">
+    <span>Builder session 7 of 8 · learn-data-studio-with-phoebe · by Phoebe Fu &nbsp;·&nbsp; 📚 <a href="https://phoebefu6.github.io/learn-with-phoebe/">Learn with Phoebe ↗</a></span>
+    <span><a href="b6-custom-queries-and-extracts.html">← Previous: Custom queries and extracts</a> &nbsp;·&nbsp; <a href="b8-the-dashboard-bill-bench.html">Next: The dashboard bill bench →</a></span>
+  </footer>
+
+</main>
+
+<script src="../assets/app.js?v=1"></script>
+</body>
+</html>

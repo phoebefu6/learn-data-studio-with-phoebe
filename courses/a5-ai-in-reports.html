@@ -1,0 +1,583 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<!-- social:start -->
+<meta name="description" content="Leader session 5 of 6. Two AI families live near Data Studio: Gemini in Data Studio, which is Pro only and in Preview, and Conversational Analytics, open to all users over BigQuery data agents. What each one sees, who pays, and the five questions a leader asks first.">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Learn with Phoebe">
+<meta property="og:title" content="AI in reports - learn data studio with phoebe">
+<meta property="og:description" content="Leader session 5 of 6. Gemini in Data Studio against Conversational Analytics: tier, data, access, cost, and how to check an answer.">
+<meta property="og:url" content="https://phoebefu6.github.io/learn-data-studio-with-phoebe/courses/a5-ai-in-reports.html">
+<meta property="og:image" content="https://phoebefu6.github.io/learn-data-studio-with-phoebe/assets/og-cover.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="AI in reports - learn data studio with phoebe">
+<meta name="twitter:description" content="Leader session 5 of 6. Two AI families, their tiers, what they see and who pays.">
+<meta name="twitter:image" content="https://phoebefu6.github.io/learn-data-studio-with-phoebe/assets/og-cover.png">
+<!-- social:end -->
+<title>Leader session 5 · AI in reports - learn data studio with phoebe</title>
+<link rel="stylesheet" href="../assets/style.css?v=1">
+</head>
+<body>
+
+<div class="toolbar">
+  <div class="wrap">
+    <span class="crumb"><a href="../index.html">learn-data-studio-with-phoebe</a> / Leader session 5 of 6</span>
+    <button class="btn" id="toggle-all" type="button">Expand all</button>
+    <button class="btn primary" id="zoom-toggle" type="button">Projector zoom: off</button>
+  </div>
+</div>
+
+<header class="masthead">
+  <div class="wrap">
+    <div class="eyebrow">Learn Data Studio with Phoebe · Leader track · Session 5 of 6</div>
+    <h1>AI in <span class="accent">reports</span></h1>
+    <p class="sub">"Can we just ask the dashboard?" is now a real question with two different answers. Gemini in Data Studio writes calculated fields and builds Slides from inside a report, and it is Pro only and in Preview. Conversational Analytics is a chat over a data agent built in BigQuery, and it is open to every user. Tonight we separate the two, trace what data each one sees and whose bill each question lands on, and write Kettle &amp; Co's AI decision card.</p>
+    <div class="chip-row">
+      <span class="chip level">🟠 Hands-on</span>
+      <span class="chip audience">Data, analytics and AI leaders</span>
+      <span class="chip audience">No build, no account</span>
+      <span class="chip time">45 min</span>
+    </div>
+    <div class="agenda">
+      <span class="a1" style="flex:1">0-3 · Welcome</span>
+      <span class="a2" style="flex:4">3-18 · Two families, one bill, five questions</span>
+      <span class="a3" style="flex:5">18-40 · Build-along: the AI decision card</span>
+      <span class="a4" style="flex:1">40-45 · Q&amp;A</span>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <section class="section" id="intro">
+    <div class="section-kicker">
+      <span class="klabel">Part 0</span>
+      <h2>Where we start</h2>
+    </div>
+    <p class="lede">Kettle &amp; Co, a constructed direct-to-consumer tea brand, runs its "Tea Club weekly growth" report in free Data Studio, owned by the reporting analyst and read by fourteen people. Sessions 3 and 4 settled what each chart costs and whose credentials it runs on. Now the marketing lead has seen a demo and asks the obvious thing: "Can I just type my question instead of waiting for a new chart?" Leadership asks the follow-up: "Is it free, and is it right?" Both questions have documented answers, and one of them is "the documentation read does not say".</p>
+
+    <div class="callout tip">
+      <p><strong>One name change first.</strong> Data Studio was called Looker Studio until April 2026, when Google returned it to its original name; the old lookerstudio.google.com address redirects to datastudio.google.com. Same product, same reports. Many teams and search results still say Looker Studio. The AI features follow the new name: the release notes say "Gemini in Looker is now Gemini in Data Studio."</p>
+    </div>
+
+    <div class="legend">
+      <span class="pill">🎫 Clear all three quiz questions to stamp your passport</span>
+      <span class="pill">Live = presented in the 45 minutes</span>
+      <span class="pill">Self-study = the full depth, after class</span>
+      <span class="pill">★ Build-along = you make the artifact</span>
+    </div>
+
+    <div class="callout win">
+      <p><strong>★ What you walk out with tonight.</strong> A one-page AI decision card for Kettle &amp; Co (constructed): every AI feature near the weekly growth report, its tier, the data it sees, its cost line, its owner and a verdict. Plus one rule for the marketing lead: an AI answer counts only after it matches a report chart on the same dates.</p>
+    </div>
+  </section>
+
+  <section class="section" id="part-1">
+    <div class="section-kicker">
+      <span class="klabel">Part 1 · covers Gemini in Data Studio and Conversational Analytics, and their tiers</span>
+      <h2>Two AI families with different doors</h2>
+      <span class="tag concept">5 min live</span>
+    </div>
+    <p class="lede">The first family sits inside the report editor. "When Gemini in Data Studio is enabled for a Data Studio Pro subscription, users under that subscription can perform the following tasks": create calculated fields from a description, and add report content to Slides. The second family is a separate chat. "Conversational Analytics is a chat with your data feature powered by Gemini for Google Cloud that doesn't require Gemini in Data Studio to be enabled." The word Gemini appears in both, and that is where most of the confusion starts: one needs Pro, the other does not.</p>
+
+    <figure class="zoomable">
+      <svg viewBox="0 0 880 416" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Two panels. Left: Gemini in Data Studio, inside the report. Help me write suggests a calculated field formula; Generate Slides inserts charts as images with a text summary of each. Pro only, Preview, English only, not supported on Pro bought in the Workspace Admin console. It uses the prompt, the formula and the data source schema. Right: Conversational Analytics, new experience. A chat with a data agent built in BigQuery, available to all Data Studio users; the Code Interpreter still needs Pro and Gemini. Generally available on 30 July 2026 in the release notes while the pages still carry a preview note. It runs BigQuery SQL on a billing project. Kettle is on free Data Studio, so only the right panel is open to it.">
+        <defs>
+          <filter id="a5Sk" x="-3%" y="-3%" width="106%" height="106%"><feTurbulence type="fractalNoise" baseFrequency="0.02" numOctaves="2" seed="7" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="2.2" xChannelSelector="R" yChannelSelector="G"/></filter>
+          <marker id="a5Ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M1 1 L9 5 L1 9" fill="none" stroke="#1B1A29" stroke-width="1.6" stroke-linecap="round"/></marker>
+        </defs>
+        <style>
+          .a5H { font: 800 12px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #1B1A29; }
+          .a5L { font: 600 12px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #1B1A29; }
+          .a5S { font: 400 11px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #4A4858; }
+          .a5A { font: 700 11px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #48448A; }
+          .a5N { font: 400 12px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #4A4858; }
+          .a5W { font: 700 12px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #FFFFFF; }
+          .a5B { font: 800 11px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #99245A; }
+        </style>
+
+        <text class="a5H" x="30" y="26">ONE WORD, TWO DOORS: WHERE EACH AI FEATURE SITS AND WHO MAY OPEN IT</text>
+
+        <g filter="url(#a5Sk)" fill="none" stroke="#1B1A29" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="30" y="44" width="400" height="270" rx="14" fill="#F5F4FC"/>
+          <rect x="450" y="44" width="400" height="270" rx="14" fill="#EAF1FE"/>
+          <rect x="46" y="58" width="368" height="34" rx="8" fill="#48448A"/>
+          <rect x="466" y="58" width="368" height="34" rx="8" fill="#716DB0"/>
+          <rect x="46" y="200" width="368" height="52" rx="8" fill="#FDF0F5"/>
+          <rect x="466" y="200" width="368" height="52" rx="8" fill="#FFFFFF"/>
+          <rect x="46" y="262" width="368" height="40" rx="8" fill="#FFFFFF"/>
+          <rect x="466" y="262" width="368" height="40" rx="8" fill="#AECBFA"/>
+          <rect x="30" y="334" width="820" height="44" rx="10" fill="#DBDAF3"/>
+        </g>
+
+        <text class="a5W" x="60" y="80">Gemini in Data Studio (inside the report)</text>
+        <text class="a5W" x="480" y="80">Conversational Analytics (new experience)</text>
+
+        <text class="a5L" x="50" y="118">Help me write: a calculated field formula</text>
+        <text class="a5S" x="50" y="134">in the calculated field editor; Editor role needed</text>
+        <text class="a5L" x="50" y="162">Generate Slides: charts as images</text>
+        <text class="a5S" x="50" y="178">plus a text summary of each chart</text>
+        <text class="a5B" x="58" y="222">PRO ONLY · PREVIEW · ENGLISH ONLY</text>
+        <text class="a5S" x="58" y="240">not on Pro bought in the Workspace Admin console</text>
+        <text class="a5S" x="58" y="286">Uses: prompt, formula, data source schema</text>
+
+        <text class="a5L" x="470" y="118">Chat with a data agent built in BigQuery</text>
+        <text class="a5S" x="470" y="134">you cannot create data agents in Data Studio</text>
+        <text class="a5L" x="470" y="162">Available to all Data Studio users</text>
+        <text class="a5S" x="470" y="178">Code Interpreter still needs Pro + Gemini</text>
+        <text class="a5A" x="478" y="222">GA ON 30 JULY 2026 IN THE RELEASE NOTES</text>
+        <text class="a5S" x="478" y="240">the pages themselves still carry a preview note</text>
+        <text class="a5L" x="478" y="286">Runs: BigQuery SQL on a billing project</text>
+
+        <text class="a5L" x="48" y="361">Kettle (constructed) is on free Data Studio: the left door is closed to it, the right one is open.</text>
+        <text class="a5N" x="30" y="400">Schematic, as documented; not a screenshot. Regions for both: the documentation read does not say.</text>
+      </svg>
+      <figcaption>🔍 Click to zoom - Gemini in Data Studio lives in the report and needs Pro; Conversational Analytics lives beside it and needs BigQuery</figcaption>
+    </figure>
+
+    <details class="card" open>
+      <summary><span class="mode live">Live</span>Gemini in Data Studio: what it does and what it costs<span class="mini">3 min</span><span class="caret">▶</span></summary>
+      <div class="body">
+        <p>Two features, both marked Preview. Calculated fields: "Gemini suggests a formula for a calculated field by using fields from your data source along with Data Studio functions and operators." The path, as documented: edit the data source, click <strong>Add a field</strong>, select <strong>Add calculated field</strong>, click the <strong>Help me write</strong> icon. Slides: "Data Studio inserts the report charts as images, generates a textual summary of each chart, and inserts the summaries as text elements."</p>
+        <p>The price line a finance partner should hear verbatim: "Gemini in Data Studio Preview features are available at no additional cost for a limited time only. At the end of this Preview period, you may be required to purchase Gemini in Data Studio features for an additional fee." Two more limits: "Gemini in Data Studio supports English-language prompts and responses only." And "Gemini in Data Studio isn't supported for Data Studio Pro subscriptions that are purchased from the Google Workspace Admin console." So even a company that pays for Pro may not have it, depending on where it bought Pro.</p>
+      </div>
+    </details>
+
+    <div class="callout tip">
+      <p><strong>Pro only.</strong> Every Gemini in Data Studio feature needs a Data Studio Pro (formerly Looker Studio Pro) subscription with Gemini enabled. The calculated field page says it plainly: "You must be a user under a Data Studio Pro subscription." Gemini "is enabled by default for all Data Studio Pro subscriptions that are created on or after June 3, 2025." None of it exists in free Data Studio, so Kettle's weekly growth report cannot use it today. The Pro price snapshot, "$9 per user per project per month" on the product page, is as read on 13 December 2026, re-verify.</p>
+    </div>
+
+    <details class="card">
+      <summary><span class="mode self">Self-study</span>Conversational Analytics: the new experience and the legacy one<span class="mini">2 min</span><span class="caret">▶</span></summary>
+      <div class="body">
+        <p>The overview page compares two experiences. Legacy Conversational Analytics was "Available only to users of a Data Studio Pro (née Looker Studio Pro) subscription, with Gemini in Data Studio (née Gemini in Looker) enabled" and could chat with CSV, Sheets, Looker and BigQuery sources. The new experience is "Available to all Data Studio users", but its only supported data source is "BigQuery data agents". The catch: "You cannot create data agents within Data Studio." They are built in BigQuery and shared over. Moving across is not possible either: "you won't be able to migrate your legacy conversations or data agents to the new Conversational Analytics experience."</p>
+        <p>One add-on stays behind the Pro wall: "Use of the Code Interpreter requires that Gemini in Data Studio is enabled for a Data Studio Pro subscription." Without it, the data page lists question types the chat "doesn't yet support", including "Prediction and forecasting".</p>
+      </div>
+    </details>
+
+    <details class="card">
+      <summary><span class="mode self">Self-study</span>Preview or generally available? The pages disagree<span class="mini">2 min</span><span class="caret">▶</span></summary>
+      <div class="body">
+        <p>The release notes for 30 July 2026 say: "Conversational Analytics in Data Studio is now generally available." The Conversational Analytics overview page, read on 13 December 2026, still ends with a note: "Gemini in Data Studio features are in preview with limited support." Both are official pages and they do not agree. Teach both, and do not resolve it for your team: when the launch stage matters to a contract or a policy, ask your Google account team which one applies, and write the answer and its date in the decision card.</p>
+      </div>
+    </details>
+
+    <div class="callout example">
+      <span class="ex-pill">Real world</span>
+      <p><strong>"We bought Pro, where is Gemini?"</strong> A constructed scene: a company buys Pro through its Google Workspace Admin console, the route added in February 2026, and the report editors look for <strong>Help me write</strong>. It is not there. Nothing is broken. Gemini in Data Studio is not supported on Pro bought from that console. One sentence on the purchase order would have saved a week of support tickets.</p>
+    </div>
+  </section>
+
+  <section class="section" id="part-2">
+    <div class="section-kicker">
+      <span class="klabel">Part 2 · covers what data the AI sees, whose access applies and who pays</span>
+      <h2>Follow one question to the bill</h2>
+      <span class="tag concept">6 min live</span>
+    </div>
+    <p class="lede">For Conversational Analytics the setup page is short and precise. The person asking needs "The <code>bigquery.jobs.create</code> IAM permission on the billing project" and "The <code>roles/bigquery.dataViewer</code> IAM role on the project, dataset, or table that is being queried". Read those two lines as a leader: the first says every question becomes a BigQuery query job in a billing project, the same mechanism session 3 priced chart by chart. The second says the answer is bounded by the asker's own access to the tables, not by the agent's good intentions.</p>
+
+    <figure class="zoomable">
+      <svg viewBox="0 0 880 350" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="A question flows left to right. One: the marketing lead types a question in the chat. Two: a data agent built and shared in BigQuery adds context. Three: generated SQL runs as a BigQuery query job in the billing project. Four: it reads one table at a time, here the constructed agent on teaclub_mart.events_flat. Five: the answer returns with How was this calculated, where the Code tab shows the SQL that ran. Below, two panels: whose access decides what it sees, the dataViewer role on the table, and a shared agent does not grant access to the project; who pays, bigquery.jobs.create on the billing project, with per-question cost and the job label not stated in the documentation read.">
+        <defs>
+          <filter id="a5bSk" x="-3%" y="-3%" width="106%" height="106%"><feTurbulence type="fractalNoise" baseFrequency="0.02" numOctaves="2" seed="5" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="2.2" xChannelSelector="R" yChannelSelector="G"/></filter>
+          <marker id="a5bAr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M1 1 L9 5 L1 9" fill="none" stroke="#1B1A29" stroke-width="1.6" stroke-linecap="round"/></marker>
+        </defs>
+        <style>
+          .a5bH { font: 800 12px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #1B1A29; }
+          .a5bL { font: 600 12px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #1B1A29; }
+          .a5bS { font: 400 11px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #4A4858; }
+          .a5bA { font: 700 11px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #48448A; }
+          .a5bN { font: 400 12px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #4A4858; }
+          .a5bB { font: 800 11px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #99245A; }
+        </style>
+
+        <text class="a5bH" x="30" y="26">ONE CHAT QUESTION IS ONE BIGQUERY JOB: WHOSE ACCESS, WHICH BILLING PROJECT</text>
+
+        <g filter="url(#a5bSk)" fill="none" stroke="#1B1A29" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="30" y="60" width="160" height="80" rx="10" fill="#FFFFFF"/>
+          <rect x="230" y="60" width="180" height="80" rx="10" fill="#DBDAF3"/>
+          <rect x="450" y="60" width="180" height="80" rx="10" fill="#AECBFA"/>
+          <rect x="670" y="60" width="180" height="80" rx="10" fill="#F5F4FC"/>
+          <path d="M190 100 L226 100" marker-end="url(#a5bAr)"/>
+          <path d="M410 100 L446 100" marker-end="url(#a5bAr)"/>
+          <path d="M630 100 L666 100" marker-end="url(#a5bAr)"/>
+          <path d="M760 144 L760 172 L110 172 L110 146" marker-end="url(#a5bAr)"/>
+          <rect x="30" y="214" width="400" height="100" rx="12" fill="#F5F4FC"/>
+          <rect x="450" y="214" width="400" height="100" rx="12" fill="#FDF0F5"/>
+        </g>
+
+        <text class="a5bL" x="44" y="88">1. The question</text>
+        <text class="a5bS" x="44" y="106">typed in the chat by</text>
+        <text class="a5bS" x="44" y="122">the marketing lead</text>
+
+        <text class="a5bL" x="244" y="88">2. Data agent</text>
+        <text class="a5bS" x="244" y="106" style="fill:#1B1A29">built and shared in</text>
+        <text class="a5bS" x="244" y="122" style="fill:#1B1A29">BigQuery; adds context</text>
+
+        <text class="a5bL" x="464" y="88">3. BigQuery query job</text>
+        <text class="a5bS" x="464" y="106" style="fill:#1B1A29">generated SQL runs in</text>
+        <text class="a5bS" x="464" y="122" style="fill:#1B1A29">the billing project</text>
+
+        <text class="a5bL" x="684" y="88">4. One table at a time</text>
+        <text class="a5bS" x="684" y="106">teaclub_mart.events_flat</text>
+        <text class="a5bS" x="684" y="122">(constructed agent)</text>
+
+        <text class="a5bA" x="200" y="194">5. ANSWER, WITH "HOW WAS THIS CALCULATED?" (THE CODE TAB SHOWS THE SQL THAT RAN)</text>
+
+        <text class="a5bA" x="46" y="238">WHOSE ACCESS DECIDES WHAT IT SEES</text>
+        <text class="a5bL" x="46" y="260">roles/bigquery.dataViewer on the table</text>
+        <text class="a5bS" x="46" y="278">the asker's own access; a shared agent does not</text>
+        <text class="a5bS" x="46" y="294">grant access to the underlying project</text>
+
+        <text class="a5bB" x="466" y="238">WHO PAYS FOR EACH QUESTION</text>
+        <text class="a5bL" x="466" y="260">bigquery.jobs.create on the billing project</text>
+        <text class="a5bS" x="466" y="278">cost per question: the documentation read</text>
+        <text class="a5bS" x="466" y="294">does not say; nor which job label CA queries carry</text>
+
+        <text class="a5bN" x="30" y="336">Same mechanism as session 3: a query job in a billing project. The real cost lives in BigQuery's job history.</text>
+      </svg>
+      <figcaption>🔍 Click to zoom - the chat is a new front door to the same BigQuery bill, bounded by the asker's own table access</figcaption>
+    </figure>
+
+    <details class="card">
+      <summary><span class="mode live">Live</span>What each feature is allowed to see<span class="mini">3 min</span><span class="caret">▶</span></summary>
+      <div class="body">
+        <p>Conversational Analytics, new experience: "All conversations happen with a data agent that was built in BigQuery and published to Data Studio." For BigQuery sources, "You can converse with only one BigQuery table at a time." Governance therefore has two parts: the tables the agent was built on, and the asker's own BigQuery roles. Sharing an agent is not sharing the data: "If another user shares a data agent with you, they're granting you access to the agent, but you might not have access to the underlying Google Cloud project." In that case, the data page says, the agent shows as <strong>Unavailable</strong>.</p>
+        <p>Gemini calculated fields see less than people fear and more than they assume. The page lists exactly three inputs: "The prompt that you write to instruct Data Studio to create or edit a field", "The formula definition for any field that you change or refine" and "The schema of the underlying data source". Slides summaries work from the charts in the report, and "Summaries won't be generated for visualizations that are based on blends". Every AI page links Google's own note on "how and when Gemini for Google Cloud uses your data"; read that page before a data protection review, because these sessions did not.</p>
+      </div>
+    </details>
+
+    <details class="card">
+      <summary><span class="mode self">Self-study</span>Who pays: what is documented and what is not<span class="mini">3 min</span><span class="caret">▶</span></summary>
+      <div class="body">
+        <p>Documented: the asker needs <code>bigquery.jobs.create</code> on the billing project, and the legacy setup page notes that "you can change the associated billing project by choosing an option from the <strong>Billing project</strong> drop-down." Session 3 showed the same logic for reports: BigQuery Job User "Lets you run query jobs in the billing project", and under Owner's credentials "Only the data source owner needs these roles". A chat question runs on the asker's own permissions, so treat it the way session 4 treated Viewer's credentials: each person's queries, each person's access.</p>
+        <p>Not documented in the pages read: what one question costs in bytes, whether a chat question carries the <code>requestor:looker_studio</code> job label that report queries carry, and which regions are supported beyond the release note "Conversational Analytics in Data Studio now supports multi-region BigQuery data agents." Say "the documentation read does not say" out loud in the meeting. Then find out from BigQuery's job history after a one-week pilot, which is real data rather than a guess.</p>
+      </div>
+    </details>
+
+    <div class="callout example">
+      <span class="ex-pill">Real world</span>
+      <p><strong>The agent on the wrong table.</strong> A constructed scene: an analyst builds a data agent on the raw Firebase export instead of the mart, because that was the table open in the console. Every chat question now scans the nested daily event tables. Session 3's bench put a live query on the raw export at 3.24 GiB for the Revenue scorecard against 393 MB on the partitioned mart; nobody has measured what a chat question scans, but the table under the agent is a choice a leader can see and ask about.</p>
+    </div>
+  </section>
+
+  <section class="section" id="part-3">
+    <div class="section-kicker">
+      <span class="klabel">Part 3 · covers the five questions a leader asks first, and checking an answer</span>
+      <h2>Five questions before anyone switches it on</h2>
+      <span class="tag concept">4 min live</span>
+    </div>
+    <p class="lede">Every AI page carries the same caution: "As an early-stage technology, Gemini for Google Cloud products can generate output that seems plausible but is factually incorrect. We recommend that you validate all output from Gemini for Google Cloud products before you use it." That turns the leader's job into five questions: which tier, which data, whose access, who pays, and how we check an answer. The fifth is the one teams skip, and the report you already trust is the cheapest checker you own.</p>
+
+    <figure class="zoomable">
+      <svg viewBox="0 0 880 372" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Left: five question cards. Which tier: Pro with Gemini enabled, or all users. Which data: which agent and which one table. Whose access: the asker's BigQuery roles. Who pays: which billing project and budget. How do we check an answer: against a report chart on the same dates. Right: a check loop. A constructed chat question about installs by media source in September is compared with the report's chart c6 for the same month. Same date range, same table, same filters. If every source matches, trust it and keep the SQL. If not, open the Code tab and compare filters and dates.">
+        <defs>
+          <filter id="a5cSk" x="-3%" y="-3%" width="106%" height="106%"><feTurbulence type="fractalNoise" baseFrequency="0.02" numOctaves="2" seed="9" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="2.2" xChannelSelector="R" yChannelSelector="G"/></filter>
+          <marker id="a5cAr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M1 1 L9 5 L1 9" fill="none" stroke="#1B1A29" stroke-width="1.6" stroke-linecap="round"/></marker>
+        </defs>
+        <style>
+          .a5cH { font: 800 12px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #1B1A29; }
+          .a5cL { font: 600 12px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #1B1A29; }
+          .a5cS { font: 400 11px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #4A4858; }
+          .a5cA { font: 700 11px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #48448A; }
+          .a5cN { font: 400 12px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #4A4858; }
+          .a5cR { font: 700 11px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #991B1B; }
+        </style>
+
+        <text class="a5cH" x="30" y="26">FOUR QUESTIONS DECIDE IF IT MAY RUN; THE FIFTH DECIDES IF ANYONE MAY BELIEVE IT</text>
+
+        <g filter="url(#a5cSk)" fill="none" stroke="#1B1A29" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="30" y="48" width="400" height="44" rx="8" fill="#F5F4FC"/>
+          <rect x="30" y="100" width="400" height="44" rx="8" fill="#F5F4FC"/>
+          <rect x="30" y="152" width="400" height="44" rx="8" fill="#F5F4FC"/>
+          <rect x="30" y="204" width="400" height="44" rx="8" fill="#F5F4FC"/>
+          <rect x="30" y="256" width="400" height="44" rx="8" fill="#F3A6C4"/>
+          <rect x="460" y="48" width="170" height="90" rx="10" fill="#EAF1FE"/>
+          <rect x="680" y="48" width="170" height="90" rx="10" fill="#F5F4FC"/>
+          <path d="M545 138 L590 176" marker-end="url(#a5cAr)"/>
+          <path d="M765 138 L720 176" marker-end="url(#a5cAr)"/>
+          <rect x="460" y="180" width="390" height="80" rx="10" fill="#DBDAF3"/>
+          <path d="M555 260 L555 276" marker-end="url(#a5cAr)"/>
+          <path d="M755 260 L755 276" marker-end="url(#a5cAr)"/>
+          <rect x="460" y="280" width="190" height="56" rx="10" fill="#FFFFFF"/>
+          <rect x="660" y="280" width="190" height="56" rx="10" fill="#FEF2F2" stroke="#991B1B"/>
+        </g>
+
+        <text class="a5cL" x="46" y="68">1. Which tier?</text>
+        <text class="a5cS" x="46" y="84">Pro with Gemini enabled, or all users</text>
+        <text class="a5cL" x="46" y="120">2. Which data?</text>
+        <text class="a5cS" x="46" y="136">which data agent, which one table</text>
+        <text class="a5cL" x="46" y="172">3. Whose access?</text>
+        <text class="a5cS" x="46" y="188">the asker's own BigQuery roles</text>
+        <text class="a5cL" x="46" y="224">4. Who pays?</text>
+        <text class="a5cS" x="46" y="240">which billing project, whose budget</text>
+        <text class="a5cL" x="46" y="276">5. How do we check an answer?</text>
+        <text class="a5cS" x="46" y="292" style="fill:#1B1A29">against a report chart, on the same dates</text>
+
+        <text class="a5cL" x="474" y="72">Chat answer</text>
+        <text class="a5cS" x="474" y="92">installs by media</text>
+        <text class="a5cS" x="474" y="108">source, September</text>
+        <text class="a5cS" x="474" y="124">(constructed question)</text>
+
+        <text class="a5cL" x="694" y="72">Report chart c6</text>
+        <text class="a5cS" x="694" y="92">installs by media</text>
+        <text class="a5cS" x="694" y="108">source, September</text>
+        <text class="a5cS" x="694" y="124">(already trusted)</text>
+
+        <text class="a5cL" x="476" y="208">Does every media source match?</text>
+        <text class="a5cS" x="476" y="228" style="fill:#1B1A29">same date range, same table, same filters</text>
+        <text class="a5cS" x="476" y="244" style="fill:#1B1A29">compare row by row, not the total alone</text>
+
+        <text class="a5cL" x="474" y="304">Yes: trust it</text>
+        <text class="a5cS" x="474" y="322">and keep the SQL</text>
+        <text class="a5cR" x="674" y="304">No: open the Code tab</text>
+        <text class="a5cS" x="674" y="322">compare filters and dates</text>
+
+        <text class="a5cN" x="30" y="358">Constructed question. Reference values come from Builder session 5, never from any AI output.</text>
+      </svg>
+      <figcaption>🔍 Click to zoom - an AI answer earns trust by matching a chart you already trust, row by row, on the same dates</figcaption>
+    </figure>
+
+    <details class="card">
+      <summary><span class="mode live">Live</span>The check, on Kettle's own numbers<span class="mini">3 min</span><span class="caret">▶</span></summary>
+      <div class="body">
+        <p>The marketing lead types a constructed question: "installs by media source last week". Before anyone repeats the answer in a meeting, the reporting analyst runs the same question over a period the report already shows, with the report's chart c6 (Installs by media source) set to the same dates. For September, the paid installs per source were computed in Builder session 5, in DuckDB 1.5.3 on the same file: Apple Search Ads 78, Facebook Ads 288, brewreach_int 111, steepmedia_int 151, 628 in all. A chat answer for September that does not show those four numbers is wrong somewhere, and the place to look is documented: click <strong>How was this calculated?</strong>, where the <strong>Code</strong> tab "Displays the SQL query that was run to generate the result."</p>
+        <p>The usual suspects are the ones from earlier sessions: a different date window (the report defaults to last 28 days), reinstalls counted as installs (the installs file has 891 rows, 859 installs plus 32 reinstalls), or a different table under the agent. None of that needs a data scientist. It needs one chart everyone already agrees on.</p>
+      </div>
+    </details>
+
+    <details class="card">
+      <summary><span class="mode self">Self-study</span>What the chat cannot do yet, and what it hands back<span class="mini">2 min</span><span class="caret">▶</span></summary>
+      <div class="body">
+        <p>The data page says the chat "supports questions that can be answered by a single visualization", such as metric trends over time, breakdowns by a dimension and top values. It "doesn't yet support" prediction and forecasting or "Advanced statistical analysis, including correlation and anomaly detection" unless the Pro-only Code Interpreter is on. Answers do not flow back into the report: "While you can't directly add a chart to a Data Studio report, you can manually recreate the visualization in your report." That is a governance gift. A chat answer that matters becomes a chart, and the chart goes through the same owner, data source and register as every other one.</p>
+        <p>For Slides, plan around the row rule. The Slides page says summaries are not generated "for visualizations with fewer than three data rows", while its error table says "Data Studio requires at least four rows of data to generate a summary." Same page, two numbers: plan on four. Single-number scorecards like c1 Installs get no summary either way.</p>
+      </div>
+    </details>
+
+    <div class="callout example">
+      <span class="ex-pill">Real world</span>
+      <p><strong>The answer that was right about the wrong month.</strong> A constructed scene: a chat answer for "installs last week" is read out in a Monday meeting, and it is lower than the report. Ten minutes later the reporting analyst opens the Code tab and finds the SQL used a different week boundary from the report's date range. Nobody was wrong on purpose; the answer simply had no checker. Kettle's rule since then: a chat number is quoted only next to the chart it matched.</p>
+    </div>
+  </section>
+
+  <section class="section" id="demo-1">
+    <div class="section-kicker">
+      <span class="klabel">Build-along</span>
+      <h2>The AI decision card</h2>
+      <span class="tag demo">★ 22 min · everyone builds</span>
+    </div>
+    <p class="lede">One row per AI feature: its tier, the data it sees, its cost line, its owner and a verdict. You fill it for Kettle &amp; Co's constructed estate first, then for your own team, writing "ask" wherever you do not know. No Google account is needed, and nothing here claims any AI output: the card is about what is allowed to run, not about what it said.</p>
+
+    <figure class="zoomable">
+      <svg viewBox="0 0 880 320" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="The decision card as a grid with columns feature, tier, data seen, cost line and verdict. Help me write calculated fields: Pro only, Preview; sees the prompt, the formula and the data source schema; no extra cost in Preview, may change; verdict not yet, Kettle is on the free tier. Generate Slides: Pro only, Preview; report charts, no blends, at least four rows; same cost line; verdict not yet. Conversational Analytics, new: all users, generally available per the release notes; one BigQuery table through a data agent; BigQuery jobs on the billing project; verdict a one-agent pilot.">
+        <defs>
+          <filter id="a5dSk" x="-3%" y="-3%" width="106%" height="106%"><feTurbulence type="fractalNoise" baseFrequency="0.02" numOctaves="2" seed="11" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="2.2" xChannelSelector="R" yChannelSelector="G"/></filter>
+        </defs>
+        <style>
+          .a5dH { font: 800 12px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #1B1A29; }
+          .a5dL { font: 600 12px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #1B1A29; }
+          .a5dS { font: 400 11px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #4A4858; }
+          .a5dN { font: 400 12px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #4A4858; }
+          .a5dW { font: 700 12px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #FFFFFF; }
+          .a5dB { font: 800 11px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #99245A; }
+        </style>
+
+        <text class="a5dH" x="30" y="26">ONE ROW PER AI FEATURE; THE VERDICT COLUMN IS WHERE A LEADER SIGNS</text>
+
+        <g filter="url(#a5dSk)" fill="none" stroke="#1B1A29" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="30" y="44" width="160" height="40" rx="8" fill="#716DB0"/>
+          <rect x="200" y="44" width="140" height="40" rx="8" fill="#716DB0"/>
+          <rect x="350" y="44" width="170" height="40" rx="8" fill="#716DB0"/>
+          <rect x="530" y="44" width="160" height="40" rx="8" fill="#716DB0"/>
+          <rect x="700" y="44" width="150" height="40" rx="8" fill="#F3A6C4"/>
+          <rect x="30" y="94" width="660" height="190" rx="8" fill="#F5F4FC"/>
+          <rect x="700" y="94" width="150" height="190" rx="8" fill="#FDF0F5"/>
+        </g>
+
+        <text class="a5dW" x="44" y="69">Feature</text>
+        <text class="a5dW" x="214" y="69">Tier</text>
+        <text class="a5dW" x="364" y="69">Data seen</text>
+        <text class="a5dW" x="544" y="69">Cost line</text>
+        <text class="a5dL" x="714" y="69">Verdict</text>
+
+        <text class="a5dL" x="44" y="120">Help me write</text>
+        <text class="a5dS" x="44" y="136">calculated fields</text>
+        <text class="a5dS" x="214" y="120">Pro only, Preview</text>
+        <text class="a5dS" x="364" y="120">prompt, formula,</text>
+        <text class="a5dS" x="364" y="136">data source schema</text>
+        <text class="a5dS" x="544" y="120">no extra cost in</text>
+        <text class="a5dS" x="544" y="136">Preview; may change</text>
+        <text class="a5dB" x="714" y="120">not yet: free tier</text>
+
+        <text class="a5dL" x="44" y="180">Generate Slides</text>
+        <text class="a5dS" x="44" y="196">chart summaries</text>
+        <text class="a5dS" x="214" y="180">Pro only, Preview</text>
+        <text class="a5dS" x="364" y="180">report charts</text>
+        <text class="a5dS" x="364" y="196">(no blends; 4+ rows)</text>
+        <text class="a5dS" x="544" y="180">as the row above</text>
+        <text class="a5dB" x="714" y="180">not yet: free tier</text>
+
+        <text class="a5dL" x="44" y="240">Conversational</text>
+        <text class="a5dS" x="44" y="256">Analytics (new)</text>
+        <text class="a5dS" x="214" y="240">all users; GA per</text>
+        <text class="a5dS" x="214" y="256">release notes</text>
+        <text class="a5dS" x="364" y="240">one BigQuery table</text>
+        <text class="a5dS" x="364" y="256">via a data agent</text>
+        <text class="a5dS" x="544" y="240">BigQuery jobs on</text>
+        <text class="a5dS" x="544" y="256">the billing project</text>
+        <text class="a5dB" x="714" y="240">pilot: one agent</text>
+
+        <text class="a5dN" x="30" y="306">Constructed for Kettle &amp; Co; tiers and quotes as read on 13 December 2026, re-verify before use.</text>
+      </svg>
+      <figcaption>🔍 Click to zoom - two of three rows are closed by the tier alone; the third is open, so it needs an owner and a checker</figcaption>
+    </figure>
+
+    <div class="steps">
+      <div class="step">
+        <p><strong>List the AI features near the report.</strong> One row each. Include the ones you cannot use yet; a "no" written down stops the same debate next quarter.</p>
+        <div class="prompt-box good"><span class="label">★ Kettle &amp; Co, AI features (constructed)</span>Gemini in Data Studio   Help me write (calculated fields)    Preview
+Gemini in Data Studio   Generate Slides (chart summaries)     Preview
+Conversational Analytics (new experience)   chat over a BigQuery data agent
+Code Interpreter        add-on to Conversational Analytics</div>
+      </div>
+      <div class="step">
+        <p><strong>Write the tier for each, from the documentation.</strong> Quote, do not paraphrase, and write the date you read it.</p>
+        <div class="prompt-box good"><span class="label">★ Tiers, as read on 13 December 2026</span>Help me write      Pro only; Gemini enabled; English only
+Generate Slides    Pro only; Gemini enabled; English only
+Conversational     "Available to all Data Studio users"
+  Analytics        GA in release notes 30 July 2026; CA pages still say preview
+Code Interpreter   Pro + Gemini in Data Studio enabled
+Not on Pro bought in the Google Workspace Admin console (Gemini rows)</div>
+      </div>
+      <div class="step">
+        <p><strong>Write the data each one sees, and whose access bounds it.</strong> For the chat, name the agent and its one table.</p>
+        <div class="prompt-box good"><span class="label">★ Data seen (constructed agent)</span>Help me write      prompt + formula + data source schema
+Generate Slides    the report's charts; none for blends; needs 4+ rows
+Conversational     agent "Tea Club installs" on teaclub_mart.events_flat
+  Analytics        bounded by each asker's roles/bigquery.dataViewer</div>
+      </div>
+      <div class="step">
+        <p><strong>Write the cost line and the owner.</strong> Where the documentation is silent, say so and name how you will find out.</p>
+        <div class="prompt-box good"><span class="label">★ Cost and owner</span>Gemini rows   no additional cost in Preview; "may be required to purchase"
+              afterwards. Owner: none (Kettle has no Pro)
+Chat          BigQuery query jobs on billing project kettle-teaclub-prod
+              Cost per question: the documentation read does not say.
+              Find out: one-week pilot, then read BigQuery job history.
+              Owner: the reporting analyst (agent, table, checks)</div>
+      </div>
+      <div class="step">
+        <p><strong>Write the verdict and the checker.</strong> Every "yes" names the chart that answers are checked against.</p>
+        <div class="prompt-box good"><span class="label">★ Verdicts for Kettle (constructed)</span>Help me write      not yet: free Data Studio; revisit if Pro is bought
+Generate Slides    not yet: same reason
+Conversational     pilot: one agent, marketing lead + reporting analyst,
+  Analytics        four weeks; every answer checked against chart c6
+                   on the same dates before it is quoted</div>
+      </div>
+    </div>
+
+    <div class="prompt-box bad"><span class="label">✗ The decision card that decides nothing</span>AI: yes, it's free now, turn it on for everyone
+(no tier per feature, no table, no billing project, no owner, no checker)</div>
+
+    <div class="callout tip">
+      <p><strong>"Free" is about the licence, not the bill.</strong> Conversational Analytics needs no Pro licence, and every question it answers is still a BigQuery job on somebody's billing project. Write both halves on the card, or the first invoice will write them for you.</p>
+    </div>
+  </section>
+
+  <section class="section" id="exercise">
+    <div class="section-kicker">
+      <span class="klabel">Homework</span>
+      <h2>Before session 6</h2>
+      <span class="tag exercise">30 min</span>
+    </div>
+    <ol>
+      <li><strong>Find out which Pro you have, if any.</strong> Ask where it was bought: from the Google Cloud console, or from the Google Workspace Admin console, where Gemini in Data Studio is not supported.</li>
+      <li><strong>Fill the decision card for your own team.</strong> Tier, data seen, cost line, owner and verdict for each AI feature; write "ask" and a name where you do not know.</li>
+      <li><strong>Pick the checker chart.</strong> Choose one report chart everyone already trusts that a chat question could be compared with, and write down its date range.</li>
+      <li><strong>Ask your BigQuery owner one question.</strong> If a data agent exists, which table is it built on, and which billing project do chat questions run in?</li>
+    </ol>
+  </section>
+
+  <section class="section" id="quiz">
+    <div class="section-kicker">
+      <span class="klabel">Check yourself</span>
+      <h2>Three questions</h2>
+    </div>
+    <p>Clear all three and leader session 5 gets stamped in your passport.</p>
+
+    <div class="quiz-q" data-answer="2">
+      <p class="qtext">1 · The reporting analyst wants Gemini's "Help me write" for calculated fields in Kettle's weekly growth report, which lives in free Data Studio. What does the documentation say?</p>
+      <button class="qopt" type="button">A · It works in any report, free or Pro</button>
+      <button class="qopt" type="button">B · It works once the report is shared with Gemini</button>
+      <button class="qopt" type="button">C · It needs a Pro subscription with Gemini in Data Studio enabled</button>
+      <button class="qopt" type="button">D · It needs a BigQuery data agent on the data source</button>
+      <p class="qwhy">"You must be a user under a Data Studio Pro subscription", and Gemini in Data Studio "must be enabled for your Data Studio Pro project". It is also in Preview and English only. Free Data Studio does not have it.</p>
+    </div>
+
+    <div class="quiz-q" data-answer="3">
+      <p class="qtext">2 · The marketing lead wants to chat with the Tea Club data in the new Conversational Analytics experience. What has to exist first?</p>
+      <button class="qopt" type="button">A · A Pro licence for the marketing lead</button>
+      <button class="qopt" type="button">B · A data agent created inside the Data Studio report</button>
+      <button class="qopt" type="button">C · A CSV upload of the mart table</button>
+      <button class="qopt" type="button">D · A data agent built in BigQuery and shared to Data Studio, plus BigQuery access and a billing project</button>
+      <p class="qwhy">"All conversations happen with a data agent that was built in BigQuery and published to Data Studio", and "You cannot create data agents within Data Studio." The asker needs "The bigquery.jobs.create IAM permission on the billing project" and dataViewer on the table. No Pro licence is needed: it is "Available to all Data Studio users".</p>
+    </div>
+
+    <div class="quiz-q" data-answer="1">
+      <p class="qtext">3 · A security lead asks whether Conversational Analytics is in Preview or generally available. What is the honest answer?</p>
+      <button class="qopt" type="button">A · Preview: every page says so</button>
+      <button class="qopt" type="button">B · The release notes say generally available from 30 July 2026, but the Conversational Analytics pages still carry a preview note; confirm with Google</button>
+      <button class="qopt" type="button">C · Generally available, and the pages all agree</button>
+      <button class="qopt" type="button">D · Neither: it was withdrawn in April 2026</button>
+      <p class="qwhy">Release notes, 30 July 2026: "Conversational Analytics in Data Studio is now generally available." The overview page, read 13 December 2026, still says "Gemini in Data Studio features are in preview with limited support." Two official pages disagree; name both and confirm before it goes into a policy.</p>
+    </div>
+
+    <p class="quiz-score"></p>
+  </section>
+
+  <section class="section" id="official">
+    <div class="section-kicker">
+      <span class="klabel">Sources covered</span>
+      <h2>What this session teaches, and where it came from</h2>
+    </div>
+    <div class="covered">
+      <div class="covered-row"><span class="status pill solid">✓</span><span class="name">Gemini in Data Studio: features, Pro only, Preview, possible fee after Preview, English only</span><span class="note">Gemini in Data Studio overview, Data Studio Help (docs.cloud.google.com/data-studio/gemini-overview), read 13 December 2026; Troubleshoot Gemini in Data Studio (docs.cloud.google.com/data-studio/troubleshooting-gemini), read 13 December 2026</span></div>
+      <div class="covered-row"><span class="status pill solid">✓</span><span class="name">Enabling Gemini, default on for Pro from 3 June 2025, not on Workspace-purchased Pro</span><span class="note">Enable and disable Gemini in Data Studio, Data Studio Help (docs.cloud.google.com/data-studio/enable-and-disable-gemini-in-data-studio), read 13 December 2026</span></div>
+      <div class="covered-row"><span class="status pill solid">✓</span><span class="name">Help me write: requirements and the three inputs it uses; Slides summaries, blends and the row rule</span><span class="note">Create calculated fields with Gemini assistance (docs.cloud.google.com/data-studio/create-calculated-fields-gemini); Add Data Studio content to your Slides presentation with Gemini assistance (docs.cloud.google.com/data-studio/add-slides-gemini), Data Studio Help, read 13 December 2026</span></div>
+      <div class="covered-row"><span class="status pill solid">✓</span><span class="name">Conversational Analytics: new against legacy, BigQuery data agents, permissions, billing project, one table, Code tab, limits</span><span class="note">Conversational Analytics overview (docs.cloud.google.com/data-studio/conversational-analytics-overview); Set up Conversational Analytics in Data Studio (docs.cloud.google.com/data-studio/conversational-analytics-setup); Converse with Data Studio data (docs.cloud.google.com/data-studio/conversational-analytics-data), Data Studio Help, read 13 December 2026</span></div>
+      <div class="covered-row"><span class="status pill light">◐</span><span class="name">Conversational Analytics launch stage; Slides row minimum</span><span class="note">The documentation disagrees: GA in Release notes, Data Studio Help (docs.cloud.google.com/data-studio/release-notes), 30 July 2026, against the preview note on the overview page; "fewer than three" against "at least four rows" on the Slides page. Taught as disagreements</span></div>
+      <div class="covered-row"><span class="status pill light">◐</span><span class="name">Cost per chat question, its job label, supported regions</span><span class="note">Not stated in the pages read; the page says so. Kettle &amp; Co, the data agent and the decision card are constructed; September install counts computed in DuckDB 1.5.3 (Builder session 5)</span></div>
+    </div>
+    <p class="mono" style="margin-top:14px">Every fact on this page, and its verification tier, is recorded in the course's source map.</p>
+  </section>
+
+  <section class="cheat" id="cheatsheet">
+    <h3>Leader session 5 cheat sheet <span>· pin this</span></h3>
+    <div class="grid-2">
+      <div class="cheat-item"><b>Two families</b><span>Gemini in Data Studio works inside the report; Conversational Analytics is a chat beside it.</span></div>
+      <div class="cheat-item"><b>Gemini tier</b><span>Pro only, Preview, English only; not on Pro bought in the Workspace Admin console; may cost extra later.</span></div>
+      <div class="cheat-item"><b>Chat tier</b><span>All users, over data agents built in BigQuery; Code Interpreter still needs Pro and Gemini.</span></div>
+      <div class="cheat-item"><b>What it sees</b><span>One BigQuery table per conversation, bounded by the asker's dataViewer role; a shared agent is not shared data.</span></div>
+      <div class="cheat-item"><b>Who pays</b><span>Each question is a BigQuery job on a billing project; cost per question is not documented: pilot and read job history.</span></div>
+      <div class="cheat-item"><b>The checker</b><span>Quote a chat number only after it matches a trusted report chart on the same dates; the Code tab shows the SQL.</span></div>
+    </div>
+  </section>
+
+  <div class="callout next">
+    <span class="nx-pill">Next session</span>
+    <p>Running reporting well. The report catalogue, retiring reports nobody opens, handing ownership over before someone leaves, and the Tea Club reporting scorecard that pulls sessions 1 to 5 into one page.</p>
+  </div>
+
+  <footer class="pagefoot">
+    <span>Leader session 5 of 6 · learn-data-studio-with-phoebe · by Phoebe Fu &nbsp;·&nbsp; 📚 <a href="https://phoebefu6.github.io/learn-with-phoebe/">Learn with Phoebe ↗</a></span>
+    <span><a href="a4-whose-credentials-whose-data.html">← Previous: Whose credentials, whose data</a> &nbsp;·&nbsp; <a href="a6-running-reporting-well.html">Next: Running reporting well →</a></span>
+  </footer>
+
+</main>
+
+<script src="../assets/app.js?v=1"></script>
+</body>
+</html>

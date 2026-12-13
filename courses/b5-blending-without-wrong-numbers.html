@@ -1,0 +1,698 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<!-- social:start -->
+<meta name="description" content="Builder session 5 of 8. How a Data Studio blend groups each table before it joins, why a campaign column nearly doubles your installs, and how to build cost per install and revenue against cost so the totals stay honest. Every number checked against an answer key computed on the same files.">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Learn with Phoebe">
+<meta property="og:title" content="Blending without wrong numbers - learn data studio with phoebe">
+<meta property="og:description" content="Builder session 5 of 8. Join operators, pre-aggregation, fan-out, and the ratio of sums across a blend.">
+<meta property="og:url" content="https://phoebefu6.github.io/learn-data-studio-with-phoebe/courses/b5-blending-without-wrong-numbers.html">
+<meta property="og:image" content="https://phoebefu6.github.io/learn-data-studio-with-phoebe/assets/og-cover.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Blending without wrong numbers - learn data studio with phoebe">
+<meta name="twitter:description" content="Builder session 5 of 8. Blends, fan-out and the cost per install that stays right.">
+<meta name="twitter:image" content="https://phoebefu6.github.io/learn-data-studio-with-phoebe/assets/og-cover.png">
+<!-- social:end -->
+<title>Builder session 5 · Blending without wrong numbers - learn data studio with phoebe</title>
+<link rel="stylesheet" href="../assets/style.css?v=1">
+</head>
+<body>
+
+<div class="toolbar">
+  <div class="wrap">
+    <span class="crumb"><a href="../index.html">learn-data-studio-with-phoebe</a> / Builder session 5 of 8</span>
+    <button class="btn" id="toggle-all" type="button">Expand all</button>
+    <button class="btn primary" id="zoom-toggle" type="button">Projector zoom: off</button>
+  </div>
+</div>
+
+<header class="masthead">
+  <div class="wrap">
+    <div class="eyebrow">Learn Data Studio with Phoebe · Builder track · Session 5 of 8</div>
+    <h1>Blending without wrong <span class="accent">numbers</span></h1>
+    <p class="sub">A blend puts two data sources in one chart, and it is the fastest way to get a number that is confidently wrong. Tonight we open the box: each table is grouped on its own before anything is joined, one extra dimension on one side copies rows on the other, and a ratio only survives if you sum first and divide last. You build the two blended charts on the Acquisition page, cost per install and revenue against cost, and break one on purpose.</p>
+    <div class="chip-row">
+      <span class="chip level">🟠 Hands-on</span>
+      <span class="chip audience">Analysts and report builders</span>
+      <span class="chip audience">A Google account; no card</span>
+      <span class="chip time">45 min</span>
+    </div>
+    <div class="agenda">
+      <span class="a1" style="flex:1">0-3 · Welcome</span>
+      <span class="a2" style="flex:5">3-18 · Joins, fan-out, ratios</span>
+      <span class="a3" style="flex:7">18-40 · Build-along: c7 and c8, then a deliberate fan-out</span>
+      <span class="a4" style="flex:1">40-45 · Q&amp;A</span>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <section class="section" id="intro">
+    <div class="section-kicker">
+      <span class="klabel">Part 0</span>
+      <h2>Where we start</h2>
+    </div>
+    <p class="lede">The marketing lead at Kettle &amp; Co (constructed) wants one number on the Acquisition page: what does an install cost? AppsFlyer cost lives in one file, installs in another, and neither has the answer on its own. In session 2 you learned that a ratio is only honest as a ratio of sums, and that a data source calculated field cannot touch a blend. Tonight both rules earn their keep, on the 180 cost rows and 891 install rows you uploaded in session 1.</p>
+
+    <div class="callout tip">
+      <p><strong>One name change first.</strong> Data Studio was called Looker Studio until April 2026, when Google returned it to its original name; the old lookerstudio.google.com address redirects to datastudio.google.com. Same product, same reports. Menu names and quotations below are copied from the help pages as they read on 13 December 2026.</p>
+    </div>
+
+    <div class="legend">
+      <span class="pill">🎫 Clear all three quiz questions to stamp your passport</span>
+      <span class="pill">Live = presented in the 45 minutes</span>
+      <span class="pill">Self-study = the full depth, after class</span>
+      <span class="pill">★ Build-along = you make the artifact</span>
+    </div>
+
+    <div class="callout win">
+      <p><strong>★ What you walk out with tonight.</strong> Two blends on your Acquisition page. c7, a cost per install scorecard reading £3.63 (2,278.85 over 628 installs), with a per-source table beneath it: Apple Search Ads 4.63, Facebook Ads 4.84, brewreach_int 2.01, steepmedia_int 1.99. c8, revenue against cost by media source: ROAS 0.80, 0.80, 2.57 and 1.49. Plus one fan-out you caused, saw (1,204 installs where there are 628) and fixed. Each matches a value computed in DuckDB on the same files.</p>
+    </div>
+  </section>
+
+  <section class="section" id="part-1">
+    <div class="section-kicker">
+      <span class="klabel">Part 1 · covers blend limits, join operators, union, merge conditions and pre-aggregation</span>
+      <h2>A blend groups each table first, then joins</h2>
+      <span class="tag concept">5 min live</span>
+    </div>
+    <p class="lede">If you know SQL, a blend looks like a join, and that is the trap. The help page says it plainly: "Before merging, Data Studio groups and aggregates rows in each table based on its dimensions." So the join never sees 180 cost rows and 891 install rows. It sees two small summaries, one per table, each shaped by the dimensions you chose for that table.</p>
+
+    <figure class="zoomable">
+      <svg viewBox="0 0 880 440" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Two tables collapse before the join. Left, the AppsFlyer cost file, 180 daily rows with date, media_source, campaign and cost, is grouped by media_source alone into 4 rows: Apple Search Ads 361.42, Facebook Ads 1,393.51, brewreach_int 223.27, steepmedia_int 300.65. Right, the installs file, 891 rows, is grouped by media_source with Record Count: Apple Search Ads 78, Facebook Ads 288, brewreach_int 111, steepmedia_int 151, plus sources with no cost such as teabox_qr. In the middle a left outer join on media_source gives 4 rows, cost and installs side by side; install sources with no cost row are dropped.">
+        <defs>
+          <filter id="b5Sk" x="-3%" y="-3%" width="106%" height="106%"><feTurbulence type="fractalNoise" baseFrequency="0.02" numOctaves="2" seed="4" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="2.2" xChannelSelector="R" yChannelSelector="G"/></filter>
+          <marker id="b5Ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M1 1 L9 5 L1 9" fill="none" stroke="#1B1A29" stroke-width="1.6" stroke-linecap="round"/></marker>
+        </defs>
+        <style>
+          .b5H { font: 800 12px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #1B1A29; }
+          .b5L { font: 600 12px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #1B1A29; }
+          .b5S { font: 400 11px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #4A4858; }
+          .b5A { font: 700 11px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #48448A; }
+          .b5W { font: 700 11px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #99245A; }
+        </style>
+
+        <text class="b5H" x="30" y="26">STEP 1 GROUPS EACH TABLE BY ITS OWN DIMENSIONS · STEP 2 JOINS THE SUMMARIES</text>
+
+        <g filter="url(#b5Sk)" fill="none" stroke="#1B1A29" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="30" y="46" width="210" height="150" rx="10" fill="#FFFFFF"/>
+          <rect x="640" y="46" width="210" height="150" rx="10" fill="#FFFFFF"/>
+          <rect x="30" y="232" width="210" height="160" rx="10" fill="#EAF1FE"/>
+          <rect x="640" y="232" width="210" height="160" rx="10" fill="#EAF1FE"/>
+          <rect x="270" y="46" width="340" height="150" rx="10" fill="#FFFFFF"/>
+          <rect x="270" y="232" width="340" height="160" rx="12" fill="#F5F4FC"/>
+          <path d="M135 198 L135 228" marker-end="url(#b5Ar)"/>
+          <path d="M745 198 L745 228" marker-end="url(#b5Ar)"/>
+          <path d="M242 312 L266 312" marker-end="url(#b5Ar)"/>
+          <path d="M638 312 L614 312" marker-end="url(#b5Ar)"/>
+        </g>
+
+        <text class="b5A" x="44" y="68">COST FILE · 180 ROWS</text>
+        <text class="b5S" x="44" y="88">date, source, campaign, cost</text>
+        <text class="b5S" x="44" y="110">09-01 · Facebook Ads · 36.04</text>
+        <text class="b5S" x="44" y="126">09-02 · Facebook Ads · 25.52</text>
+        <text class="b5S" x="44" y="142">09-03 · Facebook Ads · 31.45</text>
+        <text class="b5S" x="44" y="164">... 180 rows in all</text>
+
+        <text class="b5A" x="654" y="68">INSTALLS FILE · 891 ROWS</text>
+        <text class="b5S" x="654" y="88">one row per install</text>
+        <text class="b5S" x="654" y="110">brewreach_int · android · JP</text>
+        <text class="b5S" x="654" y="126">teabox_qr · ios · JP</text>
+        <text class="b5S" x="654" y="142">... media_source on every row</text>
+        <text class="b5S" x="654" y="164">no cost column at all</text>
+
+        <text class="b5A" x="44" y="254">GROUPED BY media_source</text>
+        <text class="b5S" x="44" y="276" style="fill:#1B1A29">Apple Search Ads</text>
+        <text class="b5S" x="168" y="276" style="fill:#1B1A29">361.42</text>
+        <text class="b5S" x="44" y="294" style="fill:#1B1A29">Facebook Ads</text>
+        <text class="b5S" x="168" y="294" style="fill:#1B1A29">1,393.51</text>
+        <text class="b5S" x="44" y="312" style="fill:#1B1A29">brewreach_int</text>
+        <text class="b5S" x="168" y="312" style="fill:#1B1A29">223.27</text>
+        <text class="b5S" x="44" y="330" style="fill:#1B1A29">steepmedia_int</text>
+        <text class="b5S" x="168" y="330" style="fill:#1B1A29">300.65</text>
+        <text class="b5L" x="44" y="364">4 rows, SUM(cost)</text>
+
+        <text class="b5A" x="654" y="254">GROUPED BY media_source</text>
+        <text class="b5S" x="654" y="276" style="fill:#1B1A29">Apple Search Ads</text>
+        <text class="b5S" x="790" y="276" style="fill:#1B1A29">78</text>
+        <text class="b5S" x="654" y="294" style="fill:#1B1A29">Facebook Ads</text>
+        <text class="b5S" x="790" y="294" style="fill:#1B1A29">288</text>
+        <text class="b5S" x="654" y="312" style="fill:#1B1A29">brewreach_int</text>
+        <text class="b5S" x="790" y="312" style="fill:#1B1A29">111</text>
+        <text class="b5S" x="654" y="330" style="fill:#1B1A29">steepmedia_int</text>
+        <text class="b5S" x="790" y="330" style="fill:#1B1A29">151</text>
+        <text class="b5L" x="654" y="364">+ unpaid, e.g. teabox_qr</text>
+
+        <text class="b5A" x="284" y="68">WHAT THE BLEND EDITOR DOES</text>
+        <text class="b5L" x="284" y="92">Table 1 dimensions: media_source</text>
+        <text class="b5L" x="284" y="112">Table 2 dimensions: media_source</text>
+        <text class="b5S" x="284" y="134">Each table is collapsed to one row per value</text>
+        <text class="b5S" x="284" y="150">of its own dimensions. campaign and date are</text>
+        <text class="b5S" x="284" y="166">not dimensions here, so they vanish before</text>
+        <text class="b5S" x="284" y="182">the merge ever runs.</text>
+
+        <text class="b5A" x="284" y="254">STEP 2 · LEFT OUTER ON media_source</text>
+        <text class="b5S" x="284" y="276">media_source</text>
+        <text class="b5S" x="440" y="276">cost</text>
+        <text class="b5S" x="530" y="276">installs</text>
+        <text class="b5L" x="284" y="296">Apple Search Ads</text>
+        <text class="b5L" x="440" y="296">361.42</text>
+        <text class="b5L" x="530" y="296">78</text>
+        <text class="b5L" x="284" y="314">Facebook Ads</text>
+        <text class="b5L" x="440" y="314">1,393.51</text>
+        <text class="b5L" x="530" y="314">288</text>
+        <text class="b5L" x="284" y="332">brewreach_int</text>
+        <text class="b5L" x="440" y="332">223.27</text>
+        <text class="b5L" x="530" y="332">111</text>
+        <text class="b5L" x="284" y="350">steepmedia_int</text>
+        <text class="b5L" x="440" y="350">300.65</text>
+        <text class="b5L" x="530" y="350">151</text>
+        <text class="b5W" x="284" y="376">4 rows: install sources with no cost row drop out</text>
+
+        <text class="b5S" x="30" y="414">Constructed Kettle &amp; Co files; values computed in DuckDB 1.5.3 on the same files. Installs = Record Count.</text>
+        <text class="b5S" x="30" y="430">Schematic, as documented; not a screenshot.</text>
+      </svg>
+      <figcaption>🔍 Click to zoom - a blend never joins raw rows; it joins two summaries, and the dimensions you pick on each side decide what those summaries look like</figcaption>
+    </figure>
+
+    <details class="card" open>
+      <summary><span class="mode live">Live</span>The limits and the six merge operators<span class="mini">3 min</span><span class="caret">▶</span></summary>
+      <div class="body">
+        <p>"You can blend up to five distinct data sources." The page then lists what "Data Studio supports five join operators and the union operator" means:</p>
+        <ul>
+          <li>"Inner join: Returns only matching rows from the left and right tables."</li>
+          <li>"Left outer join: Returns matching rows from the right table, plus non-matching rows from the left tables." In plain words: every row on the left survives, and the right side fills in where it matches.</li>
+          <li><strong>Right outer join</strong>: the mirror image, every right-table row survives.</li>
+          <li>"Full outer join: Returns all rows from the left tables and the right table, whether they match or not."</li>
+          <li>"Cross join: Returns every possible combination of rows from the left and right tables." It takes no merge condition.</li>
+          <li><strong>Union</strong>: "Appends rows from the right table to the left table, stacking them vertically and removing duplicate rows." Union arrived in the 5 November 2026 release notes, which also renamed the editor's labels to <strong>Merge another table</strong>, <strong>Merge conditions</strong> and <strong>Hide repeated merge fields</strong>. Note "removing duplicate rows": this is not SQL's UNION ALL.</li>
+        </ul>
+        <p>Three rules hold the whole thing together. "You cannot mix joins and unions within the same blend." Conditions are equality only: Data Studio "only supports equality between the fields in the merge condition". And "each join configuration can include a maximum of 10 dimensions in its join condition." Field names may differ across tables: "The fields don't have to share the same name across tables as long as their data matches."</p>
+        <p>The tier: no Pro banner appears on the blending pages, so for which edition includes blending, the documentation read does not say. Everything tonight runs on free Data Studio with CSV uploads.</p>
+      </div>
+    </details>
+
+    <details class="card">
+      <summary><span class="mode self">Self-study</span>Pre-aggregation, both ways it surprises you<span class="mini">4 min</span><span class="caret">▶</span></summary>
+      <div class="body">
+        <p>The second blending page repeats the rule in different words: "The data for each table in a blend is grouped and aggregated based on the dimensions that you include in the table before that data is merged into the final blend." That single sentence produces two opposite surprises.</p>
+        <p><strong>Fewer rows than SQL.</strong> If a table's dimensions do not identify each record, "identical rows collapse during this pre-grouping phase", and "This collapsing can result in a lower row count than you might get from running a SQL join query directly on the same data, because SQL joins evaluate rows independently before aggregation." The documented fix is to "add a unique identifier field (such as a primary key or unique row ID) to the dimensions list for each table in the blend editor".</p>
+        <p><strong>More rows than you started with.</strong> "Multiple matches for the join condition can result in more rows appearing in the blended data than exist in the leftmost data source." That is the fan-out, and Part 2 is all about it.</p>
+        <p>Two more details from how-blends-work. "Metrics from the underlying data sources become unaggregated numeric dimensions in the blend", so the chart aggregates them again after the merge. And "Blends are always embedded in the report where you create them": a blend is not a reusable data source, and a second report needs its own.</p>
+      </div>
+    </details>
+
+    <details class="card">
+      <summary><span class="mode self">Self-study</span>Auto-blend, and where your calculated fields go<span class="mini">3 min</span><span class="caret">▶</span></summary>
+      <div class="body">
+        <p>Two ways in, as documented. Select up to five charts, right-click and choose <strong>Blend data</strong>; that auto-blend "automatically creates a merge configuration between each table using the Left outer join operator". Or build it by hand: select a chart and, under <strong>Data source</strong>, click <strong>+BLEND DATA</strong>, or open <strong>Resource &gt; Manage blended data</strong> and click <strong>Add blend</strong>. With more than two tables, "Data Studio evaluates merge configurations in order from left to right."</p>
+        <p>Your session 2 Market field will not be in the blend's field list. "You can't use a data source calculated field with blended data." A table inside the blend can have its own calculated field, but "the formula can only reference fields from that specific table." Anything that combines cost from one table with installs from another is a chart-specific calculated field, built on the blended chart. That is exactly where cost per install will live.</p>
+      </div>
+    </details>
+
+    <div class="callout example">
+      <span class="ex-pill">Real world</span>
+      <p><strong>The installs that went missing.</strong> A constructed scene: the reporting analyst blends installs with cost, gives the installs table the dimensions date and platform but no metric, and counts rows on the chart. The count comes out far below the AppsFlyer console. Nothing was filtered: two installs on the same day and platform are identical in every chosen dimension, so they collapsed into one row before the join, exactly as the help page warns. Adding Record Count as a metric on that table, or the install id as a dimension, brought the count back.</p>
+    </div>
+  </section>
+
+  <section class="section" id="part-2">
+    <div class="section-kicker">
+      <span class="klabel">Part 2 · covers fan-out, grain, and the classes, students and grades example</span>
+      <h2>One extra dimension copies the other side</h2>
+      <span class="tag concept">5 min live</span>
+    </div>
+    <p class="lede">Facebook Ads runs three campaigns in Kettle's cost file; every other source runs one. Keep <code>campaign</code> as a dimension on the cost table, leave the installs table at <code>media_source</code>, join on <code>media_source</code>, and Facebook's 288 installs match three cost rows. Each copy is a perfectly valid row. Add them up and you have counted Facebook three times.</p>
+
+    <figure class="zoomable">
+      <svg viewBox="0 0 880 430" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="The fan-out. The cost table, grouped by media_source and campaign, has 6 rows: Facebook Ads on three campaigns, uk_subscribe_prospecting, uk_creators_boost and jp_launch_matcha, plus one row each for Apple Search Ads, brewreach_int and steepmedia_int. The installs table, grouped by media_source only, has Facebook Ads 288. The join on media_source copies 288 onto all three Facebook rows. The blended table has 6 rows and its installs total reads 1,204, while the true paid installs are 628. Cost stays 2,278.85 because cost is the side that holds the campaign.">
+        <defs>
+          <filter id="b5bSk" x="-3%" y="-3%" width="106%" height="106%"><feTurbulence type="fractalNoise" baseFrequency="0.02" numOctaves="2" seed="6" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="2.2" xChannelSelector="R" yChannelSelector="G"/></filter>
+          <marker id="b5bAr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M1 1 L9 5 L1 9" fill="none" stroke="#1B1A29" stroke-width="1.6" stroke-linecap="round"/></marker>
+        </defs>
+        <style>
+          .b5bH { font: 800 12px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #1B1A29; }
+          .b5bL { font: 600 12px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #1B1A29; }
+          .b5bS { font: 400 11px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #4A4858; }
+          .b5bA { font: 700 11px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #48448A; }
+          .b5bR { font: 700 11px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #991B1B; }
+          .b5bRN { font: 800 22px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #991B1B; }
+          .b5bN { font: 800 22px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #1B1A29; }
+        </style>
+
+        <text class="b5bH" x="30" y="26">FAN-OUT: FACEBOOK ADS' 288 INSTALLS MATCH THREE CAMPAIGN ROWS</text>
+
+        <g filter="url(#b5bSk)" fill="none" stroke="#1B1A29" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="30" y="46" width="320" height="230" rx="10" fill="#FFFFFF"/>
+          <rect x="44" y="92" width="292" height="70" rx="6" fill="#FDF0F5"/>
+          <rect x="380" y="46" width="180" height="230" rx="10" fill="#EAF1FE"/>
+          <rect x="394" y="110" width="152" height="34" rx="6" fill="#FFFFFF"/>
+          <rect x="600" y="46" width="250" height="230" rx="10" fill="#FEF2F2" stroke="#991B1B"/>
+          <rect x="30" y="296" width="400" height="76" rx="10" fill="#FEF2F2" stroke="#991B1B"/>
+          <rect x="450" y="296" width="400" height="76" rx="10" fill="#AECBFA"/>
+          <path d="M548 127 L598 106" marker-end="url(#b5bAr)"/>
+          <path d="M548 127 L598 127" marker-end="url(#b5bAr)"/>
+          <path d="M548 127 L598 148" marker-end="url(#b5bAr)"/>
+        </g>
+
+        <text class="b5bA" x="44" y="68">COST · dims media_source + campaign</text>
+        <text class="b5bS" x="54" y="110" style="fill:#1B1A29">Facebook Ads · uk_subscribe_prospecting</text>
+        <text class="b5bS" x="54" y="131" style="fill:#1B1A29">Facebook Ads · uk_creators_boost</text>
+        <text class="b5bS" x="54" y="152" style="fill:#1B1A29">Facebook Ads · jp_launch_matcha</text>
+        <text class="b5bS" x="54" y="190">Apple Search Ads · 1 campaign</text>
+        <text class="b5bS" x="54" y="210">brewreach_int · 1 campaign</text>
+        <text class="b5bS" x="54" y="230">steepmedia_int · 1 campaign</text>
+        <text class="b5bL" x="44" y="262">6 rows · cost total 2,278.85</text>
+
+        <text class="b5bA" x="394" y="68">INSTALLS · media_source</text>
+        <text class="b5bS" x="394" y="90">one row per source</text>
+        <text class="b5bL" x="404" y="132">Facebook Ads · 288</text>
+        <text class="b5bS" x="404" y="190">Apple Search Ads · 78</text>
+        <text class="b5bS" x="404" y="210">brewreach_int · 111</text>
+        <text class="b5bS" x="404" y="230">steepmedia_int · 151</text>
+        <text class="b5bS" x="394" y="262">join on media_source only</text>
+
+        <text class="b5bR" x="614" y="68">BLENDED · 6 ROWS</text>
+        <text class="b5bL" x="614" y="110">FB campaign 1 · 288</text>
+        <text class="b5bL" x="614" y="131">FB campaign 2 · 288</text>
+        <text class="b5bL" x="614" y="152">FB campaign 3 · 288</text>
+        <text class="b5bS" x="614" y="190">Apple Search Ads · 78</text>
+        <text class="b5bS" x="614" y="210">brewreach_int · 111</text>
+        <text class="b5bS" x="614" y="230">steepmedia_int · 151</text>
+        <text class="b5bR" x="614" y="262">288 counted three times</text>
+
+        <text class="b5bR" x="46" y="318">WHAT THE CHART TOTAL SAYS</text>
+        <text class="b5bRN" x="46" y="346">1,204 installs</text>
+        <text class="b5bS" x="46" y="364">864 of them for Facebook alone</text>
+        <text class="b5bL" x="466" y="318">WHAT IS TRUE</text>
+        <text class="b5bN" x="466" y="346">628 installs</text>
+        <text class="b5bS" x="466" y="364" style="fill:#1B1A29">cost still 2,278.85; the campaign side is not copied</text>
+
+        <text class="b5bS" x="30" y="398">Fix: drop campaign from the cost table, or give both tables campaign and join on media_source and campaign.</text>
+        <text class="b5bS" x="30" y="416">Computed in DuckDB 1.5.3 on the same files (constructed Kettle &amp; Co data). Schematic, not a screenshot.</text>
+      </svg>
+      <figcaption>🔍 Click to zoom - the side with fewer dimensions gets copied; match the grain of both tables, or join on every dimension that splits the rows</figcaption>
+    </figure>
+
+    <details class="card">
+      <summary><span class="mode live">Live</span>Why 1,204, and the two fixes<span class="mini">3 min</span><span class="caret">▶</span></summary>
+      <div class="body">
+        <p>After pre-grouping, the cost table has six rows (Facebook Ads on three campaigns, the other three sources on one each) and the installs table has one row per source. The merge condition is <code>media_source</code> alone, so Facebook's single installs row matches three cost rows. 288 times three is 864, plus 78, 111 and 151 for the others: 1,204. Cost does not change, 2,278.85, because each cost row appears once. Only the side with fewer dimensions is copied.</p>
+        <p>Two honest fixes. <strong>Match the grain down</strong>: remove <code>campaign</code> from the cost table, and you are back to four rows and 628 installs. <strong>Match the grain up</strong>: the installs file has a <code>campaign</code> column too, so add it as a dimension to the installs table and add it to the <strong>Merge conditions</strong> beside <code>media_source</code>. Now each cost row meets only its own campaign's installs. The answer key computes the first fix, not the second; if you build the second, its installs total should not exceed 628.</p>
+      </div>
+    </details>
+
+    <details class="card">
+      <summary><span class="mode self">Self-study</span>The help page's classes, students and grades<span class="mini">4 min</span><span class="caret">▶</span></summary>
+      <div class="body">
+        <p>Google's worked example uses three tiny tables: four classes, four students (Brett, Rick, Susanna, Jennifer) and a Grades table of 13 rows, one per student per class taken. Question 1 asks "Which students took which classes, and what grade did each student receive in each class?" The steps put <strong>Grades</strong> on the left, join it to <strong>Students</strong> with <code>student_id</code> and to <strong>Classes</strong> with <code>class_id</code>, and "Set both merge operations to Left outer". The table that comes out has 13 rows, one per grade, for example Brett, Learn SQL for fun and profit, 94.</p>
+        <p>Why does it not fan out? Grades is the table at the finest grain, and it is on the left. Students and Classes are lookups: each <code>student_id</code> and each <code>class_id</code> appears once on its side, so every grade row finds exactly one match. Put the finest table on the left and make every right-hand table one row per merge key, and a left outer join can never multiply rows. Tea Club's cost-with-installs blend breaks the second half of that rule the moment cost is finer than installs.</p>
+        <p>Question 2 in the same example renames <code>grade</code> to <code>max_grade</code> with aggregation <strong>MAX</strong>: Underwater basket weaving 99, Learn SQL for fun and profit 94, How to train an attack iguana 32, Home fusion made easy 88. Question 3 merges two Grades tables on <code>class_id = class_id</code> and <code>max_grade = grade</code> to find who scored each top grade: an equality condition on two dimensions at once.</p>
+      </div>
+    </details>
+
+    <div class="callout example">
+      <span class="ex-pill">Real world</span>
+      <p><strong>The best month Facebook never had.</strong> A constructed scene: the marketing lead adds a campaign breakdown to the blended table "for detail", and Facebook's installs jump from 288 to 864 overnight. The weekly email goes out celebrating Facebook's install growth. The finance partner, comparing against the AppsFlyer console, finds the install count there unchanged. One dimension on one side of a blend had tripled one source.</p>
+    </div>
+  </section>
+
+  <section class="section" id="part-3">
+    <div class="section-kicker">
+      <span class="klabel">Part 3 · covers ratios across a blend, left outer against full outer, and revenue against cost</span>
+      <h2>Ratios across a blend, and which rows survive</h2>
+      <span class="tag concept">5 min live</span>
+    </div>
+    <p class="lede">Cost per install is cost divided by installs, two fields from two tables, so it must be a chart-specific field: <code>SUM(cost) / SUM(installs)</code>. Written that way it gives 3.63 for the four paid sources together. The per-source figures are 4.63, 4.84, 2.01 and 1.99, and their plain average is 3.37: the session 2 lesson, now across two data sources. Then the join operator decides which media sources appear at all.</p>
+
+    <figure class="zoomable">
+      <svg viewBox="0 0 880 420" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Chart c8, AppsFlyer cost blended with customer revenue on media_source. Left outer, with cost on the left, returns 4 rows: Apple Search Ads cost 361.42, revenue 288.00, ROAS 0.80; Facebook Ads 1,393.51, 1,108.97, 0.80; brewreach_int 223.27, 573.10, 2.57; steepmedia_int 300.65, 448.50, 1.49. Full outer returns 8 rows: the same 4 plus 4 media sources that have revenue but no cost row, organic among them, with an empty cost side and so no ROAS.">
+        <defs>
+          <filter id="b5cSk" x="-3%" y="-3%" width="106%" height="106%"><feTurbulence type="fractalNoise" baseFrequency="0.02" numOctaves="2" seed="8" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="2.2" xChannelSelector="R" yChannelSelector="G"/></filter>
+          <marker id="b5cAr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M1 1 L9 5 L1 9" fill="none" stroke="#1B1A29" stroke-width="1.6" stroke-linecap="round"/></marker>
+        </defs>
+        <style>
+          .b5cH { font: 800 12px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #1B1A29; }
+          .b5cL { font: 600 12px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #1B1A29; }
+          .b5cS { font: 400 11px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #4A4858; }
+          .b5cA { font: 700 11px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #48448A; }
+          .b5cW { font: 700 11px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #99245A; }
+        </style>
+
+        <text class="b5cH" x="30" y="26">SAME TWO TABLES, TWO JOIN OPERATORS: WHICH MEDIA SOURCES SURVIVE</text>
+
+        <g filter="url(#b5cSk)" fill="none" stroke="#1B1A29" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="30" y="46" width="400" height="290" rx="12" fill="#F5F4FC"/>
+          <rect x="450" y="46" width="400" height="290" rx="12" fill="#FFFFFF"/>
+          <rect x="466" y="232" width="368" height="88" rx="8" fill="#FDF0F5"/>
+        </g>
+        <g fill="none" stroke="#C9C8D4" stroke-width="1">
+          <path d="M46 104 L414 104"/>
+          <path d="M466 104 L834 104"/>
+        </g>
+
+        <text class="b5cA" x="46" y="70">LEFT OUTER · COST ON THE LEFT · 4 ROWS</text>
+        <text class="b5cS" x="46" y="96">media_source</text>
+        <text class="b5cS" x="180" y="96">cost</text>
+        <text class="b5cS" x="260" y="96">revenue</text>
+        <text class="b5cS" x="350" y="96">ROAS</text>
+        <text class="b5cL" x="46" y="126">Apple Search Ads</text>
+        <text class="b5cL" x="180" y="126">361.42</text>
+        <text class="b5cL" x="260" y="126">288.00</text>
+        <text class="b5cL" x="350" y="126">0.80</text>
+        <text class="b5cL" x="46" y="150">Facebook Ads</text>
+        <text class="b5cL" x="180" y="150">1,393.51</text>
+        <text class="b5cL" x="260" y="150">1,108.97</text>
+        <text class="b5cL" x="350" y="150">0.80</text>
+        <text class="b5cL" x="46" y="174">brewreach_int</text>
+        <text class="b5cL" x="180" y="174">223.27</text>
+        <text class="b5cL" x="260" y="174">573.10</text>
+        <text class="b5cL" x="350" y="174">2.57</text>
+        <text class="b5cL" x="46" y="198">steepmedia_int</text>
+        <text class="b5cL" x="180" y="198">300.65</text>
+        <text class="b5cL" x="260" y="198">448.50</text>
+        <text class="b5cL" x="350" y="198">1.49</text>
+        <text class="b5cS" x="46" y="240">Every row with spend is kept; a source that</text>
+        <text class="b5cS" x="46" y="256">earns revenue but has no cost row is not shown.</text>
+        <text class="b5cS" x="46" y="288">Right for "what did our spend return?"</text>
+        <text class="b5cS" x="46" y="304">ROAS = SUM(revenue_gbp_sept) / SUM(cost)</text>
+
+        <text class="b5cA" x="466" y="70">FULL OUTER · 8 ROWS</text>
+        <text class="b5cS" x="466" y="96">media_source</text>
+        <text class="b5cS" x="600" y="96">cost</text>
+        <text class="b5cS" x="680" y="96">revenue</text>
+        <text class="b5cS" x="770" y="96">ROAS</text>
+        <text class="b5cL" x="466" y="126">Apple Search Ads</text>
+        <text class="b5cL" x="600" y="126">361.42</text>
+        <text class="b5cL" x="680" y="126">288.00</text>
+        <text class="b5cL" x="770" y="126">0.80</text>
+        <text class="b5cL" x="466" y="150">Facebook Ads</text>
+        <text class="b5cL" x="600" y="150">1,393.51</text>
+        <text class="b5cL" x="680" y="150">1,108.97</text>
+        <text class="b5cL" x="770" y="150">0.80</text>
+        <text class="b5cL" x="466" y="174">brewreach_int</text>
+        <text class="b5cL" x="600" y="174">223.27</text>
+        <text class="b5cL" x="680" y="174">573.10</text>
+        <text class="b5cL" x="770" y="174">2.57</text>
+        <text class="b5cL" x="466" y="198">steepmedia_int</text>
+        <text class="b5cL" x="600" y="198">300.65</text>
+        <text class="b5cL" x="680" y="198">448.50</text>
+        <text class="b5cL" x="770" y="198">1.49</text>
+        <text class="b5cW" x="480" y="254">+ 4 ROWS WITH REVENUE BUT NO COST</text>
+        <text class="b5cS" x="480" y="274" style="fill:#1B1A29">organic is one of them</text>
+        <text class="b5cS" x="480" y="292" style="fill:#1B1A29">cost side empty, so ROAS has nothing to divide by</text>
+        <text class="b5cS" x="480" y="310" style="fill:#1B1A29">how the empty cell displays: the pages read do not say</text>
+
+        <text class="b5cS" x="30" y="364">Revenue is from the customer table: Firebase traffic_source values never match AppsFlyer media_source.</text>
+        <text class="b5cS" x="30" y="382">Computed in DuckDB 1.5.3 on the same files (constructed Kettle &amp; Co data).</text>
+        <text class="b5cS" x="30" y="400">Schematic, as documented; not a screenshot.</text>
+      </svg>
+      <figcaption>🔍 Click to zoom - left outer answers "what did the spend return"; full outer shows every source that earned money, including the ones nobody paid for</figcaption>
+    </figure>
+
+    <details class="card">
+      <summary><span class="mode live">Live</span>Cost per install as a chart-specific ratio of sums<span class="mini">3 min</span><span class="caret">▶</span></summary>
+      <div class="body">
+        <p>In the blend, cost and installs arrive as numbers the chart aggregates again ("Metrics from the underlying data sources become unaggregated numeric dimensions in the blend"). A chart-specific field <code>SUM(cost) / SUM(installs)</code> sums each column over whatever rows the chart is showing, then divides once. In a table by media source that gives 361.42 / 78 = 4.63 for Apple Search Ads, 1,393.51 / 288 = 4.84 for Facebook Ads, 223.27 / 111 = 2.01 for brewreach_int and 300.65 / 151 = 1.99 for steepmedia_int. In a scorecard, which has no dimension, it gives 2,278.85 / 628 = 3.63.</p>
+        <p>The tempting wrong answer is the average of the four per-source figures, 3.37. It treats Apple Search Ads' 78 installs as if they weighed the same as Facebook's 288. You meet that wrong answer whenever cost per install arrives already divided, one value per source, and gets averaged again.</p>
+      </div>
+    </details>
+
+    <details class="card">
+      <summary><span class="mode self">Self-study</span>Auto-blended scorecards, and a disagreement in the docs<span class="mini">3 min</span><span class="caret">▶</span></summary>
+      <div class="body">
+        <p>There is a shortcut: "Blending two scorecards automatically creates a ratio metric, using the first chart you select as the numerator and the second chart as the denominator." Select a cost scorecard, then an installs scorecard, right-click, <strong>Blend data</strong>.</p>
+        <p>The pages disagree on the click order. Create, edit, and manage blends says the first chart selected is the numerator. The tutorial Create a ratio field based on filtered metrics says "Select the Course Registrations scorecard, then select the Course Completions scorecard", and its result reads "Course Completion Rate 23.80%", which is 700 completions over 2,941 registrations: the second chart on top. We do not know which page is right. So the build-along writes the ratio by hand, where the formula says which field is on top, and if you try the shortcut, check the result against 3.63 before you trust it.</p>
+      </div>
+    </details>
+
+    <details class="card">
+      <summary><span class="mode self">Self-study</span>Why c8 uses the customer table, not Firebase<span class="mini">2 min</span><span class="caret">▶</span></summary>
+      <div class="body">
+        <p>The obvious revenue source is the events file, but its <code>traffic_source</code> values ((direct), google-play, kettle_email, brew_buddy_web, teabox_qr) never equal AppsFlyer's <code>media_source</code> values. Merge conditions are equality only, so a blend on those two columns would match nothing. Kettle's customer table carries an AppsFlyer-style <code>media_source</code> per customer and September revenue in <code>revenue_gbp_sept</code>, so c8 blends cost with that table. If two sources spell the same thing differently, the documented route is a calculated field inside one blend table to reformat the key ("You can merge tables based on calculated fields"), but no reformatting turns a web referrer into an ad network.</p>
+      </div>
+    </details>
+
+    <div class="callout tip">
+      <p><strong>What a blend does to the bill.</strong> "For a blended data source, the data freshness setting will be the minimum refresh time for all the data sources that are included in the blend." Blend a Google Sheet (15 minutes) into a BigQuery chart (12 hours on Tea Club) and that chart refreshes every 15 minutes. On the bench in builder session 8, adding a live Sheet to the two blends moves the modelled list price from $7.98 to $8.06 a month on rung 3 and from $0.38 to $0.68 on rung 5 (modelled; prices as read on 13 December 2026, re-verify). Tonight's CSV blends send BigQuery nothing.</p>
+    </div>
+
+    <div class="callout example">
+      <span class="ex-pill">Real world</span>
+      <p><strong>The source that paid for itself.</strong> A constructed scene: the c8 table on left outer shows four paid sources, two of them below 1.0 ROAS. The marketing lead switches it to full outer to "see everything", and four sources with revenue but no spend appear, organic among them. Same blend, same data; the left outer table answers "which spend returned money", the full outer one answers "where did customers come from". Kettle keeps left outer on c8 and labels the table "paid sources only".</p>
+    </div>
+  </section>
+
+  <section class="section" id="demo-1">
+    <div class="section-kicker">
+      <span class="klabel">Build-along</span>
+      <h2>c7 cost per install, c8 revenue against cost, one fan-out</h2>
+      <span class="tag demo">★ 22 min · everyone builds</span>
+    </div>
+    <p class="lede">Open your report and add a page called Acquisition. You need three CSV data sources: <code>appsflyer_cost_sept.csv</code> and <code>appsflyer_installs_sept.csv</code> (from session 1's optional step) and <code>teaclub_customer.csv</code>, all in the <a href="https://github.com/phoebefu6/learn-data-studio-with-phoebe/tree/main/materials/data">data folder ↗</a>. Everything here works on the CSV route; on BigQuery the same blends read <code>appsflyer_raw.cost</code>, <code>appsflyer_raw.installs</code> and <code>teaclub_mart.customer</code>. All steps are as documented; the UI is not shown as screenshots.</p>
+
+    <figure class="zoomable">
+      <svg viewBox="0 0 880 440" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Schematic of the blend editor and the finished Acquisition page, not a screenshot. Top: Table 1 AppsFlyer cost with dimension media_source and metric cost; a merge configuration box set to Left outer with merge condition media_source equals media_source; Table 2 AppsFlyer installs with dimension media_source and metric Record Count renamed installs. Bottom: scorecard c7 cost per install 3.63 from SUM(cost) divided by SUM(installs); table c8 revenue against cost by media source with ROAS 0.80, 0.80, 2.57 and 1.49.">
+        <defs>
+          <filter id="b5dSk" x="-3%" y="-3%" width="106%" height="106%"><feTurbulence type="fractalNoise" baseFrequency="0.02" numOctaves="2" seed="3" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="2.2" xChannelSelector="R" yChannelSelector="G"/></filter>
+          <marker id="b5dAr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M1 1 L9 5 L1 9" fill="none" stroke="#1B1A29" stroke-width="1.6" stroke-linecap="round"/></marker>
+        </defs>
+        <style>
+          .b5dH { font: 800 12px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #1B1A29; }
+          .b5dL { font: 600 12px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #1B1A29; }
+          .b5dS { font: 400 11px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #4A4858; }
+          .b5dA { font: 700 11px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #48448A; }
+          .b5dW { font: 700 11px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #FFFFFF; }
+          .b5dN { font: 800 26px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #1B1A29; }
+        </style>
+
+        <text class="b5dH" x="30" y="26">THE BLEND YOU BUILD, AND THE PAGE IT FEEDS (SCHEMATIC, AS DOCUMENTED)</text>
+
+        <g filter="url(#b5dSk)" fill="none" stroke="#1B1A29" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="30" y="46" width="240" height="140" rx="10" fill="#FFFFFF"/>
+          <rect x="30" y="46" width="240" height="30" rx="10" fill="#716DB0"/>
+          <rect x="310" y="66" width="260" height="100" rx="10" fill="#DBDAF3"/>
+          <rect x="610" y="46" width="240" height="140" rx="10" fill="#FFFFFF"/>
+          <rect x="610" y="46" width="240" height="30" rx="10" fill="#716DB0"/>
+          <path d="M272 116 L306 116" marker-end="url(#b5dAr)"/>
+          <path d="M608 116 L574 116" marker-end="url(#b5dAr)"/>
+          <rect x="30" y="220" width="240" height="150" rx="10" fill="#FFFFFF"/>
+          <rect x="30" y="220" width="240" height="30" rx="10" fill="#716DB0"/>
+          <rect x="300" y="220" width="550" height="150" rx="10" fill="#FFFFFF"/>
+          <rect x="300" y="220" width="550" height="30" rx="10" fill="#716DB0"/>
+        </g>
+
+        <text class="b5dW" x="44" y="66">TABLE 1 · AppsFlyer cost</text>
+        <text class="b5dS" x="44" y="100">Dimension</text>
+        <text class="b5dL" x="44" y="118">media_source</text>
+        <text class="b5dS" x="44" y="142">Metric</text>
+        <text class="b5dL" x="44" y="160">cost (Sum)</text>
+
+        <text class="b5dL" x="326" y="92">Left outer</text>
+        <text class="b5dS" x="326" y="114" style="fill:#1B1A29">Merge conditions</text>
+        <text class="b5dL" x="326" y="134">media_source = media_source</text>
+        <text class="b5dS" x="326" y="154" style="fill:#1B1A29">equality only; then Save</text>
+
+        <text class="b5dW" x="624" y="66">TABLE 2 · AppsFlyer installs</text>
+        <text class="b5dS" x="624" y="100">Dimension</text>
+        <text class="b5dL" x="624" y="118">media_source</text>
+        <text class="b5dS" x="624" y="142">Metric</text>
+        <text class="b5dL" x="624" y="160">Record Count, as installs</text>
+
+        <text class="b5dW" x="44" y="240">c7 · COST PER INSTALL</text>
+        <text class="b5dN" x="44" y="296">£3.63</text>
+        <text class="b5dS" x="44" y="322">SUM(cost) / SUM(installs)</text>
+        <text class="b5dS" x="44" y="340">chart-specific field</text>
+        <text class="b5dS" x="44" y="356">2,278.85 / 628</text>
+
+        <text class="b5dW" x="314" y="240">c8 · REVENUE VS COST BY MEDIA SOURCE (cost + customer, Left outer)</text>
+        <text class="b5dS" x="314" y="270">media_source</text>
+        <text class="b5dS" x="490" y="270">cost</text>
+        <text class="b5dS" x="590" y="270">revenue_gbp_sept</text>
+        <text class="b5dS" x="740" y="270">ROAS</text>
+        <text class="b5dL" x="314" y="292">Apple Search Ads</text>
+        <text class="b5dL" x="490" y="292">361.42</text>
+        <text class="b5dL" x="590" y="292">288.00</text>
+        <text class="b5dL" x="740" y="292">0.80</text>
+        <text class="b5dL" x="314" y="312">Facebook Ads</text>
+        <text class="b5dL" x="490" y="312">1,393.51</text>
+        <text class="b5dL" x="590" y="312">1,108.97</text>
+        <text class="b5dL" x="740" y="312">0.80</text>
+        <text class="b5dL" x="314" y="332">brewreach_int</text>
+        <text class="b5dL" x="490" y="332">223.27</text>
+        <text class="b5dL" x="590" y="332">573.10</text>
+        <text class="b5dL" x="740" y="332">2.57</text>
+        <text class="b5dL" x="314" y="352">steepmedia_int</text>
+        <text class="b5dL" x="490" y="352">300.65</text>
+        <text class="b5dL" x="590" y="352">448.50</text>
+        <text class="b5dL" x="740" y="352">1.49</text>
+
+        <text class="b5dS" x="30" y="396">Answer key computed in DuckDB 1.5.3 on the same files (constructed Kettle &amp; Co data, September 2026).</text>
+        <text class="b5dS" x="30" y="414">Blend editor and page drawn as documented; not a screenshot.</text>
+      </svg>
+      <figcaption>🔍 Click to zoom - same dimension on both tables, one merge condition, and every cross-table number written as a chart-specific ratio of sums</figcaption>
+    </figure>
+
+    <div class="steps">
+      <div class="step">
+        <p><strong>Start the cost-with-installs blend.</strong> On the Acquisition page add a scorecard. With it selected, under <strong>Data source</strong> in the properties panel click <strong>+BLEND DATA</strong>. Point the first table at your AppsFlyer cost data source, add dimension <code>media_source</code> and metric <code>cost</code>. Click <strong>Merge another table</strong>, select the installs data source, add dimension <code>media_source</code> and metric Record Count, and rename that metric <code>installs</code> (if your editor keeps the original name, use the name it shows in the formulas below).</p>
+        <div class="prompt-box good"><span class="label">★ The merge configuration</span>Click the merge configuration box between the two tables
+Join operator:      Left outer
+Merge conditions:   media_source  =  media_source
+Save, then rename the blend "Cost with installs"</div>
+      </div>
+      <div class="step">
+        <p><strong>c7: the cost per install scorecard.</strong> On the blended scorecard, in the <strong>Setup</strong> tab of the <strong>Properties</strong> panel click <strong>+ Add metric</strong>, then <strong>+ ADD FIELD</strong>, name it <code>Cost per install</code>, enter the formula and click <strong>APPLY</strong>. Set its type to Currency with the pound symbol. It has to be chart-specific: a data source field cannot see both tables.</p>
+        <div class="prompt-box good"><span class="label">★ Cost per install (chart-specific, ratio of sums)</span>SUM(cost) / SUM(installs)</div>
+      </div>
+      <div class="step">
+        <p><strong>The per-source table.</strong> Copy the scorecard (a copy keeps its chart-specific field), change the copy to a table, and add dimension <code>media_source</code> plus metrics <code>cost</code> and <code>installs</code>. Check both against the answer key. The DuckDB query counts every installs row, install and reinstall alike, just as Record Count does.</p>
+        <div class="prompt-box good"><span class="label">★ Computed in DuckDB 1.5.3 on the same file</span>media_source     | cost_gbp | installs | cost_per_install
+Apple Search Ads | 361.42   | 78       | 4.63
+Facebook Ads     | 1393.51  | 288      | 4.84
+brewreach_int    | 223.27   | 111      | 2.01
+steepmedia_int   | 300.65   | 151      | 1.99
+
+Paid CPI as ratio of sums SUM(cost)/SUM(installs) = 3.63 GBP; average of
+the four per-source CPIs = 3.37 GBP; paid installs matched = 628.</div>
+        <p>Your c7 scorecard should read £3.63, and the table four rows. If the scorecard reads 3.37, something is averaging per-source ratios instead of summing first.</p>
+      </div>
+      <div class="step">
+        <p><strong>c8: revenue against cost.</strong> Add a table, click <strong>+BLEND DATA</strong> again and build a second blend: Table 1 the cost data source (dimension <code>media_source</code>, metric <code>cost</code>), Table 2 the customer data source (dimension <code>media_source</code>, metric <code>revenue_gbp_sept</code>), <strong>Left outer</strong> on <code>media_source = media_source</code>. Name it "Cost with revenue". On the table add a chart-specific field <code>ROAS</code>.</p>
+        <div class="prompt-box good"><span class="label">★ ROAS (chart-specific, ratio of sums)</span>SUM(revenue_gbp_sept) / SUM(cost)</div>
+        <div class="prompt-box good"><span class="label">★ Computed in DuckDB 1.5.3 on the same file (trimmed)</span>media_source     | cost_gbp | revenue_gbp | roas
+Apple Search Ads | 361.42   | 288.0       | 0.8
+Facebook Ads     | 1393.51  | 1108.97     | 0.8
+brewreach_int    | 223.27   | 573.1       | 2.57
+steepmedia_int   | 300.65   | 448.5       | 1.49
+
+Same blend as Full outer join:
+rows_full_outer | revenue_only_sources
+8               | 4</div>
+        <p>Now open the blend, switch the operator to <strong>Full outer</strong> and save: the table should grow to 8 rows, four of them with revenue and no cost. Switch back to <strong>Left outer</strong>; c8 is a paid-sources table.</p>
+      </div>
+      <div class="step">
+        <p><strong>Break it on purpose.</strong> Edit "Cost with installs" and add <code>campaign</code> as a second dimension on Table 1 only. Leave the merge condition alone. On your per-source table turn on <strong>Show summary row</strong>, or add a scorecard of <code>installs</code> on the blend: the total jumps to 1,204, and the cost per install scorecard falls, because its denominator nearly doubled.</p>
+      </div>
+      <div class="step">
+        <p><strong>Fix it, either way.</strong> Remove <code>campaign</code> from Table 1, and installs return to 628 and c7 to £3.63. Or keep the campaign detail properly: add <code>campaign</code> to Table 2 as well, and add <code>campaign = campaign</code> to the <strong>Merge conditions</strong> beside <code>media_source</code>. The answer key does not compute that second version; its installs total should not exceed 628. Leave c7 on the first fix.</p>
+      </div>
+    </div>
+
+    <div class="prompt-box bad"><span class="label">✗ The fan-out: cost keeps campaign, installs only media_source, join on media_source</span>blended_rows | installs_after_join | cost_after_join
+6            | 1204                | 2278.85
+
+Campaigns per media source in cost (why installs repeat):
+Apple Search Ads 1 · Facebook Ads 3 · brewreach_int 1 · steepmedia_int 1
+
+True paid installs (sources that have cost): 628</div>
+
+    <div class="callout tip">
+      <p><strong>Check the side that should not move.</strong> After any blend change, look at one total from each table. If the cost total still reads 2,278.85 but installs moved, the installs side is being copied. A blend that changes one side's total without a filter has changed its grain.</p>
+    </div>
+  </section>
+
+  <section class="section" id="exercise">
+    <div class="section-kicker">
+      <span class="klabel">Homework</span>
+      <h2>Before session 6</h2>
+      <span class="tag exercise">30 min</span>
+    </div>
+    <ol>
+      <li><strong>Explain 1,204 in three lines.</strong> Write a note for the marketing lead: which table had the extra dimension, which source was copied and how many times, and why cost did not move.</li>
+      <li><strong>Prove 3.63 against 3.37.</strong> From your per-source table, average the four cost per install values, then divide total cost by total installs. Write one sentence on why the second is the number for the scorecard.</li>
+      <li><strong>Build the campaign-grain fix.</strong> Join cost and installs on <code>media_source</code> and <code>campaign</code>, and note which install rows no longer match any cost row. The answer key does not compute this, so record what you see and check the total stays at or below 628.</li>
+      <li><strong>Try the auto-blend shortcut.</strong> Build a cost scorecard and an installs scorecard, select cost first, right-click and <strong>Blend data</strong>. Does the result read 3.63, or its inverse? Note which page your result agrees with.</li>
+    </ol>
+  </section>
+
+  <section class="section" id="quiz">
+    <div class="section-kicker">
+      <span class="klabel">Check yourself</span>
+      <h2>Three questions</h2>
+    </div>
+    <p>Clear all three and builder session 5 gets stamped in your passport.</p>
+
+    <div class="quiz-q" data-answer="2">
+      <p class="qtext">1 · What does Data Studio do to each table in a blend before the merge runs?</p>
+      <button class="qopt" type="button">A · Nothing; it joins the raw rows, exactly like a SQL join</button>
+      <button class="qopt" type="button">B · It removes duplicate rows from both tables, as a union would</button>
+      <button class="qopt" type="button">C · It groups and aggregates each table by the dimensions chosen for that table</button>
+      <button class="qopt" type="button">D · It applies the chart's metric filters to each table</button>
+      <p class="qwhy">"Before merging, Data Studio groups and aggregates rows in each table based on its dimensions." That is why 180 cost rows become four and why identical rows can collapse. Metric filters on the chart come after the blend.</p>
+    </div>
+
+    <div class="quiz-q" data-answer="0">
+      <p class="qtext">2 · Your blended installs total reads 1,204; AppsFlyer says the paid sources had 628. What most likely happened?</p>
+      <button class="qopt" type="button">A · The cost table has campaign as a dimension and the installs table does not, so each source's installs repeat on every campaign row</button>
+      <button class="qopt" type="button">B · The join operator is Left outer, which always doubles the right table</button>
+      <button class="qopt" type="button">C · Reinstalls were counted twice by Record Count</button>
+      <button class="qopt" type="button">D · The blend has more than five tables</button>
+      <p class="qwhy">"Multiple matches for the join condition can result in more rows appearing in the blended data than exist in the leftmost data source." Facebook Ads has three campaigns, so its 288 installs appear three times: 864 plus 340 for the others makes 1,204.</p>
+    </div>
+
+    <div class="quiz-q" data-answer="3">
+      <p class="qtext">3 · Your Market field from session 2 is missing from the blended chart's field list. Why?</p>
+      <button class="qopt" type="button">A · Blends hide Text fields</button>
+      <button class="qopt" type="button">B · Calculated fields need Data Studio Pro (formerly Looker Studio Pro) inside a blend</button>
+      <button class="qopt" type="button">C · The blend has to be refreshed before new fields appear</button>
+      <button class="qopt" type="button">D · Data source calculated fields cannot be used with blended data; rebuild it inside a blend table or as a chart-specific field</button>
+      <p class="qwhy">"You can't use a data source calculated field with blended data." A blend table can hold its own calculated field, but it "can only reference fields from that specific table"; cross-table maths is a chart-specific field. No Pro requirement is stated.</p>
+    </div>
+
+    <p class="quiz-score"></p>
+  </section>
+
+  <section class="section" id="official">
+    <div class="section-kicker">
+      <span class="klabel">Sources covered</span>
+      <h2>What this session teaches, and where it came from</h2>
+    </div>
+    <div class="covered">
+      <div class="covered-row"><span class="status pill solid">✓</span><span class="name">Five data sources; five join operators and union; equality-only conditions; pre-aggregation; metrics become dimensions; blends embedded in the report</span><span class="note">How blends work, Data Studio Help (docs.cloud.google.com/data-studio/how-blends-work), read 13 December 2026</span></div>
+      <div class="covered-row"><span class="status pill solid">✓</span><span class="name">10 dimensions per join condition; Left outer as auto-blend default; collapse and fan-out; left-to-right evaluation</span><span class="note">Blending tips and advanced concepts, Data Studio Help (docs.cloud.google.com/data-studio/blending-tips-and-advanced-concepts), read 13 December 2026</span></div>
+      <div class="covered-row"><span class="status pill solid">✓</span><span class="name">+BLEND DATA, Merge another table, Merge conditions, no mixing joins and unions, calculated fields in a blend table, auto-blend ratio</span><span class="note">Create, edit, and manage blends, Data Studio Help (docs.cloud.google.com/data-studio/create-edit-and-manage-blends), read 13 December 2026</span></div>
+      <div class="covered-row"><span class="status pill solid">✓</span><span class="name">Classes, students and grades</span><span class="note">Blending example: classes, students, and grades, Data Studio Help (docs.cloud.google.com/data-studio/blending-example-classes-students-and-grades), read 13 December 2026</span></div>
+      <div class="covered-row"><span class="status pill solid">✓</span><span class="name">Data source calculated fields not usable with blends; chart-specific fields</span><span class="note">About calculated fields, Data Studio Help (docs.cloud.google.com/data-studio/about-calculated-fields), read 13 December 2026</span></div>
+      <div class="covered-row"><span class="status pill solid">✓</span><span class="name">Union merge operator and the renamed merge labels (5 November 2026)</span><span class="note">Release notes, Data Studio Help (docs.cloud.google.com/data-studio/release-notes), read 13 December 2026</span></div>
+      <div class="covered-row"><span class="status pill solid">✓</span><span class="name">Blend freshness is the minimum of its sources</span><span class="note">Manage data freshness, Data Studio Help (docs.cloud.google.com/data-studio/manage-data-freshness), read 13 December 2026; bill figures from the session 8 bench canon (modelled)</span></div>
+      <div class="covered-row"><span class="status pill light">◐</span><span class="name">Auto-blend ratio: which scorecard is the numerator</span><span class="note">Docs disagree: Create, edit, and manage blends against Create a ratio field based on filtered metrics, Data Studio Help (docs.cloud.google.com/data-studio/tutorial-create-a-ratio-field-based-on-filtered-metrics), read 13 December 2026</span></div>
+      <div class="covered-row"><span class="status pill light">◐</span><span class="name">Blending tier, and how unmatched cells display</span><span class="note">The documentation read does not say: no Pro banner on the blending pages, and no stated value for the non-matching side of an outer join</span></div>
+      <div class="covered-row"><span class="status pill light">◐</span><span class="name">The Tea Club files and every table value</span><span class="note">Constructed data; values computed in DuckDB 1.5.3 on the same files; the Data Studio steps are as documented, not screenshots</span></div>
+    </div>
+    <p class="mono" style="margin-top:14px">Every fact on this page, and its verification tier, is recorded in the course's source map.</p>
+  </section>
+
+  <section class="cheat" id="cheatsheet">
+    <h3>Builder session 5 cheat sheet <span>· pin this</span></h3>
+    <div class="grid-2">
+      <div class="cheat-item"><b>Group, then join</b><span>Each blend table is grouped by its own dimensions before the merge. Pick dimensions per table on purpose.</span></div>
+      <div class="cheat-item"><b>The limits</b><span>Five sources. Five joins plus union, never mixed. Equality conditions only. 10 dimensions per join condition.</span></div>
+      <div class="cheat-item"><b>Fan-out</b><span>The side with fewer dimensions gets copied. Campaign on cost only: 1,204 installs instead of 628.</span></div>
+      <div class="cheat-item"><b>Fix the grain</b><span>Drop the extra dimension, or add it to both tables and to the Merge conditions.</span></div>
+      <div class="cheat-item"><b>Cross-table maths</b><span>Chart-specific field, ratio of sums: SUM(cost) / SUM(installs) = 3.63, never the 3.37 average.</span></div>
+      <div class="cheat-item"><b>Which rows survive</b><span>Left outer: every cost row (4). Full outer: plus revenue-only sources (8). Choose by the question.</span></div>
+    </div>
+  </section>
+
+  <div class="callout next">
+    <span class="nx-pill">Next session</span>
+    <p>Custom queries and extracts. When a blend is not enough, write the join yourself in BigQuery SQL with <code>@DS_START_DATE</code> and <code>@DS_END_DATE</code>, build the weekly cohort table c10, and learn the extract limits that make a chart send BigQuery nothing. Partitioning itself is taught in <a href="https://phoebefu6.github.io/learn-bigquery-with-phoebe/">Learn BigQuery with Phoebe</a>.</p>
+  </div>
+
+  <footer class="pagefoot">
+    <span>Builder session 5 of 8 · learn-data-studio-with-phoebe · by Phoebe Fu &nbsp;·&nbsp; 📚 <a href="https://phoebefu6.github.io/learn-with-phoebe/">Learn with Phoebe ↗</a></span>
+    <span><a href="b4-filters-controls-and-parameters.html">← Previous: Filters, controls and parameters</a> &nbsp;·&nbsp; <a href="b6-custom-queries-and-extracts.html">Next: Custom queries and extracts →</a></span>
+  </footer>
+
+</main>
+
+<script src="../assets/app.js?v=1"></script>
+</body>
+</html>

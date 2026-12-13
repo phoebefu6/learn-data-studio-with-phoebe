@@ -1,0 +1,477 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<!-- social:start -->
+<meta name="description" content="Builder session 8 of 8, the capstone. A live bench prices Kettle &amp; Co's constructed 12-chart Data Studio report on BigQuery at five rungs, from a live custom query on the raw export to a pre-aggregated mart, with levers, three break buttons and the cache myth.">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Learn with Phoebe">
+<meta property="og:title" content="The dashboard bill bench - learn data studio with phoebe">
+<meta property="og:description" content="Builder session 8 of 8. Five rungs, five levers, three ways to break it: what one Data Studio report really asks of BigQuery.">
+<meta property="og:url" content="https://phoebefu6.github.io/learn-data-studio-with-phoebe/courses/b8-the-dashboard-bill-bench.html">
+<meta property="og:image" content="https://phoebefu6.github.io/learn-data-studio-with-phoebe/assets/og-cover.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="The dashboard bill bench - learn data studio with phoebe">
+<meta name="twitter:description" content="Builder session 8 of 8. Price a Data Studio report on BigQuery, rung by rung.">
+<meta name="twitter:image" content="https://phoebefu6.github.io/learn-data-studio-with-phoebe/assets/og-cover.png">
+<!-- social:end -->
+<title>Builder session 8 · The dashboard bill bench - learn data studio with phoebe</title>
+<link rel="stylesheet" href="../assets/style.css?v=1">
+</head>
+<body>
+
+<div class="toolbar">
+  <div class="wrap">
+    <span class="crumb"><a href="../index.html">learn-data-studio-with-phoebe</a> / Builder session 8 of 8</span>
+    <button class="btn" id="toggle-all" type="button">Expand all</button>
+    <button class="btn primary" id="zoom-toggle" type="button">Projector zoom: off</button>
+  </div>
+</div>
+
+<header class="masthead">
+  <div class="wrap">
+    <div class="eyebrow">Learn Data Studio with Phoebe · Builder track · Session 8 of 8</div>
+    <h1>The dashboard bill <span class="accent">bench</span></h1>
+    <p class="sub">The capstone. Kettle &amp; Co's constructed weekly growth report, three pages and twelve charts on BigQuery, grown to 18 months of history and opened by ten people a day. A live bench prices it at five rungs, from a custom query on the raw export to a pre-aggregated mart, lets you pull five levers, and gives you three buttons that break one rule each. Then you write the runbook that keeps the report on the rung you chose.</p>
+    <div class="chip-row">
+      <span class="chip level">🔴 Capstone</span>
+      <span class="chip audience">Analysts and report builders</span>
+      <span class="chip audience">Browser only; no account needed for the bench</span>
+      <span class="chip time">45 min</span>
+    </div>
+    <div class="agenda">
+      <span class="a1" style="flex:1">0-3 · Welcome</span>
+      <span class="a2" style="flex:3">3-12 · Five rungs, one report</span>
+      <span class="a3" style="flex:6">12-40 · The bench and the runbook</span>
+      <span class="a4" style="flex:1">40-45 · Q&amp;A</span>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <section class="section" id="intro">
+    <div class="section-kicker">
+      <span class="klabel">Part 0</span>
+      <h2>Where we start</h2>
+    </div>
+    <p class="lede">Eighteen months after launch, Kettle &amp; Co's constructed Tea Club app has grown, and the September tables you built on in session 1 are now a small corner of a large warehouse. The weekly growth report has not changed: the same three pages, twelve charts, the same date, platform and country controls, the same 12-hour data freshness. The finance partner forwards a BigQuery invoice line labelled <code>requestor:looker_studio</code> and asks the question leader session 3 promised you would be able to answer: which part of the report is that, and what would make it smaller?</p>
+
+    <div class="callout tip">
+      <p><strong>One name change first.</strong> Data Studio was called Looker Studio until April 2026, when Google returned it to its original name; the old lookerstudio.google.com address redirects to datastudio.google.com. The BigQuery job label still reads <code>requestor:looker_studio</code>.</p>
+    </div>
+
+    <div class="legend">
+      <span class="pill">🎫 Clear all three quiz questions to stamp your passport</span>
+      <span class="pill">Live = presented in the 45 minutes</span>
+      <span class="pill">Self-study = the full depth, after class</span>
+      <span class="pill">★ Build-along = you make the artifact</span>
+    </div>
+
+    <div class="callout win">
+      <p><strong>★ What you walk out with tonight.</strong> A priced ladder for one real-shaped report ($57.82 a month at list price on rung 1, $0.38 on rung 5, constructed), the two numbers that answer "the cache makes it free", the three changes that quietly undo the work, and a one-page reporting cost runbook for your own team's busiest report.</p>
+    </div>
+  </section>
+
+  <section class="section" id="part-1">
+    <div class="section-kicker">
+      <span class="klabel">Part 1 · covers what each rung changes</span>
+      <h2>Each rung removes one reason to ask BigQuery</h2>
+      <span class="tag concept">6 min live</span>
+    </div>
+    <p class="lede">A Data Studio chart on a live BigQuery data source turns into a query each time it needs data it has not seen. Every fix on the ladder works on one of three things: how much each query reads, how often a query is sent at all, and whether the query reaches BigQuery or stays inside Data Studio. The rungs stack: each keeps every fix above it.</p>
+
+    <figure class="zoomable">
+      <svg viewBox="0 0 880 450" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Five rungs as steps going down to the right. Rung 1, a live custom query on the raw export with no date parameter, reads all 18 months: 5,400 queries a month, 9.251 TiB, 57.82 dollars at list price. Rung 2 ticks Use event_date as date range dimension on the partitioned events_flat: same 5,400 queries, 1.872 TiB, 11.70 dollars. Rung 3 lets the 12-hour data freshness cache answer repeat views: 3,540 queries, 1.277 TiB, 7.98 dollars, but 2,700 filter-change queries still go to BigQuery. Rung 4 switches to extract data sources refreshed daily: 150 queries, 0.128 TiB, 0.80 dollars, but the events extract would need 36 million rows and is truncated at 750,000, so its charts are wrong. Rung 5 extracts from two small pre-aggregated mart tables built by nightly scheduled queries: 210 queries, 0.060 TiB, 0.38 dollars, and every extract fits.">
+        <defs>
+          <filter id="b8Sk" x="-3%" y="-3%" width="106%" height="106%"><feTurbulence type="fractalNoise" baseFrequency="0.02" numOctaves="2" seed="7" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="2.2" xChannelSelector="R" yChannelSelector="G"/></filter>
+          <marker id="b8Ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M1 1 L9 5 L1 9" fill="none" stroke="#1B1A29" stroke-width="1.6" stroke-linecap="round"/></marker>
+        </defs>
+        <style>
+          .b8H { font: 800 12px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #1B1A29; }
+          .b8L { font: 600 12px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #1B1A29; }
+          .b8S { font: 400 11px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #4A4858; }
+          .b8A { font: 700 11px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #48448A; }
+          .b8N { font: 800 15px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #1B1A29; }
+          .b8W { font: 700 11px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #FFFFFF; }
+          .b8R { font: 700 11px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #991B1B; }
+        </style>
+
+        <text class="b8H" x="30" y="26">FIVE RUNGS FOR ONE CONSTRUCTED REPORT, 10 VIEWERS A DAY, 18 MONTHS OF HISTORY</text>
+
+        <g filter="url(#b8Sk)" fill="none" stroke="#1B1A29" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="30" y="48" width="160" height="104" rx="10" fill="#F3A6C4"/>
+          <rect x="200" y="108" width="160" height="104" rx="10" fill="#DBDAF3"/>
+          <rect x="370" y="168" width="160" height="104" rx="10" fill="#AECBFA"/>
+          <rect x="540" y="228" width="160" height="104" rx="10" fill="#FEF2F2" stroke="#991B1B"/>
+          <rect x="710" y="288" width="160" height="104" rx="10" fill="#716DB0"/>
+        </g>
+
+        <text class="b8A" x="42" y="68" style="fill:#1B1A29">1 · RAW, LIVE</text>
+        <text class="b8S" x="42" y="86" style="fill:#1B1A29">custom SQL, no date</text>
+        <text class="b8S" x="42" y="102" style="fill:#1B1A29">reads all 18 months</text>
+        <text class="b8N" x="42" y="128">$57.82</text>
+        <text class="b8S" x="42" y="144" style="fill:#1B1A29">5,400 q · 9.251 TiB</text>
+
+        <text class="b8A" x="212" y="128">2 · + PARTITION</text>
+        <text class="b8S" x="212" y="146" style="fill:#1B1A29">date range dimension:</text>
+        <text class="b8S" x="212" y="162" style="fill:#1B1A29">28 days, not 550</text>
+        <text class="b8N" x="212" y="188">$11.70</text>
+        <text class="b8S" x="212" y="204" style="fill:#1B1A29">5,400 q · 1.872 TiB</text>
+
+        <text class="b8A" x="382" y="188">3 · + CACHE (12 H)</text>
+        <text class="b8S" x="382" y="206" style="fill:#1B1A29">repeats from memory;</text>
+        <text class="b8S" x="382" y="222" style="fill:#1B1A29">filters still query</text>
+        <text class="b8N" x="382" y="248">$7.98</text>
+        <text class="b8S" x="382" y="264" style="fill:#1B1A29">3,540 q · 1.277 TiB</text>
+
+        <text class="b8R" x="552" y="248">4 · + EXTRACT</text>
+        <text class="b8S" x="552" y="266" style="fill:#1B1A29">daily snapshot; charts</text>
+        <text class="b8S" x="552" y="282" style="fill:#1B1A29">send BigQuery nothing</text>
+        <text class="b8N" x="552" y="308">$0.80</text>
+        <text class="b8R" x="552" y="324">events: TRUNCATED</text>
+
+        <text class="b8W" x="722" y="308">5 · + MART TABLES</text>
+        <text class="b8W" x="722" y="326">extracts from small</text>
+        <text class="b8W" x="722" y="342">nightly-built tables</text>
+        <text class="b8N" x="722" y="368" style="fill:#FFFFFF">$0.38</text>
+        <text class="b8W" x="722" y="384">210 q · 0.060 TiB</text>
+
+        <text class="b8S" x="30" y="196">List price a month,</text>
+        <text class="b8S" x="30" y="212">$6.25 per TiB, read</text>
+        <text class="b8S" x="30" y="228">13 December 2026.</text>
+        <text class="b8S" x="30" y="268">Queries per chart and</text>
+        <text class="b8S" x="30" y="284">the cache are modelled</text>
+        <text class="b8S" x="30" y="300">from the documentation;</text>
+        <text class="b8S" x="30" y="316">tables are constructed.</text>
+        <text class="b8S" x="30" y="416">Rung 4 is cheap and wrong: an extract keeps 750,000 rows and truncates the rest.</text>
+        <text class="b8S" x="30" y="434">Rung 5 is cheap and right: the mart has 66 rows a day in September, so every extract fits.</text>
+      </svg>
+      <figcaption>🔍 Click to zoom - rungs 2 and 3 shrink each query and skip repeats; rungs 4 and 5 stop charts querying BigQuery at all, and only rung 5 does it without losing rows</figcaption>
+    </figure>
+
+    <details class="card" open>
+      <summary><span class="mode live">Live</span>The four documented facts the ladder stands on<span class="mini">4 min</span><span class="caret">▶</span></summary>
+      <div class="body">
+        <p><strong>Partition filter.</strong> For a partitioned table, the connection page offers "<strong>Use</strong> <em>fieldname</em> <strong>as date range dimension</strong>", which is "cleared by default". Ticked, the report's date range filters the partition column, and BigQuery reads only the days in view.</p>
+        <p><strong>Freshness cache.</strong> "When Data Studio encounters a query that it has seen before and the data freshness threshold for the data source still applies, Data Studio serves the data that is needed by your report from its memory." But "a new, previously unstored query" goes to the dataset, and a new filter or date combination is exactly that.</p>
+        <p><strong>Extracts.</strong> An extracted data source is a snapshot that charts read instead of BigQuery. "Extracted data sources can contain up to 750,000 rows. If your extract contains more than 750,000 rows, Data Studio will truncate the extract." And "up to 100 MB of data", beyond which the extract fails.</p>
+        <p><strong>Where the bill shows.</strong> "Every query that is sent from Data Studio to BigQuery includes the job label <code>requestor:looker_studio</code>." With owner's credentials and owner permissions on the project, a chart's <strong>Powered by BigQuery</strong> dialog shows its exact SQL and "bytes billed".</p>
+      </div>
+    </details>
+
+    <details class="card">
+      <summary><span class="mode self">Self-study</span>What the bench models, and what it does not know<span class="mini">3 min</span><span class="caret">▶</span></summary>
+      <div class="body">
+        <p>Documented: the BigQuery price ($6.25 per TiB on demand, first 1 TiB a month free, at least 10 MB per table referenced and per query), bytes per column type, the partition filter, the freshness rule, the extract limits, and blend freshness ("the minimum refresh time for all the data sources that are included in the blend").</p>
+        <p>Modelled, and labelled on the bench: one query per data source a chart reads (a blend reads each of its sources); every filter change counts as a query not seen before, which is an upper bound; each viewer opens the report once a day and views two pages; default views are fetched at most once per freshness window; extracts refresh daily over a 90-day window; the growth curve is the one learn-bigquery uses, each month the one before times 1.5638. Data Studio does not publish exactly how it batches chart requests, so the bench does not pretend to. The real bytes for a real report are in BigQuery's job history, filtered on the label.</p>
+      </div>
+    </details>
+
+    <div class="callout example">
+      <span class="ex-pill">Real world</span>
+      <p><strong>The report nobody touched that tripled.</strong> A constructed but common scene: a report costs pennies in its first month, because September is tiny. Nobody changes it. Eighteen months later the same rung-1 report costs $57.82 a month, because the data under it grew and every chart still reads all of it. The report did not get worse. The warehouse got bigger, and the report had no fence.</p>
+    </div>
+  </section>
+
+  <section class="section" id="bench">
+    <div class="section-kicker">
+      <span class="klabel">Build-along · the main event</span>
+      <h2>Climb the ladder, pull the levers, then break it</h2>
+      <span class="tag demo">★ 22 min · everyone clicks</span>
+    </div>
+    <p class="lede">The bench opens on rung 1 with the report's defaults: 10 viewers a day, 4 charts a page, 1 filter change per page view, 12-hour freshness, 18 months of history. The ladder table prints every rung at once; the rung you click only changes the headline and the per-chart table beneath it.</p>
+
+    <div id="ls-bench"></div>
+
+    <div class="steps">
+      <div class="step">
+        <p><strong>Read rung 1, then click each rung in turn.</strong> Write down the list price for each before you read on.</p>
+        <div class="prompt-box good"><span class="label">★ The ladder at defaults (computed on constructed tables, list price a month)</span>Rung                                    Queries   TiB a month   List price   After free 1 TiB
+1. Live custom query on the raw export    5,400        9.251       $57.82        $51.57
+2. + date-range partition filter          5,400        1.872       $11.70         $5.45
+3. + data freshness cache                 3,540        1.277        $7.98         $1.73
+4. + extract data source                    150        0.128        $0.80         $0.00   (events extract truncated)
+5. + pre-aggregated mart table              210        0.060        $0.38         $0.00</div>
+      </div>
+      <div class="step">
+        <p><strong>On rung 1, find the most expensive chart.</strong> The per-chart table shows Revenue by platform reading 3.58 GiB per query and Revenue, GBP 3.24 GiB, each 600 times a month. On rung 2 the Revenue scorecard reads 393 MB: same chart, 28 days instead of every day since launch.</p>
+      </div>
+      <div class="step">
+        <p><strong>On rung 3, press "The cache makes it free".</strong> Two numbers appear: 1,860 chart queries a month served from Data Studio's memory, and 2,700 filter changes a month that still query BigQuery. The cache removes repeats; it cannot remove questions nobody asked before.</p>
+      </div>
+      <div class="step">
+        <p><strong>On rung 4, read the red note.</strong> The events extract would need 36,354,955 rows for 90 days of user-level events at 18 months; it keeps 750,000. The bill is $0.80 and the charts on that extract are wrong. In September the same extract needed 8,874 rows, which is why it looked safe when it was built.</p>
+      </div>
+      <div class="step">
+        <p><strong>Click rung 5.</strong> The events extract now reads <code>teaclub_mart.daily_growth</code> (5,952 rows for 90 days) and the cohort extract reads <code>weekly_cohort</code>; two nightly scheduled queries build those tables. $0.38 a month, and every number is right again.</p>
+      </div>
+      <div class="step">
+        <p><strong>Back on rung 3, pull the levers one at a time.</strong> Return each to its default before moving the next.</p>
+        <div class="prompt-box good"><span class="label">★ What each lever does (list price a month: rung 1 / rung 3 / rung 5)</span>Viewers a day 50               $289.08    $34.50   $0.38
+Viewers a day 200            $1,156.32   $133.92   $0.38
+Charts per page 8              $115.63    $15.96   $0.38
+Filter changes per view 0       $24.35     $1.35   $0.38
+Filter changes per view 8      $292.06    $54.38   $0.38
+Data freshness 1 minute         $57.82    $11.70   $0.38
+Months of history 12             $4.01     $0.61   $0.03</div>
+      </div>
+      <div class="step">
+        <p><strong>Press each break button, one at a time, on rungs 3 and 5.</strong> Each undoes one rule; the note counts how many results change.</p>
+        <div class="prompt-box good"><span class="label">★ What each break does (list price a month)</span>Custom query without the date parameter   rung 3 $7.98 -> $10.43   rung 5 $0.38 -> $0.51
+Blend across two live sources             rung 3 $7.98 -> $8.06    rung 5 $0.38 -> $0.68
+Drop the date control                     rung 3 $7.98 -> $23.26   rung 5 $0.38 -> $0.38</div>
+      </div>
+    </div>
+
+    <div class="prompt-box bad"><span class="label">✗ The custom query behind the forwarded invoice</span>SELECT event_date, event_name, platform, COUNT(DISTINCT user_pseudo_id) AS users
+FROM `kettle-teaclub-prod.analytics_412000042.events_*`
+GROUP BY 1, 2, 3
+-- the raw daily export, no date filter: every chart view reads every day since launch</div>
+
+    <div class="prompt-box good"><span class="label">★ The same custom query with the built-in date parameters (shape as documented)</span>SELECT event_date, event_name, platform, COUNT(DISTINCT user_pseudo_id) AS users
+FROM `kettle-teaclub-prod.teaclub_mart.events_flat`
+WHERE event_date BETWEEN PARSE_DATE('%Y%m%d', @DS_START_DATE)
+                     AND PARSE_DATE('%Y%m%d', @DS_END_DATE)
+GROUP BY 1, 2, 3
+-- enable the date parameters in the Parameters section of the connection panel</div>
+
+    <div class="callout tip">
+      <p><strong>Write the rung beside the bill.</strong> "$0.38 a month: extracts from two mart tables, built nightly, 12-hour freshness, ten viewers" is a number someone can defend. "$0.38 a month" is a number the next person to add a live blend can quietly undo.</p>
+    </div>
+  </section>
+
+  <section class="section" id="part-2">
+    <div class="section-kicker">
+      <span class="klabel">Part 2 · covers reading the bench honestly</span>
+      <h2>Three things the bench is telling you</h2>
+      <span class="tag concept">4 min live</span>
+    </div>
+    <p class="lede">The bench is a model of one constructed report. Its numbers are only useful if you read them for the shape, not the cents. Three shapes hold for almost any Data Studio report on BigQuery.</p>
+
+    <figure class="zoomable">
+      <svg viewBox="0 0 880 340" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Three panels. Left: viewers times charts times filter changes is the number of questions; on rung 1 going from 10 to 200 viewers multiplies the bill twenty times, from 57.82 to 1,156.32 dollars, while on rung 5 it stays at 0.38 dollars. Middle: the cache only removes repeats; at 12 hours 1,860 queries come from memory, but 2,700 filter changes still reach BigQuery, and at 1-minute freshness the cache saves nothing in this model. Right: the extract has a row ceiling of 750,000; small in September, it overflows as history grows, so aggregate before you extract.">
+        <defs>
+          <filter id="b8bSk" x="-3%" y="-3%" width="106%" height="106%"><feTurbulence type="fractalNoise" baseFrequency="0.02" numOctaves="2" seed="5" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="2.2" xChannelSelector="R" yChannelSelector="G"/></filter>
+        </defs>
+        <style>
+          .b8bH { font: 800 12px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #1B1A29; }
+          .b8bL { font: 600 12px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #1B1A29; }
+          .b8bS { font: 400 11px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #4A4858; }
+          .b8bA { font: 700 11px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #48448A; }
+          .b8bR { font: 700 11px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #991B1B; }
+        </style>
+
+        <text class="b8bH" x="30" y="26">VOLUME, REPEATS AND CEILINGS: THE THREE SHAPES</text>
+
+        <g filter="url(#b8bSk)" fill="none" stroke="#1B1A29" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="30" y="44" width="260" height="250" rx="12" fill="#F5F4FC"/>
+          <rect x="310" y="44" width="260" height="250" rx="12" fill="#EAF1FE"/>
+          <rect x="590" y="44" width="260" height="250" rx="12" fill="#FDF0F5"/>
+          <rect x="50" y="200" width="30" height="14" rx="2" fill="#F3A6C4"/>
+          <rect x="90" y="120" width="30" height="94" rx="2" fill="#F3A6C4"/>
+          <rect x="170" y="210" width="30" height="4" rx="1" fill="#716DB0"/>
+          <rect x="210" y="210" width="30" height="4" rx="1" fill="#716DB0"/>
+          <rect x="330" y="140" width="100" height="40" rx="6" fill="#AECBFA"/>
+          <rect x="450" y="140" width="100" height="40" rx="6" fill="#F3A6C4"/>
+          <path d="M610 230 L830 230"/>
+          <path d="M610 140 L830 140" stroke="#991B1B" stroke-dasharray="6 5"/>
+          <rect x="626" y="218" width="30" height="12" rx="2" fill="#AECBFA"/>
+          <rect x="700" y="160" width="30" height="70" rx="2" fill="#AECBFA"/>
+          <rect x="774" y="100" width="30" height="130" rx="2" fill="#FCA5A5" stroke="#991B1B"/>
+        </g>
+
+        <text class="b8bA" x="46" y="68">VOLUME MULTIPLIES</text>
+        <text class="b8bS" x="46" y="86">viewers x charts x filter changes</text>
+        <text class="b8bL" x="46" y="112">Rung 1</text>
+        <text class="b8bL" x="168" y="112">Rung 5</text>
+        <text class="b8bS" x="46" y="232">10</text>
+        <text class="b8bS" x="86" y="232">200</text>
+        <text class="b8bS" x="166" y="232">10</text>
+        <text class="b8bS" x="206" y="232">200</text>
+        <text class="b8bS" x="46" y="252">$57.82 to $1,156.32</text>
+        <text class="b8bS" x="166" y="252">$0.38 both</text>
+        <text class="b8bS" x="46" y="276">viewers a day</text>
+
+        <text class="b8bA" x="326" y="68">THE CACHE REMOVES REPEATS</text>
+        <text class="b8bS" x="326" y="86">12-hour freshness, rung 3, a month</text>
+        <text class="b8bL" x="340" y="164">1,860 cached</text>
+        <text class="b8bL" x="460" y="164">2,700 filters</text>
+        <text class="b8bS" x="326" y="206">Filter changes are new queries,</text>
+        <text class="b8bS" x="326" y="222">so they always reach BigQuery.</text>
+        <text class="b8bS" x="326" y="246">At 1-minute freshness the cache</text>
+        <text class="b8bS" x="326" y="262">saves nothing here ($11.70).</text>
+
+        <text class="b8bA" x="606" y="68">THE EXTRACT HAS A CEILING</text>
+        <text class="b8bR" x="700" y="134">750,000 rows</text>
+        <text class="b8bS" x="606" y="250">Sept</text>
+        <text class="b8bS" x="690" y="250">later</text>
+        <text class="b8bS" x="766" y="250">month 18</text>
+        <text class="b8bS" x="606" y="272">8,874 rows in September;</text>
+        <text class="b8bS" x="606" y="288">36 million at 18 months</text>
+      </svg>
+      <figcaption>🔍 Click to zoom - live bills grow with every viewer and filter; the cache helps only with repeats; extracts are safe only when the table under them is small</figcaption>
+    </figure>
+
+    <details class="card">
+      <summary><span class="mode live">Live</span>What to say to the finance partner<span class="mini">2 min</span><span class="caret">▶</span></summary>
+      <div class="body">
+        <p>Three sentences. One: the report's bill scales with viewers times charts times filter changes on a live data source, and rung 1 grows twenty times from 10 to 200 viewers. Two: the 12-hour cache helps with people opening the same page, not with people filtering it. Three: a pre-aggregated mart with an extract makes the report cost almost nothing to view, at the price of one nightly build and numbers that are up to a day old.</p>
+      </div>
+    </details>
+
+    <details class="card">
+      <summary><span class="mode self">Self-study</span>When rung 5 is the wrong answer<span class="mini">2 min</span><span class="caret">▶</span></summary>
+      <div class="body">
+        <p>Extracts and nightly marts trade freshness for cost. A report that must show the last hour (an operations board, a launch-day monitor) belongs on rung 3 with a short freshness window, and its bill should be watched, not minimised. Viewer's credentials also change the picture: "For data sources that use Viewer's Credentials, each viewer of the report has their own data freshness settings", so the shared cache disappears and every viewer pays for their own first view. The bench assumes owner's credentials, as Kettle's report uses.</p>
+      </div>
+    </details>
+
+    <div class="callout example">
+      <span class="ex-pill">Real world</span>
+      <p><strong>The extract that hid a sales drop.</strong> A constructed scene: an analyst switches a slow report to an extract and it becomes instant. Months later, a country manager asks why the report shows no sales after the 12th of the month. The extract had reached 750,000 rows and stopped there. Nothing errored. The fix was an aggregated table under the extract, which is rung 5.</p>
+    </div>
+  </section>
+
+  <section class="section" id="demo-1">
+    <div class="section-kicker">
+      <span class="klabel">Capstone</span>
+      <h2>The reporting cost runbook</h2>
+      <span class="tag demo">★ 8 min · everyone writes</span>
+    </div>
+    <p class="lede">One page for one report: its rung, the three numbers that size it, the fence that keeps it there, and the person who reads the job history each month. Fill it for Kettle &amp; Co with the bench's numbers, then for your own team's busiest report.</p>
+
+    <div class="steps">
+      <div class="step">
+        <p><strong>Name the report, its data sources and their credentials.</strong> From your session 1 register.</p>
+        <div class="prompt-box good"><span class="label">★ Kettle &amp; Co (constructed)</span>Report        Tea Club weekly growth, 3 pages, 12 charts
+Sources       events (rung 5: extract from teaclub_mart.daily_growth),
+              weekly cohort (extract from teaclub_mart.weekly_cohort),
+              AppsFlyer cost, AppsFlyer installs, customers (extracts)
+Credentials   owner's, the reporting analyst; billing project kettle-teaclub-prod</div>
+      </div>
+      <div class="step">
+        <p><strong>Write the three sizing numbers and the rung.</strong> Viewers a day, charts per page, filter changes per view; then the rung and its monthly price from the bench.</p>
+        <div class="prompt-box good"><span class="label">★ Sizing (constructed)</span>10 viewers a day, 4 charts a page, 1 filter change a view, 18 months
+Rung 5   $0.38 a month list price; 210 queries a month to BigQuery
+         nightly builds: daily_growth append, weekly_cohort rebuild (84 days)</div>
+      </div>
+      <div class="step">
+        <p><strong>Write the three fences.</strong> One for each break button.</p>
+        <div class="prompt-box good"><span class="label">★ Fences</span>Every custom query on a dated table uses @DS_START_DATE and @DS_END_DATE
+No live source joins a blend on this report (a Sheet blend sets 15-minute freshness)
+Every page keeps a date range control with a default of the last 28 days</div>
+      </div>
+      <div class="step">
+        <p><strong>Write who checks, and where.</strong> The label is the audit trail.</p>
+        <div class="prompt-box good"><span class="label">★ The monthly check</span>Who     the reporting analyst; second owner, another analyst
+Where   BigQuery job history filtered on requestor:looker_studio;
+        a chart's "Powered by BigQuery" dialog for bytes billed
+Alarm   any month above 4 x the rung price, or any extract near 750,000 rows</div>
+      </div>
+    </div>
+
+    <div class="prompt-box bad"><span class="label">✗ The runbook that helps nobody</span>Weekly growth report: cheap, uses cache.
+(no rung, no sizing, no fence, no owner, no place to check)</div>
+  </section>
+
+  <section class="section" id="exercise">
+    <div class="section-kicker">
+      <span class="klabel">Homework</span>
+      <h2>After the last session</h2>
+      <span class="tag exercise">45 min</span>
+    </div>
+    <ol>
+      <li><strong>Fill the runbook for your team's busiest report.</strong> Estimate viewers, charts and filter changes; set them on the bench and note the nearest rung.</li>
+      <li><strong>Find your report's queries.</strong> Ask whoever owns BigQuery to filter job history on <code>requestor:looker_studio</code> for one week and send you the bytes billed per day.</li>
+      <li><strong>Open every custom query.</strong> If a dated table has no <code>@DS_START_DATE</code>, add it, and note the bytes before and after.</li>
+      <li><strong>Check every extract's row count against 750,000.</strong> Any above 500,000 gets an aggregated table under it this quarter.</li>
+    </ol>
+  </section>
+
+  <section class="section" id="quiz">
+    <div class="section-kicker">
+      <span class="klabel">Check yourself</span>
+      <h2>Three questions</h2>
+    </div>
+    <p>Clear all three and builder session 8 gets stamped in your passport.</p>
+
+    <div class="quiz-q" data-answer="1">
+      <p class="qtext">1 · Kettle's report runs on rung 3 with 12-hour freshness. A viewer changes the Platform filter to iOS. What happens?</p>
+      <button class="qopt" type="button">A · The cache answers: freshness is 12 hours, so nothing reaches BigQuery</button>
+      <button class="qopt" type="button">B · It is a new, previously unstored query, so the charts on that page query BigQuery</button>
+      <button class="qopt" type="button">C · Data Studio refuses filter changes until the cache expires</button>
+      <button class="qopt" type="button">D · Only the scorecards update; tables wait 12 hours</button>
+      <p class="qwhy">"Once a data source's freshness threshold has been exceeded, or a new, previously unstored query is issued, Data Studio fetches data from the underlying dataset." On the bench, 2,700 filter-change queries a month reach BigQuery on rung 3 despite 1,860 cache hits.</p>
+    </div>
+
+    <div class="quiz-q" data-answer="3">
+      <p class="qtext">2 · Rung 4 costs $0.80 a month and rung 5 costs $0.38. Why is rung 4 still the wrong place to stop?</p>
+      <button class="qopt" type="button">A · Extracts are a Pro-only feature</button>
+      <button class="qopt" type="button">B · Extracts refresh every minute, which costs more than the bench shows</button>
+      <button class="qopt" type="button">C · Extracts cannot be used with BigQuery</button>
+      <button class="qopt" type="button">D · The user-level events extract needs about 36 million rows; extracts keep 750,000 and truncate the rest, so its charts are wrong</button>
+      <p class="qwhy">"Extracted data sources can contain up to 750,000 rows. If your extract contains more than 750,000 rows, Data Studio will truncate the extract." Rung 5 extracts from <code>daily_growth</code> instead, 5,952 rows for 90 days, so every number stays right.</p>
+    </div>
+
+    <div class="quiz-q" data-answer="0">
+      <p class="qtext">3 · On rung 3, which single change costs the most: dropping the date control, or adding a live Google Sheet to the two blends?</p>
+      <button class="qopt" type="button">A · Dropping the date control: $7.98 becomes $23.26, because charts on the partitioned table read every partition</button>
+      <button class="qopt" type="button">B · The Sheet blend: it makes every chart in the report refresh every 15 minutes</button>
+      <button class="qopt" type="button">C · Neither: both are absorbed by the cache</button>
+      <button class="qopt" type="button">D · They cost the same, because both change freshness</button>
+      <p class="qwhy">A blend's freshness is "the minimum refresh time for all the data sources that are included in the blend", which only affects the two blended charts, and they read small AppsFlyer tables ($7.98 becomes $8.06). Without a date range, every chart on <code>events_flat</code> reads all of history.</p>
+    </div>
+
+    <p class="quiz-score"></p>
+  </section>
+
+  <section class="section" id="official">
+    <div class="section-kicker">
+      <span class="klabel">Sources covered</span>
+      <h2>What this session teaches, and where it came from</h2>
+    </div>
+    <div class="covered">
+      <div class="covered-row"><span class="status pill solid">✓</span><span class="name">Data freshness, the in-memory cache, new queries, per-viewer freshness, blend freshness</span><span class="note">Manage data freshness, Data Studio Help (docs.cloud.google.com/data-studio/manage-data-freshness), read 13 December 2026</span></div>
+      <div class="covered-row"><span class="status pill solid">✓</span><span class="name">Extract limits: 750,000 rows (truncated), 100 MB (fails)</span><span class="note">Extract data for faster performance, Data Studio Help (extract-data-for-faster-performance), read 13 December 2026</span></div>
+      <div class="covered-row"><span class="status pill solid">✓</span><span class="name">Partitioned tables as date range dimension; built-in date parameters in custom queries</span><span class="note">Connect to BigQuery partitioned tables; Use parameters in a custom query, Data Studio Help, read 13 December 2026</span></div>
+      <div class="covered-row"><span class="status pill solid">✓</span><span class="name">The requestor:looker_studio job label; the Powered by BigQuery dialog</span><span class="note">Monitor BigQuery queries, Data Studio Help (bigquery-monitor), read 13 December 2026</span></div>
+      <div class="covered-row"><span class="status pill solid">✓</span><span class="name">On-demand price, free tier, 10 MB minimum; cached BigQuery results not charged</span><span class="note">BigQuery pricing, cloud.google.com/bigquery/pricing, read 13 December 2026 (re-verify before delivery)</span></div>
+      <div class="covered-row"><span class="status pill light">◐</span><span class="name">Queries per chart, two pages a visit, filter changes as new queries, daily extract refresh, growth curve</span><span class="note">Modelled from the documentation; Data Studio does not publish how it batches chart requests</span></div>
+      <div class="covered-row"><span class="status pill light">◐</span><span class="name">Kettle &amp; Co's report, tables and every dollar figure</span><span class="note">Constructed; computed by the bench, checked by a Python twin on every value</span></div>
+    </div>
+    <p class="mono" style="margin-top:14px">Every fact on this page, and its verification tier, is recorded in the course's source map.</p>
+  </section>
+
+  <section class="cheat" id="cheatsheet">
+    <h3>Builder session 8 cheat sheet <span>· pin this</span></h3>
+    <div class="grid-2">
+      <div class="cheat-item"><b>Every chart is a query</b><span>On a live BigQuery source, each chart sends its own query when the data is not cached.</span></div>
+      <div class="cheat-item"><b>Partition filter</b><span>Tick "Use event_date as date range dimension": constructed rung 1 $57.82 to rung 2 $11.70.</span></div>
+      <div class="cheat-item"><b>The cache</b><span>Repeats come from memory; filter and date changes are new queries and reach BigQuery.</span></div>
+      <div class="cheat-item"><b>Extract ceiling</b><span>750,000 rows, then truncated with no error; 100 MB, then the extract fails.</span></div>
+      <div class="cheat-item"><b>Aggregate first</b><span>Extract from a small mart table built nightly: constructed $0.38 a month, numbers right.</span></div>
+      <div class="cheat-item"><b>The audit trail</b><span>Filter BigQuery job history on requestor:looker_studio; check monthly, with a named owner.</span></div>
+    </div>
+  </section>
+
+  <div class="callout next">
+    <span class="nx-pill">Where next</span>
+    <p>That is the Builder track. The Leader track turns the same numbers into decisions: leader session 6, running reporting well, writes the catalogue, the retirement rule and the hand-over checklist that keep a report estate on the rung you climbed tonight.</p>
+  </div>
+
+  <footer class="pagefoot">
+    <span>Builder session 8 of 8 · learn-data-studio-with-phoebe · by Phoebe Fu &nbsp;·&nbsp; 📚 <a href="https://phoebefu6.github.io/learn-with-phoebe/">Learn with Phoebe ↗</a></span>
+    <span><a href="b7-sharing-scheduling-and-embedding.html">← Previous: Sharing, scheduling and embedding</a> &nbsp;·&nbsp; <a href="../index.html">Course home →</a></span>
+  </footer>
+
+</main>
+
+<script src="../assets/data-studio-bench-data.js?v=1"></script>
+<script src="../assets/data-studio-bench.js?v=1"></script>
+<script src="../assets/app.js?v=1"></script>
+</body>
+</html>

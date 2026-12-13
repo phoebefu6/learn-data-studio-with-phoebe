@@ -1,0 +1,534 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<!-- social:start -->
+<meta name="description" content="Leader session 1 of 6. Data Studio, Data Studio Pro and Looker are three different things. Reports, data sources and connectors, and who owns each one when the person who built it leaves.">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Learn with Phoebe">
+<meta property="og:title" content="Reports, data sources and who owns them - learn data studio with phoebe">
+<meta property="og:description" content="Leader session 1 of 6. Free, Pro or Looker; reports against data sources; and the ownership question nobody asks until someone leaves.">
+<meta property="og:url" content="https://phoebefu6.github.io/learn-data-studio-with-phoebe/courses/a1-reports-data-sources-and-owners.html">
+<meta property="og:image" content="https://phoebefu6.github.io/learn-data-studio-with-phoebe/assets/og-cover.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Reports, data sources and who owns them - learn data studio with phoebe">
+<meta name="twitter:description" content="Leader session 1 of 6. Free, Pro or Looker; reports, data sources and owners.">
+<meta name="twitter:image" content="https://phoebefu6.github.io/learn-data-studio-with-phoebe/assets/og-cover.png">
+<!-- social:end -->
+<title>Leader session 1 · Reports, data sources and who owns them - learn data studio with phoebe</title>
+<link rel="stylesheet" href="../assets/style.css?v=1">
+</head>
+<body>
+
+<div class="toolbar">
+  <div class="wrap">
+    <span class="crumb"><a href="../index.html">learn-data-studio-with-phoebe</a> / Leader session 1 of 6</span>
+    <button class="btn" id="toggle-all" type="button">Expand all</button>
+    <button class="btn primary" id="zoom-toggle" type="button">Projector zoom: off</button>
+  </div>
+</div>
+
+<header class="masthead">
+  <div class="wrap">
+    <div class="eyebrow">Learn Data Studio with Phoebe · Leader track · Session 1 of 6</div>
+    <h1>Reports, data sources and who <span class="accent">owns</span> them</h1>
+    <p class="sub">Data Studio is free, and that is exactly why nobody asks who owns it. A report is a page of charts; a data source is the connection, the fields and the login behind them; a connector is the pipe to the data. Each one has an owner, and in the free product that owner is a person, not the company. Tonight we draw the three layers, separate the free tool from Pro and from Looker, and write Kettle &amp; Co's first reporting register.</p>
+    <div class="chip-row">
+      <span class="chip level">🟢 Foundations</span>
+      <span class="chip audience">Data, analytics and business leaders</span>
+      <span class="chip audience">No build, no account</span>
+      <span class="chip time">45 min</span>
+    </div>
+    <div class="agenda">
+      <span class="a1" style="flex:1">0-3 · Welcome</span>
+      <span class="a2" style="flex:4">3-18 · Three products, three layers, one owner</span>
+      <span class="a3" style="flex:5">18-40 · Build-along: the reporting register</span>
+      <span class="a4" style="flex:1">40-45 · Q&amp;A</span>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <section class="section" id="intro">
+    <div class="section-kicker">
+      <span class="klabel">Part 0</span>
+      <h2>Where we start</h2>
+    </div>
+    <p class="lede">Kettle &amp; Co, a constructed direct-to-consumer tea brand, runs the Tea Club app in the UK and Japan. Its data team of three analysts already lands AppsFlyer, Firebase and order data in one BigQuery project, <code>kettle-teaclub-prod</code>. One analyst, the reporting analyst, built a Data Studio report called "Tea Club weekly growth": three pages, twelve charts, fourteen viewers. Leadership loves it. Then the finance partner asks two questions in the same meeting: "What does this cost us?" and "What happens to it if you leave?" The first is session 3. The second is tonight.</p>
+
+    <div class="callout tip">
+      <p><strong>One name change first.</strong> Data Studio was called Looker Studio until April 2026, when Google returned it to its original name; the old lookerstudio.google.com address redirects to datastudio.google.com. Same product, same reports. Many teams and search results still say Looker Studio.</p>
+    </div>
+
+    <div class="legend">
+      <span class="pill">🎫 Clear all three quiz questions to stamp your passport</span>
+      <span class="pill">Live = presented in the 45 minutes</span>
+      <span class="pill">Self-study = the full depth, after class</span>
+      <span class="pill">★ Build-along = you make the artifact</span>
+    </div>
+
+    <div class="callout win">
+      <p><strong>★ What you walk out with tonight.</strong> A one-page reporting register for Kettle &amp; Co's constructed weekly growth report: every report and data source, its owner, its credential owner, its connector, its viewers, and which product tier it lives on. Plus one sentence for the finance partner: in free Data Studio a report belongs to the person who made it, so the register names a second owner for every asset.</p>
+    </div>
+  </section>
+
+  <section class="section" id="part-1">
+    <div class="section-kicker">
+      <span class="klabel">Part 1 · covers free Data Studio, Pro and Looker</span>
+      <h2>Three products with one word in common</h2>
+      <span class="tag concept">5 min live</span>
+    </div>
+    <p class="lede">The welcome page calls Data Studio "a <strong>no-cost</strong> tool that turns your data into informative, shareable, and fully customizable dashboards and reports". The product page adds that it "is available at no charge for creators and report viewers". Data Studio Pro (formerly Looker Studio Pro) is the paid version: the same features "plus additional capabilities for teams and technical support". Looker is a third, separate product with its own modelling language, LookML. Leaders mix the three up all the time, and the mix-up decides who owns the work.</p>
+
+    <figure class="zoomable">
+      <svg viewBox="0 0 880 400" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Three products side by side. Free Data Studio: no cost for creators and viewers, content owned by the person who created it. Data Studio Pro: 9 dollars per user per project per month on the product page, read 13 December 2026, content owned by the organisation through a Google Cloud project, team workspaces, up to 200 delivery schedules, alerts, Gemini features in Preview. Looker: a separate paid BI platform with the LookML modelling layer, not taught here.">
+        <defs>
+          <filter id="a1Sk" x="-3%" y="-3%" width="106%" height="106%"><feTurbulence type="fractalNoise" baseFrequency="0.02" numOctaves="2" seed="7" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="2.2" xChannelSelector="R" yChannelSelector="G"/></filter>
+          <marker id="a1Ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M1 1 L9 5 L1 9" fill="none" stroke="#1B1A29" stroke-width="1.6" stroke-linecap="round"/></marker>
+        </defs>
+        <style>
+          .a1H { font: 800 12px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #1B1A29; }
+          .a1L { font: 600 12px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #1B1A29; }
+          .a1S { font: 400 11px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #4A4858; }
+          .a1A { font: 700 11px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #48448A; }
+          .a1N { font: 400 12px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #4A4858; }
+          .a1W { font: 700 12px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #FFFFFF; }
+          .a1B { font: 800 11px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #99245A; }
+        </style>
+
+        <text class="a1H" x="30" y="26">SAME FAMILY NAME, THREE DIFFERENT OWNERS OF THE WORK</text>
+
+        <g filter="url(#a1Sk)" fill="none" stroke="#1B1A29" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="30" y="48" width="260" height="276" rx="14" fill="#EAF1FE"/>
+          <rect x="310" y="48" width="260" height="276" rx="14" fill="#F5F4FC"/>
+          <rect x="590" y="48" width="260" height="276" rx="14" fill="#FFFFFF" stroke-dasharray="7 6"/>
+          <rect x="46" y="62" width="228" height="34" rx="8" fill="#716DB0"/>
+          <rect x="326" y="62" width="228" height="34" rx="8" fill="#48448A"/>
+          <rect x="606" y="62" width="228" height="34" rx="8" fill="#DBDAF3"/>
+          <rect x="46" y="250" width="228" height="58" rx="10" fill="#F3A6C4"/>
+          <rect x="326" y="250" width="228" height="58" rx="10" fill="#AECBFA"/>
+          <path d="M274 279 L322 279" marker-end="url(#a1Ar)"/>
+        </g>
+
+        <text class="a1W" x="60" y="84">Data Studio (free)</text>
+        <text class="a1W" x="340" y="84">Data Studio Pro (paid)</text>
+        <text class="a1L" x="620" y="84">Looker (separate product)</text>
+
+        <text class="a1L" x="50" y="124">No cost to create or view</text>
+        <text class="a1S" x="50" y="142">viewers need no Google account</text>
+        <text class="a1L" x="50" y="170">Every connector by Google</text>
+        <text class="a1S" x="50" y="188">BigQuery, Sheets, CSV upload</text>
+        <text class="a1L" x="50" y="216">1 email schedule per report</text>
+        <text class="a1S" x="50" y="234">at most daily, 50 recipients</text>
+        <text class="a1B" x="60" y="272" style="fill:#1B1A29">OWNER: THE PERSON</text>
+        <text class="a1L" x="60" y="292">who created the content</text>
+
+        <text class="a1L" x="330" y="124">$9 per user per project</text>
+        <text class="a1S" x="330" y="142">per month, product page, read 13 Dec</text>
+        <text class="a1L" x="330" y="170">Team workspaces, alerts</text>
+        <text class="a1S" x="330" y="188">up to 200 schedules a report</text>
+        <text class="a1L" x="330" y="216">Gemini features (Preview)</text>
+        <text class="a1S" x="330" y="234">viewers need no licence</text>
+        <text class="a1H" x="340" y="272">OWNER: THE ORGANISATION</text>
+        <text class="a1L" x="340" y="292">through a Google Cloud project</text>
+
+        <text class="a1L" x="610" y="124">A paid BI platform</text>
+        <text class="a1S" x="610" y="142">with its own modelling layer</text>
+        <text class="a1L" x="610" y="170">LookML: metrics defined</text>
+        <text class="a1S" x="610" y="188">once, in code</text>
+        <text class="a1S" x="610" y="234">Not taught here: see</text>
+        <text class="a1S" x="610" y="252">learn-business-intelligence</text>
+
+        <text class="a1N" x="30" y="352">Kettle's weekly growth report (constructed) sits in the left column: free, and owned by the reporting analyst.</text>
+        <text class="a1N" x="30" y="374">Pro price "varies depending on the length of the customer's subscription"; re-verify before delivery.</text>
+      </svg>
+      <figcaption>🔍 Click to zoom - free and Pro share every feature that builds a report; what Pro changes is who owns the work and how far it scales</figcaption>
+    </figure>
+
+    <details class="card" open>
+      <summary><span class="mode live">Live</span>What Pro adds, as Google lists it<span class="mini">3 min</span><span class="caret">▶</span></summary>
+      <div class="body">
+        <p>The Pro overview lists its additions under headings: "Own your organization's content", "Collaborate at scale with team workspaces", "Automate report delivery", "Empower exploration with personal report links", "Security and compliance", "Looker mobile app", "Get help with Cloud Customer Care" and "Gemini in Data Studio". The subscription page puts the key one plainly: "No-cost content is owned by the individual user who created it. Pro content is owned by your organization through a Google Cloud project."</p>
+        <p>The price, as printed on the product page on 13 December 2026: "$9 per user per project per month", with the note that pricing "varies depending on the length of the customer's subscription". A licence is needed by "each user who needs to create, edit, or manage content within Pro workspaces"; people who only view reports do not need one. Licences are "billed monthly ... regardless of whether or not those licenses are used". The trial runs 30 days, and "After the 30-day trial, billing will begin automatically."</p>
+      </div>
+    </details>
+
+    <details class="card">
+      <summary><span class="mode self">Self-study</span>Why Looker gets one line and a link<span class="mini">2 min</span><span class="caret">▶</span></summary>
+      <div class="body">
+        <p>Looker is a separate business-intelligence platform whose metrics are defined once in LookML and reused everywhere. Data Studio can read Looker Explores through a Looker connector, but the modelling itself, and the question of whether a company needs a governed semantic layer, belongs in <a href="https://phoebefu6.github.io/learn-business-intelligence-with-phoebe/">Learn Business Intelligence with Phoebe</a>. Here the free tool gets the depth.</p>
+      </div>
+    </details>
+
+    <div class="callout example">
+      <span class="ex-pill">Real world</span>
+      <p><strong>"We already pay for Looker."</strong> A constructed but common scene: a finance partner sees "Looker" on a Google Cloud invoice and assumes the weekly growth report is covered by it. It is not. The report lives in free Data Studio, under one analyst's Google account. The invoice line is another team's Looker instance. Two products, one word, and nobody owns the free one on paper.</p>
+    </div>
+  </section>
+
+  <section class="section" id="part-2">
+    <div class="section-kicker">
+      <span class="klabel">Part 2 · covers reports, data sources and connectors</span>
+      <h2>Three layers between a chart and the data</h2>
+      <span class="tag concept">6 min live</span>
+    </div>
+    <p class="lede">A report is "a collection of <strong>components</strong>" whose purpose is to present information to viewers. A data source sits under it: "Data sources provide the structure (schema) of the fields you or other report editors can use to create your reports", and "Data sources use <em>connectors</em> to fetch your data from a specific platform, system, or product." Most stay live: "Your data remains in the underlying dataset and is not imported into Data Studio except as needed to answer a specific request." The layer a leader must watch is the middle one, because the data source holds the login.</p>
+
+    <figure class="zoomable">
+      <svg viewBox="0 0 880 420" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Three stacked layers. Top: the report, pages of charts and controls. Middle: the data source, holding the fields, the data credentials and the freshness setting. Bottom: the connector to BigQuery, Google Sheets or a CSV upload. On the left an embedded data source lives inside one report, copied and shared with it, editable by anyone who can edit the report. On the right a reusable data source is created from the home page, shared separately, and used by several reports; only the owner of its credentials can change the connection.">
+        <defs>
+          <filter id="a1bSk" x="-3%" y="-3%" width="106%" height="106%"><feTurbulence type="fractalNoise" baseFrequency="0.02" numOctaves="2" seed="5" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="2.2" xChannelSelector="R" yChannelSelector="G"/></filter>
+          <marker id="a1bAr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M1 1 L9 5 L1 9" fill="none" stroke="#1B1A29" stroke-width="1.6" stroke-linecap="round"/></marker>
+        </defs>
+        <style>
+          .a1bH { font: 800 12px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #1B1A29; }
+          .a1bL { font: 600 12px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #1B1A29; }
+          .a1bS { font: 400 11px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #4A4858; }
+          .a1bA { font: 700 11px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #48448A; }
+          .a1bW { font: 700 12px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #FFFFFF; }
+        </style>
+
+        <text class="a1bH" x="30" y="26">A CHART NEVER TOUCHES THE DATA: THE DATA SOURCE DOES, WITH SOMEONE'S LOGIN</text>
+
+        <g filter="url(#a1bSk)" fill="none" stroke="#1B1A29" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="30" y="48" width="390" height="96" rx="12" fill="#F5F4FC"/>
+          <rect x="460" y="48" width="390" height="96" rx="12" fill="#F5F4FC"/>
+          <rect x="48" y="80" width="80" height="48" rx="6" fill="#FFFFFF"/>
+          <rect x="140" y="80" width="80" height="48" rx="6" fill="#FFFFFF"/>
+          <rect x="478" y="80" width="80" height="48" rx="6" fill="#FFFFFF"/>
+          <rect x="672" y="80" width="80" height="48" rx="6" fill="#FFFFFF"/>
+          <rect x="236" y="78" width="168" height="54" rx="8" fill="#AECBFA"/>
+          <rect x="560" y="186" width="210" height="80" rx="10" fill="#AECBFA"/>
+          <rect x="30" y="300" width="820" height="56" rx="12" fill="#DBDAF3"/>
+          <path d="M320 132 L320 296" marker-end="url(#a1bAr)"/>
+          <path d="M518 128 L600 182" marker-end="url(#a1bAr)"/>
+          <path d="M712 128 L690 182" marker-end="url(#a1bAr)"/>
+          <path d="M665 266 L665 296" marker-end="url(#a1bAr)"/>
+        </g>
+
+        <text class="a1bA" x="44" y="68">REPORT A WITH AN EMBEDDED DATA SOURCE</text>
+        <text class="a1bS" x="58" y="108">chart</text>
+        <text class="a1bS" x="150" y="108">chart</text>
+        <text class="a1bL" x="248" y="100">Embedded source</text>
+        <text class="a1bS" x="248" y="118">lives inside report A</text>
+
+        <text class="a1bA" x="474" y="68">REPORTS B AND C SHARE ONE REUSABLE SOURCE</text>
+        <text class="a1bS" x="488" y="108">report B</text>
+        <text class="a1bS" x="682" y="108">report C</text>
+        <text class="a1bL" x="574" y="208">Reusable data source</text>
+        <text class="a1bS" x="574" y="226">fields + credentials</text>
+        <text class="a1bS" x="574" y="244">+ freshness setting</text>
+
+        <text class="a1bL" x="48" y="324">Connector: BigQuery, Google Sheets, CSV upload and the other Google connectors are free</text>
+        <text class="a1bS" x="48" y="342">"Community connectors may cost money to use." The data stays where it is; queries go through the connector.</text>
+
+        <text class="a1bS" x="30" y="184">Editable by anyone who can edit report A.</text>
+        <text class="a1bS" x="30" y="202">Copied and shared with the report.</text>
+        <text class="a1bS" x="30" y="220">Public link = the source is reachable too.</text>
+        <text class="a1bS" x="30" y="246">Embedded can be made reusable later;</text>
+        <text class="a1bS" x="30" y="264">reusable never goes back to embedded.</text>
+        <text class="a1bS" x="30" y="390">Reusable: only the credential owner can change the connection (one docs page says anyone with Can Edit).</text>
+      </svg>
+      <figcaption>🔍 Click to zoom - an embedded source travels with its report; a reusable source is shared once and governs many reports</figcaption>
+    </figure>
+
+    <details class="card">
+      <summary><span class="mode live">Live</span>Embedded or reusable: the documented differences<span class="mini">4 min</span><span class="caret">▶</span></summary>
+      <div class="body">
+        <p>"Data sources that you create while editing a report are embedded in the report. ... Anyone who can edit the report can also edit the data source as well as modify its connection. When you share or copy the report, any embedded data sources are shared or copied as well." By contrast, "Data sources that you create from the home page are reusable. You can reuse these data sources in different reports. ... Only people with whom you share the reusable data source can edit it. Only the owner of the data source's credentials can modify the connection."</p>
+        <p>Two consequences a leader should hear once. First, embedded sources are the convenient default and the quiet risk: "While embedded data sources simplify collaboration, they can also let viewers access potentially sensitive data and metadata." Second, the conversion is one-way: you can make an embedded source reusable if you own its credentials, but "It's not possible to convert an existing reusable data source into an embedded data source."</p>
+        <p>The documentation does not quite agree with itself on who may change a reusable source's connection: two pages say only the credential owner, while the page on editing connections says anyone with Can Edit permission. Treat it as "the credential owner, plus possibly editors", and check in your own account.</p>
+      </div>
+    </details>
+
+    <details class="card">
+      <summary><span class="mode self">Self-study</span>How many connectors, really?<span class="mini">2 min</span><span class="caret">▶</span></summary>
+      <div class="body">
+        <p>The product page says "Directly connect to more than 1,400 data sources". The help centre's connector list does not print a total; it lists Google's own connectors by group (databases and cloud storage, spreadsheets and files, Google Marketing Platform, and others) and points to partner connectors, which "may cost money to use". For Kettle, three matter: BigQuery, Google Sheets and file upload. Builder session 1 uses all three.</p>
+      </div>
+    </details>
+
+    <div class="callout example">
+      <span class="ex-pill">Real world</span>
+      <p><strong>Five copies of the revenue field.</strong> A constructed scene that plays out in many teams: five analysts each copy the weekly growth report to make their own version. Each copy brings its own embedded data source, each with a slightly different Revenue calculated field. Three months later, five reports show five revenue numbers. One reusable data source, shared once, would have given them one field to argue about instead of five.</p>
+    </div>
+  </section>
+
+  <section class="section" id="part-3">
+    <div class="section-kicker">
+      <span class="klabel">Part 3 · covers ownership, transfer and departures</span>
+      <h2>The person behind every free report</h2>
+      <span class="tag concept">4 min live</span>
+    </div>
+    <p class="lede">The Pro content page states the free rule in one line: "Data Studio content is owned by the person who created that content." It follows with the risk: "If you're using Data Studio in an organization, and the owner of some Data Studio content leaves the org, you may lose access to the content unless the original owner transfers that content to a new, active owner in your organization." There are two owners to track for every data source, the asset owner and the credential owner, and they can be different people.</p>
+
+    <figure class="zoomable">
+      <svg viewBox="0 0 880 380" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="A timeline of the reporting analyst leaving Kettle. Day 0: the account is deleted. Without a transfer, the analyst's free assets are hidden from every view and permanently deleted after 20 days. With a transfer before leaving: the transfer is one-way, within the domain only, the new owner must already have access, CSV upload data sources cannot be transferred, and data sources using the old owner's credentials stop loading until the new owner reconnects them and claims the credentials.">
+        <defs>
+          <filter id="a1cSk" x="-3%" y="-3%" width="106%" height="106%"><feTurbulence type="fractalNoise" baseFrequency="0.02" numOctaves="2" seed="9" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="2.2" xChannelSelector="R" yChannelSelector="G"/></filter>
+          <marker id="a1cAr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M1 1 L9 5 L1 9" fill="none" stroke="#1B1A29" stroke-width="1.6" stroke-linecap="round"/></marker>
+        </defs>
+        <style>
+          .a1cH { font: 800 12px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #1B1A29; }
+          .a1cL { font: 600 12px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #1B1A29; }
+          .a1cS { font: 400 11px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #4A4858; }
+          .a1cA { font: 700 11px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #48448A; }
+          .a1cR { font: 700 11px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #991B1B; }
+        </style>
+
+        <text class="a1cH" x="30" y="26">THE REPORTING ANALYST LEAVES: TWO PATHS FROM THE SAME DAY</text>
+
+        <g filter="url(#a1cSk)" fill="none" stroke="#1B1A29" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="30" y="140" width="130" height="70" rx="10" fill="#F3A6C4"/>
+          <path d="M160 160 L238 96" marker-end="url(#a1cAr)"/>
+          <path d="M160 190 L238 252" marker-end="url(#a1cAr)"/>
+          <rect x="244" y="54" width="606" height="96" rx="12" fill="#FEF2F2" stroke="#991B1B"/>
+          <rect x="244" y="200" width="606" height="120" rx="12" fill="#F5F4FC"/>
+          <path d="M270 120 L520 120" stroke="#991B1B"/>
+          <rect x="516" y="108" width="24" height="24" rx="4" fill="#FCA5A5" stroke="#991B1B"/>
+        </g>
+
+        <text class="a1cL" x="44" y="168">Account deleted</text>
+        <text class="a1cS" x="44" y="186">day 0</text>
+
+        <text class="a1cR" x="262" y="78">NO TRANSFER (FREE CONTENT)</text>
+        <text class="a1cS" x="262" y="100">Assets hidden from all views, Trash included; direct links blocked</text>
+        <text class="a1cR" x="550" y="125">day 20: permanently deleted</text>
+        <text class="a1cS" x="262" y="142">unless an admin restores the account or transfers the assets in time</text>
+
+        <text class="a1cA" x="262" y="224">TRANSFER BEFORE LEAVING</text>
+        <text class="a1cL" x="262" y="248">1. Share the asset with the new owner first</text>
+        <text class="a1cL" x="262" y="270">2. Make them owner: one-way, inside your domain only</text>
+        <text class="a1cL" x="262" y="292">3. New owner reconnects each data source to claim its credentials</text>
+        <text class="a1cS" x="262" y="312">CSV upload sources cannot be transferred: the new owner re-uploads them.</text>
+
+        <text class="a1cS" x="30" y="350">An admin transfer moves the asset but "doesn't update the data source credential owner": owner's-credential sources stop loading.</text>
+      </svg>
+      <figcaption>🔍 Click to zoom - the free product gives a departing owner's work 20 days; a transfer keeps it, but the credentials still need claiming</figcaption>
+    </figure>
+
+    <details class="card">
+      <summary><span class="mode live">Live</span>The transfer rules, in the documentation's words<span class="mini">3 min</span><span class="caret">▶</span></summary>
+      <div class="body">
+        <p>"The original owner must first share the data source with the new owner." "Once the new owner is assigned, you won't be able to transfer ownership again, even back to yourself." "You can transfer ownership only within your domain." "You can't transfer ownership of CSV file upload data sources to another user. File upload data sources must be recreated by the new owner."</p>
+        <p>And the deadline: "If you don't restore a deleted user account or transfer its no-cost Data Studio assets within 20 days of deletion, Data Studio permanently deletes the assets." The credential trap sits beside it: "Asset ownership transfer doesn't update the data source credential owner. Data sources that use owner's credentials from the deleted account stop loading data because the credential owner isn't active." The new owner claims a data source "by reconnecting it". A transfer the owner makes herself, before leaving, is gentler: "When you transfer ownership of a data source, the data credentials remain intact." The trap is the transfer an admin makes after the account is gone.</p>
+      </div>
+    </details>
+
+    <details class="card">
+      <summary><span class="mode self">Self-study</span>What Pro changes about departures<span class="mini">2 min</span><span class="caret">▶</span></summary>
+      <div class="body">
+        <p>"Data Studio Pro content, on the other hand, is owned by your organization. That content will continue to work even if the creator of that content leaves the organization." Pro content lives in team workspaces with four roles: Viewer, Contributor, Content manager and Manager, and "A workspace must have at least one Manager." One catch: Pro features do not reach the "Owned by me" folder; content must be moved into the Pro project to become Pro content. Leader session 4 returns to workspaces; leader session 6 builds the hand-over checklist.</p>
+      </div>
+    </details>
+
+    <div class="callout example">
+      <span class="ex-pill">Real world</span>
+      <p><strong>The Monday the charts went blank.</strong> A constructed scene: an analyst leaves on a Friday; IT transfers her Drive and her Data Studio reports to her manager over the weekend. On Monday every chart shows an error. The reports moved; the data sources still used her credentials, and her account was gone. Ten minutes of reconnecting fixed it. Writing the credential owner in a register would have prevented it.</p>
+    </div>
+  </section>
+
+  <section class="section" id="demo-1">
+    <div class="section-kicker">
+      <span class="klabel">Build-along</span>
+      <h2>The reporting register</h2>
+      <span class="tag demo">★ 22 min · everyone builds</span>
+    </div>
+    <p class="lede">One row per asset: what it is, who owns it, whose credentials it runs on, what it connects to, who sees it, and which tier it lives on. You fill it for Kettle &amp; Co's constructed weekly growth report first, then for one report your own team depends on, writing "ask" wherever you do not know. No Google account is needed for this.</p>
+
+    <figure class="zoomable">
+      <svg viewBox="0 0 880 300" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="The register as a grid. Columns: asset, type, owner, credential owner, connector, viewers, tier, second owner. Rows: the weekly growth report and its five reusable data sources. The second-owner column is highlighted because it is empty on every row until someone fills it.">
+        <defs>
+          <filter id="a1dSk" x="-3%" y="-3%" width="106%" height="106%"><feTurbulence type="fractalNoise" baseFrequency="0.02" numOctaves="2" seed="11" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="2.2" xChannelSelector="R" yChannelSelector="G"/></filter>
+        </defs>
+        <style>
+          .a1dH { font: 800 12px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #1B1A29; }
+          .a1dL { font: 600 12px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #1B1A29; }
+          .a1dS { font: 400 11px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #4A4858; }
+          .a1dW { font: 700 12px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #FFFFFF; }
+          .a1dB { font: 800 11px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #99245A; }
+        </style>
+
+        <text class="a1dH" x="30" y="26">ONE ROW PER ASSET; THE LAST COLUMN IS THE ONE THAT SAVES THE REPORT</text>
+
+        <g filter="url(#a1dSk)" fill="none" stroke="#1B1A29" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="30" y="44" width="170" height="40" rx="8" fill="#716DB0"/>
+          <rect x="210" y="44" width="140" height="40" rx="8" fill="#716DB0"/>
+          <rect x="360" y="44" width="150" height="40" rx="8" fill="#716DB0"/>
+          <rect x="520" y="44" width="160" height="40" rx="8" fill="#716DB0"/>
+          <rect x="690" y="44" width="160" height="40" rx="8" fill="#F3A6C4"/>
+          <rect x="30" y="94" width="650" height="180" rx="8" fill="#F5F4FC"/>
+          <rect x="690" y="94" width="160" height="180" rx="8" fill="#FDF0F5"/>
+        </g>
+
+        <text class="a1dW" x="44" y="69">Asset</text>
+        <text class="a1dW" x="224" y="69">Owner</text>
+        <text class="a1dW" x="374" y="69">Credentials</text>
+        <text class="a1dW" x="534" y="69">Connector</text>
+        <text class="a1dL" x="704" y="69">Second owner</text>
+        <text class="a1dL" x="44" y="120">Weekly growth report</text>
+        <text class="a1dS" x="224" y="120">reporting analyst</text>
+        <text class="a1dS" x="374" y="120">-</text>
+        <text class="a1dS" x="534" y="120">-</text>
+        <text class="a1dL" x="44" y="152">events_flat source</text>
+        <text class="a1dS" x="224" y="152">reporting analyst</text>
+        <text class="a1dS" x="374" y="152">owner's (analyst)</text>
+        <text class="a1dS" x="534" y="152">BigQuery</text>
+        <text class="a1dL" x="44" y="184">AppsFlyer cost source</text>
+        <text class="a1dS" x="224" y="184">reporting analyst</text>
+        <text class="a1dS" x="374" y="184">owner's (analyst)</text>
+        <text class="a1dS" x="534" y="184">BigQuery</text>
+        <text class="a1dL" x="44" y="216">Weekly cohort query</text>
+        <text class="a1dS" x="224" y="216">reporting analyst</text>
+        <text class="a1dS" x="374" y="216">owner's (analyst)</text>
+        <text class="a1dS" x="534" y="216">BigQuery, custom</text>
+        <text class="a1dS" x="44" y="252">+ installs and customer sources, same pattern</text>
+        <text class="a1dB" x="704" y="152">empty</text>
+        <text class="a1dB" x="704" y="184">empty</text>
+        <text class="a1dB" x="704" y="216">empty</text>
+      </svg>
+      <figcaption>🔍 Click to zoom - every asset gets two names: the owner and the person who takes over; a register with one name is a list, not a plan</figcaption>
+    </figure>
+
+    <div class="steps">
+      <div class="step">
+        <p><strong>List the assets.</strong> The report first, then every data source it uses. Kettle's report uses five reusable data sources (constructed).</p>
+        <div class="prompt-box good"><span class="label">★ Kettle &amp; Co, "Tea Club weekly growth" (constructed)</span>Report        Tea Club weekly growth   3 pages, 12 charts
+Data source   teaclub_mart.events_flat (date range dimension: event_date)
+Data source   appsflyer_raw.cost
+Data source   appsflyer_raw.installs
+Data source   teaclub_mart.customer
+Data source   Weekly cohort (custom query with @DS_START_DATE, @DS_END_DATE)</div>
+      </div>
+      <div class="step">
+        <p><strong>Write the owner and the credential owner.</strong> In the free product the owner is the creator. For data sources, write whose login the data source runs on.</p>
+        <div class="prompt-box good"><span class="label">★ Owners (constructed)</span>Every asset          owner: the reporting analyst (free Data Studio)
+Every data source    credentials: Owner's credentials, the reporting analyst
+Billing project      kettle-teaclub-prod (BigQuery bills its queries there)</div>
+      </div>
+      <div class="step">
+        <p><strong>Write the connector and the viewers.</strong> Viewers by role, with a count. A role, not a name.</p>
+        <div class="prompt-box good"><span class="label">★ Connectors and viewers (constructed)</span>Connector   BigQuery for all five data sources
+Viewers     14: leadership 3, marketing 6 (incl. the marketing lead),
+            finance 2 (incl. the finance partner), customer care 1,
+            the mobile developer 1, the backend developer 1</div>
+      </div>
+      <div class="step">
+        <p><strong>Write the tier and the second owner.</strong> Free or Pro. Then name who takes over each asset if the owner leaves, and when the transfer would happen.</p>
+        <div class="prompt-box good"><span class="label">★ Tier and second owner</span>Tier           free Data Studio: owned by a person, 20-day window on departure
+Second owner   one of the other two analysts, for every row
+Transfer plan  share now; transfer and reconnect on the owner's last day</div>
+      </div>
+      <div class="step">
+        <p><strong>Repeat for one report your own team depends on.</strong> Write "ask" in every cell you cannot fill, and next to it the person you will ask.</p>
+        <div class="prompt-box good"><span class="label">★ Your register, first row</span>Asset: ____  Owner: ____  Credentials: ____  Connector: ____
+Viewers: ____  Tier: free / Pro  Second owner: ____</div>
+      </div>
+    </div>
+
+    <div class="prompt-box bad"><span class="label">✗ The register that helps nobody</span>Weekly growth report: owned by the data team
+(no person, no credential owner, no second owner, no tier)</div>
+
+    <div class="callout tip">
+      <p><strong>"The data team" cannot own a free report.</strong> The product only knows people. Writing a team name feels responsible and protects nothing; writing two people is what survives a resignation letter.</p>
+    </div>
+  </section>
+
+  <section class="section" id="exercise">
+    <div class="section-kicker">
+      <span class="klabel">Homework</span>
+      <h2>Before session 2</h2>
+      <span class="tag exercise">30 min</span>
+    </div>
+    <ol>
+      <li><strong>Fill the register for two of your team's reports.</strong> Owner, credential owner, connector, viewers, tier, second owner.</li>
+      <li><strong>Count embedded against reusable data sources.</strong> Open each report's Resource menu or ask its owner; note any report shared by public link that still has an embedded source.</li>
+      <li><strong>Find out whether your organisation has Data Studio Pro.</strong> If it does, ask where the team workspaces are and who their Managers are.</li>
+      <li><strong>Pick the report you could least afford to lose.</strong> Write the date by which its second owner will have been given access.</li>
+    </ol>
+  </section>
+
+  <section class="section" id="quiz">
+    <div class="section-kicker">
+      <span class="klabel">Check yourself</span>
+      <h2>Three questions</h2>
+    </div>
+    <p>Clear all three and leader session 1 gets stamped in your passport.</p>
+
+    <div class="quiz-q" data-answer="1">
+      <p class="qtext">1 · Kettle's weekly growth report was built in free Data Studio by the reporting analyst. Who owns it?</p>
+      <button class="qopt" type="button">A · Kettle &amp; Co, through its Google Cloud project</button>
+      <button class="qopt" type="button">B · The reporting analyst, the person who created it</button>
+      <button class="qopt" type="button">C · Every editor it is shared with, jointly</button>
+      <button class="qopt" type="button">D · Google, until someone buys Pro</button>
+      <p class="qwhy">"Data Studio content is owned by the person who created that content." Ownership by the organisation through a Google Cloud project is a Pro feature: "Pro content is owned by your organization through a Google Cloud project."</p>
+    </div>
+
+    <div class="quiz-q" data-answer="3">
+      <p class="qtext">2 · An analyst creates a data source while editing a report, then shares the report by public link. What else is now reachable?</p>
+      <button class="qopt" type="button">A · Nothing: data sources are never shared with a report</button>
+      <button class="qopt" type="button">B · Only the charts, as images</button>
+      <button class="qopt" type="button">C · The BigQuery project itself, with edit rights</button>
+      <button class="qopt" type="button">D · The embedded data source: it is shared with the report</button>
+      <p class="qwhy">A data source created while editing a report is embedded, and "When you share or copy the report, any embedded data sources are shared or copied as well." The sharing page warns that with a public link "any embedded data sources within that report will also be accessible to anyone who has the link".</p>
+    </div>
+
+    <div class="quiz-q" data-answer="0">
+      <p class="qtext">3 · IT transfers a departed analyst's reports to her manager. On Monday the charts show errors. Most likely cause?</p>
+      <button class="qopt" type="button">A · The data sources still run on the departed analyst's credentials, which no longer work</button>
+      <button class="qopt" type="button">B · Transfers delete every chart</button>
+      <button class="qopt" type="button">C · The 20-day deletion window started early</button>
+      <button class="qopt" type="button">D · Reports can only be transferred to Pro users</button>
+      <p class="qwhy">"Asset ownership transfer doesn't update the data source credential owner. Data sources that use owner's credentials from the deleted account stop loading data." The new owner claims each data source by reconnecting it.</p>
+    </div>
+
+    <p class="quiz-score"></p>
+  </section>
+
+  <section class="section" id="official">
+    <div class="section-kicker">
+      <span class="klabel">Sources covered</span>
+      <h2>What this session teaches, and where it came from</h2>
+    </div>
+    <div class="covered">
+      <div class="covered-row"><span class="status pill solid">✓</span><span class="name">The April 2026 rename to Data Studio, the new address and the redirect</span><span class="note">Welcome to Data Studio, Data Studio Help (docs.cloud.google.com/data-studio/welcome), read 13 December 2026; release notes, 16 April 2026</span></div>
+      <div class="covered-row"><span class="status pill solid">✓</span><span class="name">No-cost product, viewers need no account; Pro features, licences, trial; price snapshot</span><span class="note">Welcome; What you need; About Data Studio Pro; Pro subscription overview (docs.cloud.google.com/data-studio/...); product page cloud.google.com/looker-studio, all read 13 December 2026</span></div>
+      <div class="covered-row"><span class="status pill solid">✓</span><span class="name">Reports, data sources, connectors; embedded against reusable</span><span class="note">Quick start guide; About data sources; Embedded data sources; Edit the data source connection, Data Studio Help, read 13 December 2026</span></div>
+      <div class="covered-row"><span class="status pill solid">✓</span><span class="name">Ownership, the 20-day window, transfer rules, credential owners, Pro content and workspace roles</span><span class="note">Transfer ownership; Complete a data source ownership transfer; About Data Studio Pro content; About team workspaces; Roles and permissions, Data Studio Help, read 13 December 2026</span></div>
+      <div class="covered-row"><span class="status pill light">◐</span><span class="name">Who may change a reusable data source's connection</span><span class="note">The documentation disagrees (credential owner in About data sources; Can Edit in Edit the data source connection); taught as a disagreement</span></div>
+      <div class="covered-row"><span class="status pill light">◐</span><span class="name">Kettle &amp; Co, the weekly growth report, its owners and viewers</span><span class="note">Constructed for these sessions</span></div>
+    </div>
+    <p class="mono" style="margin-top:14px">Every fact on this page, and its verification tier, is recorded in the course's source map.</p>
+  </section>
+
+  <section class="cheat" id="cheatsheet">
+    <h3>Leader session 1 cheat sheet <span>· pin this</span></h3>
+    <div class="grid-2">
+      <div class="cheat-item"><b>Three products</b><span>Data Studio is free; Pro adds org ownership and team features; Looker is a separate platform.</span></div>
+      <div class="cheat-item"><b>The rename</b><span>Data Studio again since April 2026; datastudio.google.com; old links redirect.</span></div>
+      <div class="cheat-item"><b>Three layers</b><span>Report (charts) on a data source (fields, credentials, freshness) on a connector (the pipe).</span></div>
+      <div class="cheat-item"><b>Embedded or reusable</b><span>Embedded travels with its report; reusable is shared once and used by many reports.</span></div>
+      <div class="cheat-item"><b>Free ownership</b><span>Owned by the creator; deleted users' free assets go after 20 days; transfers are one-way, same domain.</span></div>
+      <div class="cheat-item"><b>Two names</b><span>Every asset needs an owner and a second owner, plus the credential owner for each data source.</span></div>
+    </div>
+  </section>
+
+  <div class="callout next">
+    <span class="nx-pill">Next session</span>
+    <p>Where a dashboard's numbers come from. Live connections, extracts and uploads; what the data freshness setting really caches; and why one shared data source beats five copies of the same field.</p>
+  </div>
+
+  <footer class="pagefoot">
+    <span>Leader session 1 of 6 · learn-data-studio-with-phoebe · by Phoebe Fu &nbsp;·&nbsp; 📚 <a href="https://phoebefu6.github.io/learn-with-phoebe/">Learn with Phoebe ↗</a></span>
+    <span><a href="../index.html">← Course home</a> &nbsp;·&nbsp; <a href="a2-where-the-numbers-come-from.html">Next: Where a dashboard's numbers come from →</a></span>
+  </footer>
+
+</main>
+
+<script src="../assets/app.js?v=1"></script>
+</body>
+</html>

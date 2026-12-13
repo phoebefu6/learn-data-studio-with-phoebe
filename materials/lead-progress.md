@@ -1,0 +1,25 @@
+# Lead progress: learn-data-studio-with-phoebe (one line per finished file)
+- 2026-12-13 scaffold: assets/app.js, style.css, mindmap.js copied from learn-bigquery (retheme pending); Tea Club CSVs + bigquery warehouse-stats.json copied to materials/; donor scripts as materials/_donor-*
+- 2026-12-13 materials/sources: 112 Data Studio (formerly Looker Studio) docs pages via .md.txt export (fetch_docs.py) + BigQuery pricing/sandbox/cache/BI Engine + product page + rename blog; 3 digests (digest-connect-cost, digest-fields-blend, digest-share-pro-ai)
+- 2026-12-13 materials/palette_check.py (exit 0) + assets/style.css retheme (blue-violet #716DB0, icon band #AECBFA, petal pink contrast) + app.js identity (PASSPORT_KEY lwp-passport:data-studio, journey arrays by hand)
+- 2026-12-13 materials/build_bench_data.py -> bench-data.json, assets/data-studio-bench-data.js, data/teaclub_events_mart.csv (9,122 rows); bench_ref.py + assets/data-studio-bench.js (engine, b8 UI, a3 mini) + run-bench-node.js + compare-canon.py (4,534 values agree; --plant exits 1) + print-canon.py -> canon.md
+- 2026-12-13 materials/buildalong/run_buildalong.py + outputs b1-b7 (DuckDB 1.5.3, Python 3.11.11)
+- 2026-12-13 materials/official-course-map.md (sections 0-11; rename correction section 0; canon section 5)
+- 2026-12-13 courses/a1-reports-data-sources-and-owners.html (hand-authored, quotes grepped)
+- 2026-12-13 courses/b1-first-report-on-tea-club.html (hand-authored, quotes grepped)
+- 2026-12-13 courses/b8-the-dashboard-bill-bench.html (hand-authored; bench #ls-bench; numbers from canon.md)
+- 2026-12-13 index.html (materials/build-index.py) + README.md
+- 2026-12-13 materials/agent-brief.md + outlines/a2-a6, b2-b7
+- 2026-12-13 courses/a2-where-the-numbers-come-from.html (fan-out agent; lead review pending)
+- 2026-12-13 courses/a3-what-a-dashboard-costs.html (fan-out agent; lead review pending)
+- 2026-12-13 courses/a4-whose-credentials-whose-data.html (fan-out agent; lead review pending)
+- 2026-12-13 courses/a5-ai-in-reports.html (fan-out agent; lead review pending)
+- 2026-12-13 courses/a6-running-reporting-well.html (fan-out agent; lead review pending)
+- 2026-12-13 courses/b2-fields-and-calculated-fields.html (fan-out agent; lead review pending)
+- 2026-12-13 courses/b3-charts-that-answer-one-question.html (fan-out agent; lead review pending)
+- 2026-12-13 courses/b4-filters-controls-and-parameters.html (fan-out agent; lead review pending)
+- 2026-12-13 courses/b5-blending-without-wrong-numbers.html (fan-out agent; lead review pending)
+- 2026-12-13 courses/b6-custom-queries-and-extracts.html (fan-out agent; lead review pending)
+- 2026-12-13 courses/b7-sharing-scheduling-and-embedding.html (fan-out agent; lead review pending)
+- 2026-12-13 lead review of fan-out pages: price/number scan vs canon, outputs and data; 2 text-on-fill fixes (a1, b8); final gate 0, pre-publish only OGCOVER, contrast 0, compare-canon 0
+- 2026-12-13 materials/lead-report.md (DONE)

@@ -1,0 +1,611 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<!-- social:start -->
+<meta name="description" content="Leader session 2 of 6. Live connections, extracts and uploads; what Data Studio's data freshness setting really remembers; and why one shared data source beats five copies of the same revenue field.">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Learn with Phoebe">
+<meta property="og:title" content="Where a dashboard's numbers come from - learn data studio with phoebe">
+<meta property="og:description" content="Leader session 2 of 6. Live, cached, snapshot or upload: for any chart, say where its number comes from and how old it can be.">
+<meta property="og:url" content="https://phoebefu6.github.io/learn-data-studio-with-phoebe/courses/a2-where-the-numbers-come-from.html">
+<meta property="og:image" content="https://phoebefu6.github.io/learn-data-studio-with-phoebe/assets/og-cover.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Where a dashboard's numbers come from - learn data studio with phoebe">
+<meta name="twitter:description" content="Leader session 2 of 6. Live, cached, snapshot or upload, and how old each number can be.">
+<meta name="twitter:image" content="https://phoebefu6.github.io/learn-data-studio-with-phoebe/assets/og-cover.png">
+<!-- social:end -->
+<title>Leader session 2 · Where a dashboard's numbers come from - learn data studio with phoebe</title>
+<link rel="stylesheet" href="../assets/style.css?v=1">
+</head>
+<body>
+
+<div class="toolbar">
+  <div class="wrap">
+    <span class="crumb"><a href="../index.html">learn-data-studio-with-phoebe</a> / Leader session 2 of 6</span>
+    <button class="btn" id="toggle-all" type="button">Expand all</button>
+    <button class="btn primary" id="zoom-toggle" type="button">Projector zoom: off</button>
+  </div>
+</div>
+
+<header class="masthead">
+  <div class="wrap">
+    <div class="eyebrow">Learn Data Studio with Phoebe · Leader track · Session 2 of 6</div>
+    <h1>Where a dashboard's <span class="accent">numbers</span> come from</h1>
+    <p class="sub">Every number on a Data Studio page arrived by one of three routes: a live query to the source, a stored snapshot, or a file somebody uploaded. Between the live source and the chart sits a memory that can hand out yesterday's answer for hours. Tonight we trace the three routes, read what the data freshness setting really remembers, and see why five copies of a revenue field give five revenues. You leave able to say, for any chart, how old its number can be.</p>
+    <div class="chip-row">
+      <span class="chip level">🟢 Foundations</span>
+      <span class="chip audience">Data, analytics and business leaders</span>
+      <span class="chip audience">No build, no account</span>
+      <span class="chip time">45 min</span>
+    </div>
+    <div class="agenda">
+      <span class="a1" style="flex:1">0-3 · Welcome</span>
+      <span class="a2" style="flex:4">3-18 · Three routes, one memory, one shared source</span>
+      <span class="a3" style="flex:5">18-40 · Build-along: the numbers card</span>
+      <span class="a4" style="flex:1">40-45 · Q&amp;A</span>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <section class="section" id="intro">
+    <div class="section-kicker">
+      <span class="klabel">Part 0</span>
+      <h2>Where we start</h2>
+    </div>
+    <p class="lede">Kettle &amp; Co, a constructed direct-to-consumer tea brand, runs the Tea Club app in the UK and Japan. Last session we wrote the register for its "Tea Club weekly growth" report: three pages, twelve charts, fourteen viewers, five reusable BigQuery data sources, all owned by the reporting analyst. Tonight the marketing lead asks a different question. On Tuesday at 9am she changed a campaign; at 10am the Revenue scorecard had not moved. "Is this dashboard live or not?" The honest answer is "it depends which chart, and it can be up to twelve hours old". By the end of tonight you can give that answer for every chart, with the reason.</p>
+
+    <div class="callout tip">
+      <p><strong>One name change first.</strong> Data Studio was called Looker Studio until April 2026, when Google returned it to its original name; the old lookerstudio.google.com address redirects to datastudio.google.com. Same product, same reports. Many teams and search results still say Looker Studio.</p>
+    </div>
+
+    <div class="legend">
+      <span class="pill">🎫 Clear all three quiz questions to stamp your passport</span>
+      <span class="pill">Live = presented in the 45 minutes</span>
+      <span class="pill">Self-study = the full depth, after class</span>
+      <span class="pill">★ Build-along = you make the artifact</span>
+    </div>
+
+    <div class="callout win">
+      <p><strong>★ What you walk out with tonight.</strong> "The numbers card" for Kettle &amp; Co's constructed weekly growth report: for each of the twelve charts, its source table, whether it is live, an extract or an upload, its freshness setting, how old its number can be, and who to ask. Plus one line to print under the dashboard title, so nobody has to ask the marketing lead's question again.</p>
+    </div>
+  </section>
+
+  <section class="section" id="part-1">
+    <div class="section-kicker">
+      <span class="klabel">Part 1 · covers live connections, extracts and uploads</span>
+      <h2>Three routes from the data to the chart</h2>
+      <span class="tag concept">5 min live</span>
+    </div>
+    <p class="lede">The help centre says "Most data sources maintain a <strong>live connection</strong> to your data", and "Your data remains in the underlying dataset and is not imported into Data Studio except as needed to answer a specific request." Two routes break that rule on purpose. An extracted data source is a stored snapshot: "Once created, data requests from your report go to this snapshot, not to the underlying dataset." A CSV upload is a copied file, and "File upload data sources behave in many ways like extracted data sources, except you can't update them automatically." The route decides the age of the number.</p>
+
+    <figure class="zoomable">
+      <svg viewBox="0 0 880 386" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Three rows, one per route. Live connection: a BigQuery table is queried on demand, results remembered up to the freshness setting, so the number is up to 12 hours old at the BigQuery default. Extract: any data source is copied into a stored snapshot, over 750,000 rows truncates and over 100 MB fails, so the number is as old as the last extract. File upload: a CSV file is copied in, new files are appended and never merged, so the number is as old as the last upload.">
+        <defs>
+          <filter id="a2Sk" x="-3%" y="-3%" width="106%" height="106%"><feTurbulence type="fractalNoise" baseFrequency="0.02" numOctaves="2" seed="7" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="2.2" xChannelSelector="R" yChannelSelector="G"/></filter>
+          <marker id="a2Ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M1 1 L9 5 L1 9" fill="none" stroke="#1B1A29" stroke-width="1.6" stroke-linecap="round"/></marker>
+        </defs>
+        <style>
+          .a2H { font: 800 12px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #1B1A29; }
+          .a2L { font: 600 12px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #1B1A29; }
+          .a2S { font: 400 11px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #4A4858; }
+          .a2A { font: 700 11px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #48448A; }
+          .a2N { font: 400 12px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #4A4858; }
+        </style>
+
+        <text class="a2H" x="30" y="26">THREE ROUTES TO A CHART, AND HOW OLD THE NUMBER CAN BE ON EACH</text>
+
+        <g filter="url(#a2Sk)" fill="none" stroke="#1B1A29" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="30" y="48" width="190" height="80" rx="10" fill="#EAF1FE"/>
+          <rect x="270" y="48" width="330" height="80" rx="10" fill="#F5F4FC"/>
+          <rect x="650" y="48" width="200" height="80" rx="10" fill="#F3A6C4"/>
+          <rect x="30" y="158" width="190" height="80" rx="10" fill="#EAF1FE"/>
+          <rect x="270" y="158" width="330" height="80" rx="10" fill="#F5F4FC"/>
+          <rect x="650" y="158" width="200" height="80" rx="10" fill="#F3A6C4"/>
+          <rect x="30" y="268" width="190" height="80" rx="10" fill="#EAF1FE"/>
+          <rect x="270" y="268" width="330" height="80" rx="10" fill="#F5F4FC"/>
+          <rect x="650" y="268" width="200" height="80" rx="10" fill="#F3A6C4"/>
+          <path d="M220 88 L264 88" marker-end="url(#a2Ar)"/>
+          <path d="M600 88 L644 88" marker-end="url(#a2Ar)"/>
+          <path d="M220 198 L264 198" marker-end="url(#a2Ar)"/>
+          <path d="M600 198 L644 198" marker-end="url(#a2Ar)"/>
+          <path d="M220 308 L264 308" marker-end="url(#a2Ar)"/>
+          <path d="M600 308 L644 308" marker-end="url(#a2Ar)"/>
+        </g>
+
+        <text class="a2L" x="44" y="80">BigQuery table</text>
+        <text class="a2S" x="44" y="100">kettle-teaclub-prod</text>
+        <text class="a2A" x="284" y="72">LIVE CONNECTION</text>
+        <text class="a2L" x="284" y="92">Asks the source for each new query</text>
+        <text class="a2S" x="284" y="112">remembered up to the freshness setting</text>
+        <text class="a2L" x="664" y="80">Up to 12 hours old</text>
+        <text class="a2S" x="664" y="100" style="fill:#1B1A29">at the BigQuery default</text>
+
+        <text class="a2L" x="44" y="190">Any data source</text>
+        <text class="a2S" x="44" y="210">copied once, then stored</text>
+        <text class="a2A" x="284" y="182">EXTRACT (A SNAPSHOT)</text>
+        <text class="a2L" x="284" y="202">Charts read the stored copy</text>
+        <text class="a2S" x="284" y="222">over 750,000 rows truncates; over 100 MB fails</text>
+        <text class="a2L" x="664" y="190">Since the last extract</text>
+        <text class="a2S" x="664" y="210" style="fill:#1B1A29">Auto update, or by hand</text>
+
+        <text class="a2L" x="44" y="300">A CSV file</text>
+        <text class="a2S" x="44" y="320">exported from somewhere</text>
+        <text class="a2A" x="284" y="292">FILE UPLOAD (A COPIED FILE)</text>
+        <text class="a2L" x="284" y="312">Charts read the uploaded copy</text>
+        <text class="a2S" x="284" y="332">new files are appended, never merged</text>
+        <text class="a2L" x="664" y="300">Since the last upload</text>
+        <text class="a2S" x="664" y="320" style="fill:#1B1A29">only a new upload changes it</text>
+
+        <text class="a2N" x="30" y="370">Google Sheets is live too, but one data source reads one worksheet, rechecked on each query.</text>
+      </svg>
+      <figcaption>🔍 Click to zoom - ask which route a chart takes before you ask whether it is right; the route sets the age</figcaption>
+    </figure>
+
+    <details class="card" open>
+      <summary><span class="mode live">Live</span>Extracts: fast, frozen and capped<span class="mini">3 min</span><span class="caret">▶</span></summary>
+      <div class="body">
+        <p>An extract copies selected fields from "an existing data source of any type" into storage inside the product: "The extracted data is stored securely in Data Studio". Reports get faster because they stop asking the source. They also stop seeing new data: "Extracted data sources contain static information: to refresh or update the data, turn on Auto update and set an update schedule." Re-extracting by hand needs the data source owner: "You must be the data source owner to see this option." Which schedule options Auto update offers, the documentation read does not say.</p>
+        <p>The two caps behave differently, and a leader should know which one fails quietly. "Extracted data sources can contain up to 750,000 rows. If your extract contains more than 750,000 rows, Data Studio will truncate the extract." By contrast, "If your extract contains more than 100 MB of data, Data Studio will fail to extract and will display an error message." Too big in megabytes shouts; too many rows keeps going with part of the data. Whether extracts are free or Pro, the documentation read does not say: no Pro banner appears on the page.</p>
+      </div>
+    </details>
+
+    <details class="card">
+      <summary><span class="mode self">Self-study</span>Uploads and Sheets: two easy routes with two traps<span class="mini">3 min</span><span class="caret">▶</span></summary>
+      <div class="body">
+        <p>File upload is free: "Uploading data to Data Studio using file upload is free." Its limits include a "100MB file size limit per dataset". The trap is the append rule: "Uploaded data is appended (added) to existing data, not merged with it. Data Studio does not remove duplicate records that may be shared across your CSV files." Upload September's file twice and September's revenue doubles, with no error. And nothing refreshes it but a person: "You must import new data manually."</p>
+        <p>Google Sheets is a live route with its own shape: "A Google Sheets data source can connect to a single worksheet in a Google Sheet." The connector page also says "Data Studio will automatically check for any changed data values and new rows every time a query is run on any report that uses the sheet." A workbook with five tabs is five data sources, each with its own owner and freshness.</p>
+      </div>
+    </details>
+
+    <div class="callout example">
+      <span class="ex-pill">Real world</span>
+      <p><strong>The board pack that stopped at row 750,000.</strong> A constructed scene: an analyst makes a full-history extract of an events table so the board dashboard loads quickly. For months it works. Then the table passes 750,000 rows, the extract truncates, and the year-to-date total quietly stops growing while the business keeps growing. No error appears, because row truncation does not raise one. A line on the numbers card, "extract, capped at 750,000 rows, check size monthly", would have caught it.</p>
+    </div>
+  </section>
+
+  <section class="section" id="part-2">
+    <div class="section-kicker">
+      <span class="klabel">Part 2 · covers data freshness, manual refresh and auto refresh</span>
+      <h2>The memory between a live source and the chart</h2>
+      <span class="tag concept">6 min live</span>
+    </div>
+    <p class="lede">A live chart does not ask BigQuery every time someone opens the page. "Data freshness works by temporarily storing in memory the queries and result generated by your reports." When a query has been seen before and the threshold still applies, the product "serves the data that is needed by your report from its memory". It goes back to the source when "a data source's freshness threshold has been exceeded, or a new, previously unstored query is issued". For BigQuery the threshold can be every 1 to 50 minutes or every 1 to 12 hours, and the default is 12 hours. That default is why the marketing lead's scorecard had not moved.</p>
+
+    <figure class="zoomable">
+      <svg viewBox="0 0 880 366" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="A 12-hour timeline for one report on a BigQuery data source with the default 12-hour freshness. At 0 hours the first view of the default page sends a query to BigQuery. At 1 hour another viewer sees the same default page, served from memory. At 2.5 hours a viewer sets Country to JP, a new query, which goes to BigQuery. At 5 hours someone sets Country to JP again, seen before, served from memory. At 8 hours the default page again, served from memory. After 12 hours the threshold is exceeded, memory is cleared and the next view queries BigQuery.">
+        <defs>
+          <filter id="a2bSk" x="-3%" y="-3%" width="106%" height="106%"><feTurbulence type="fractalNoise" baseFrequency="0.02" numOctaves="2" seed="5" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="2.2" xChannelSelector="R" yChannelSelector="G"/></filter>
+          <marker id="a2bAr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M1 1 L9 5 L1 9" fill="none" stroke="#1B1A29" stroke-width="1.6" stroke-linecap="round"/></marker>
+        </defs>
+        <style>
+          .a2bH { font: 800 12px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #1B1A29; }
+          .a2bL { font: 600 12px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #1B1A29; }
+          .a2bS { font: 400 11px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #4A4858; }
+          .a2bA { font: 700 11px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #48448A; }
+          .a2bN { font: 400 12px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #4A4858; }
+          .a2bB { font: 800 11px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #99245A; }
+        </style>
+
+        <text class="a2bH" x="30" y="26">ONE REPORT, 12-HOUR FRESHNESS: WHICH VIEWS REACH BIGQUERY</text>
+
+        <g filter="url(#a2bSk)" fill="none" stroke="#1B1A29" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="40" y="80" width="150" height="66" rx="10" fill="#F3A6C4"/>
+          <rect x="200" y="80" width="160" height="66" rx="10" fill="#F3A6C4"/>
+          <rect x="690" y="80" width="160" height="66" rx="10" fill="#F3A6C4"/>
+          <rect x="60" y="252" width="150" height="66" rx="10" fill="#DBDAF3"/>
+          <rect x="300" y="252" width="160" height="66" rx="10" fill="#DBDAF3"/>
+          <rect x="490" y="252" width="160" height="66" rx="10" fill="#DBDAF3"/>
+          <path d="M60 200 L820 200" marker-end="url(#a2bAr)"/>
+          <circle cx="60" cy="200" r="5" fill="#716DB0"/>
+          <circle cx="123" cy="200" r="5" fill="#DBDAF3"/>
+          <circle cx="218" cy="200" r="5" fill="#716DB0"/>
+          <circle cx="377" cy="200" r="5" fill="#DBDAF3"/>
+          <circle cx="567" cy="200" r="5" fill="#DBDAF3"/>
+          <circle cx="800" cy="200" r="5" fill="#716DB0"/>
+        </g>
+        <g fill="none" stroke="#4A4858" stroke-width="1.4" stroke-dasharray="4 4">
+          <path d="M60 146 L60 194"/>
+          <path d="M218 146 L218 194"/>
+          <path d="M800 146 L800 194"/>
+          <path d="M123 206 L123 252"/>
+          <path d="M377 206 L377 252"/>
+          <path d="M567 206 L567 252"/>
+        </g>
+
+        <text class="a2bB" x="400" y="104">REACHES BIGQUERY (BILLED)</text>
+        <text class="a2bS" x="400" y="122">first view, new filter, expired memory</text>
+        <text class="a2bA" x="670" y="280">SERVED FROM MEMORY</text>
+        <text class="a2bS" x="670" y="298">a repeat inside 12 hours</text>
+
+        <text class="a2bL" x="52" y="100">0h first view</text>
+        <text class="a2bS" x="52" y="118" style="fill:#1B1A29">default page:</text>
+        <text class="a2bS" x="52" y="134" style="fill:#1B1A29">a query, to BigQuery</text>
+        <text class="a2bL" x="212" y="100">2.5h Country = JP</text>
+        <text class="a2bS" x="212" y="118" style="fill:#1B1A29">a new query, so</text>
+        <text class="a2bS" x="212" y="134" style="fill:#1B1A29">to BigQuery again</text>
+        <text class="a2bL" x="702" y="100">12h+ memory expired</text>
+        <text class="a2bS" x="702" y="118" style="fill:#1B1A29">memory cleared;</text>
+        <text class="a2bS" x="702" y="134" style="fill:#1B1A29">next view queries</text>
+
+        <text class="a2bL" x="72" y="272">1h same default</text>
+        <text class="a2bS" x="72" y="290" style="fill:#1B1A29">seen before:</text>
+        <text class="a2bS" x="72" y="306" style="fill:#1B1A29">served from memory</text>
+        <text class="a2bL" x="312" y="272">5h Country = JP</text>
+        <text class="a2bS" x="312" y="290" style="fill:#1B1A29">seen at 2.5h:</text>
+        <text class="a2bS" x="312" y="306" style="fill:#1B1A29">served from memory</text>
+        <text class="a2bL" x="502" y="272">8h same default</text>
+        <text class="a2bS" x="502" y="290" style="fill:#1B1A29">within 12 hours:</text>
+        <text class="a2bS" x="502" y="306" style="fill:#1B1A29">served from memory</text>
+
+        <text class="a2bS" x="56" y="224">0h</text>
+        <text class="a2bS" x="246" y="224">3h</text>
+        <text class="a2bS" x="436" y="224">6h</text>
+        <text class="a2bS" x="626" y="224">9h</text>
+        <text class="a2bS" x="790" y="224">12h</text>
+
+        <text class="a2bN" x="30" y="340">Owner's credentials: one memory for all 14 viewers. Viewer's credentials: one memory per viewer.</text>
+        <text class="a2bS" x="30" y="358">Schematic, as documented; "no guarantee" of memory for the whole window. Last refresh: bottom left.</text>
+      </svg>
+      <figcaption>🔍 Click to zoom - freshness saves only on repeats; every new filter combination still goes to the source</figcaption>
+    </figure>
+
+    <details class="card">
+      <summary><span class="mode live">Live</span>What resets the memory, and what does not<span class="mini">4 min</span><span class="caret">▶</span></summary>
+      <div class="body">
+        <p>The freshness page walks through three examples. The first view of a default page sends a query and remembers it. Then a viewer changes the date range and a filter: "Even though you're within the data freshness threshold, since this is a new query, Data Studio goes to the data source to fetch that data." After the threshold, the memory for that data source is cleared and new queries go out. The page adds an honest caveat: "While the data in your reports won't be older than the specified data freshness setting, there is no guarantee that the data will be served from memory for the entire freshness interval."</p>
+        <p>The defaults differ by connector: BigQuery 12 hours, with options of every 1 to 50 minutes or every 1 to 12 hours; Google Sheets "Every 15 minutes" by default, with 1, 4 and 12 hours; file upload has no setting at all, because a person has to upload again. Extracts are the stated exception: "Most data source types have a data freshness option (the exception to this is extracted data sources)."</p>
+        <p>Three rules a leader can repeat. Credentials: "For data sources that use Viewer's Credentials, each viewer of the report has their own data freshness settings." while "For data sources that use Owner's Credentials, all viewers of the report are governed by a single data freshness setting." Blends: "the data freshness setting will be the minimum refresh time for all the data sources that are included in the blend." The page's own example: a 15-minute Sheets source blended with a 4-hour BigQuery source gives "a refresh time of 15 minutes". Manual refresh: an editor clicks <strong>More options</strong>, then <strong>Refresh data</strong>; viewers can only if the <strong>Viewer data refresh</strong> option is enabled in report settings, and "The cooldown period between data refreshes is one minute." Every refresh that reaches BigQuery is a billed query; session 3 adds up what that costs.</p>
+      </div>
+    </details>
+
+    <div class="callout tip">
+      <p><strong>Pro only: report auto refresh.</strong> The auto refresh page carries the banner "Data Studio Pro feature": "Your organization must have Data Studio Pro", and "Auto refresh is disabled by default on each report." It refreshes the page on a timer, but "An auto refresh does not trigger a cache refresh. However, if there is no cached data available for a query, auto refresh triggers a new query to run." A wall screen on auto refresh every 5 minutes still shows numbers up to 12 hours old if the data source is set to 12 hours. Free Data Studio has no auto refresh.</p>
+    </div>
+
+    <details class="card">
+      <summary><span class="mode self">Self-study</span>Google Analytics freshness: the documentation disagrees<span class="mini">2 min</span><span class="caret">▶</span></summary>
+      <div class="body">
+        <p>On the same page, Manage data freshness, two statements do not agree. The text above the table says Google marketing and measurement products, Google Analytics among them, "refresh every 12 hours. That rate can't be changed." The table below it gives Google Analytics three options: every 1 hour, every 4 hours, and every 12 hours, the default. Kettle reports from BigQuery, so it does not hit this, but if your team reports straight from Google Analytics, check the setting in your own data source rather than trusting either line.</p>
+      </div>
+    </details>
+
+    <div class="callout example">
+      <span class="ex-pill">Real world</span>
+      <p><strong>"Is this dashboard live or not?"</strong> Back to Kettle (constructed). The marketing lead opened the weekly growth report at 8am, before her 9am campaign change. Her view of the default Overview page was remembered. At 10am the same default page came from memory, so the Revenue scorecard showed the 8am answer. When she set the Platform filter to IOS, the chart went to BigQuery and moved. Nothing was broken. The number was simply as old as the 12-hour setting allows, and no one had written that on the page.</p>
+    </div>
+  </section>
+
+  <section class="section" id="part-3">
+    <div class="section-kicker">
+      <span class="klabel">Part 3 · covers shared reusable data sources and one source of truth</span>
+      <h2>One revenue field, not five</h2>
+      <span class="tag concept">4 min live</span>
+    </div>
+    <p class="lede">Session 1 showed that an embedded data source travels inside its report, so every copy of the report carries its own copy of every field. A reusable data source is created once from the home page and used by many reports: "You can reuse these data sources in different reports." Kettle's estate (constructed) runs on five reusable BigQuery data sources: <code>teaclub_mart.events_flat</code>, <code>appsflyer_raw.cost</code>, <code>appsflyer_raw.installs</code>, <code>teaclub_mart.customer</code> and the weekly cohort custom query. That is why Revenue means one thing across all twelve charts.</p>
+
+    <figure class="zoomable">
+      <svg viewBox="0 0 880 382" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Left: five embedded copies of the report, each with its own Revenue field, showing five different September revenues: 6,213.94 from purchase rows only, 29,716.52 from every row with a value, 14,871.68 from add to cart rows, 2,131.94 with a Japan filter left in, and 4,082.00 with a UK filter left in. Right: one reusable data source with Revenue defined on purchase rows only, 6,213.94, feeding five reports that all show the same number.">
+        <defs>
+          <filter id="a2cSk" x="-3%" y="-3%" width="106%" height="106%"><feTurbulence type="fractalNoise" baseFrequency="0.02" numOctaves="2" seed="9" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="2.2" xChannelSelector="R" yChannelSelector="G"/></filter>
+          <marker id="a2cAr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M1 1 L9 5 L1 9" fill="none" stroke="#1B1A29" stroke-width="1.6" stroke-linecap="round"/></marker>
+        </defs>
+        <style>
+          .a2cH { font: 800 12px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #1B1A29; }
+          .a2cL { font: 600 12px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #1B1A29; }
+          .a2cS { font: 400 11px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #4A4858; }
+          .a2cA { font: 700 11px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #48448A; }
+          .a2cN { font: 400 12px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #4A4858; }
+          .a2cR { font: 700 11px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #991B1B; }
+        </style>
+
+        <text class="a2cH" x="30" y="26">FIVE COPIES, FIVE REVENUE FIELDS; ONE REUSABLE SOURCE, ONE FIELD</text>
+
+        <g filter="url(#a2cSk)" fill="none" stroke="#1B1A29" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="30" y="44" width="400" height="290" rx="12" fill="#FEF2F2" stroke="#991B1B"/>
+          <rect x="46" y="80" width="368" height="38" rx="8" fill="#FFFFFF"/>
+          <rect x="46" y="128" width="368" height="38" rx="8" fill="#FFFFFF"/>
+          <rect x="46" y="176" width="368" height="38" rx="8" fill="#FFFFFF"/>
+          <rect x="46" y="224" width="368" height="38" rx="8" fill="#FFFFFF"/>
+          <rect x="46" y="272" width="368" height="38" rx="8" fill="#FFFFFF"/>
+          <rect x="460" y="44" width="390" height="290" rx="12" fill="#F5F4FC"/>
+          <rect x="520" y="70" width="270" height="70" rx="10" fill="#AECBFA"/>
+          <rect x="478" y="216" width="64" height="44" rx="6" fill="#FFFFFF"/>
+          <rect x="552" y="216" width="64" height="44" rx="6" fill="#FFFFFF"/>
+          <rect x="626" y="216" width="64" height="44" rx="6" fill="#FFFFFF"/>
+          <rect x="700" y="216" width="64" height="44" rx="6" fill="#FFFFFF"/>
+          <rect x="774" y="216" width="64" height="44" rx="6" fill="#FFFFFF"/>
+          <path d="M600 140 L512 210" marker-end="url(#a2cAr)"/>
+          <path d="M630 140 L586 210" marker-end="url(#a2cAr)"/>
+          <path d="M655 140 L658 210" marker-end="url(#a2cAr)"/>
+          <path d="M680 140 L730 210" marker-end="url(#a2cAr)"/>
+          <path d="M710 140 L804 210" marker-end="url(#a2cAr)"/>
+        </g>
+
+        <text class="a2cR" x="46" y="66">FIVE EMBEDDED COPIES (CONSTRUCTED)</text>
+        <text class="a2cL" x="60" y="104">Copy 1: purchase rows only</text>
+        <text class="a2cL" x="330" y="104">6,213.94</text>
+        <text class="a2cL" x="60" y="152">Copy 2: every row with a value</text>
+        <text class="a2cL" x="330" y="152">29,716.52</text>
+        <text class="a2cL" x="60" y="200">Copy 3: add_to_cart rows</text>
+        <text class="a2cL" x="330" y="200">14,871.68</text>
+        <text class="a2cL" x="60" y="248">Copy 4: a JP filter left in</text>
+        <text class="a2cL" x="330" y="248">2,131.94</text>
+        <text class="a2cL" x="60" y="296">Copy 5: a GB filter left in</text>
+        <text class="a2cL" x="330" y="296">4,082.00</text>
+
+        <text class="a2cA" x="476" y="62">ONE REUSABLE DATA SOURCE</text>
+        <text class="a2cL" x="534" y="94">Revenue: purchase rows only</text>
+        <text class="a2cS" x="534" y="112" style="fill:#1B1A29">SUM(value_gbp), event_name = purchase</text>
+        <text class="a2cL" x="534" y="130">GBP 6,213.94 (September)</text>
+        <text class="a2cS" x="488" y="242">rpt 1</text>
+        <text class="a2cS" x="562" y="242">rpt 2</text>
+        <text class="a2cS" x="636" y="242">rpt 3</text>
+        <text class="a2cS" x="710" y="242">rpt 4</text>
+        <text class="a2cS" x="784" y="242">rpt 5</text>
+        <text class="a2cL" x="478" y="290">Every report shows 6,213.94</text>
+        <text class="a2cS" x="478" y="310">one field to fix, one field to argue about</text>
+
+        <text class="a2cN" x="30" y="356">A reusable source shares fields, not memory: each report keeps its own freshness timer.</text>
+        <text class="a2cS" x="30" y="374">GBP, constructed Tea Club data, September 2026; computed in DuckDB on the same file in Builder session 2.</text>
+      </svg>
+      <figcaption>🔍 Click to zoom - copies do not drift because people are careless; they drift because each copy is a separate definition</figcaption>
+    </figure>
+
+    <details class="card">
+      <summary><span class="mode live">Live</span>Why GBP 29,716.52 is the classic divergent copy<span class="mini">3 min</span><span class="caret">▶</span></summary>
+      <div class="body">
+        <p>In Kettle's events table (constructed), the <code>value_gbp</code> column is filled on three kinds of row: add_to_cart (943 rows, 14,871.68), begin_checkout (563 rows, 8,630.90) and purchase (410 of 476 rows, 6,213.94). Revenue is <code>SUM(value_gbp)</code> on purchase rows only: GBP 6,213.94 for September. A copy whose author typed <code>SUM(value_gbp)</code> without the purchase filter shows 29,716.52, almost five times the truth, and it looks perfectly plausible on a scorecard. Builder session 2 computes both numbers and builds the right field.</p>
+        <p>With one reusable data source, that mistake can happen once and be fixed once. With five embedded copies, it can happen five different ways, and nobody notices until two decks disagree in the same meeting. The leader's question is short: "Which data source does this chart use, and is it the shared one?"</p>
+      </div>
+    </details>
+
+    <details class="card">
+      <summary><span class="mode self">Self-study</span>What a reusable source shares, and what it does not<span class="mini">2 min</span><span class="caret">▶</span></summary>
+      <div class="body">
+        <p>It shares fields and the connection. It does not share sharing: "Reusable data sources aren't copied or shared when you copy or share a report." And it does not share memory: "Every report has its own data freshness settings." Reusable sources "don't share data freshness settings", so two reports on the same source can show different ages of the same number. The freshness page still recommends the pattern on cost grounds: "To maximize efficiency in terms of query costs and performance, consider using a reusable data source and Owner's Credentials." Where the shared tables themselves come from is a modelling question for <a href="https://phoebefu6.github.io/learn-analytics-engineering-with-phoebe/">Learn Analytics Engineering with Phoebe</a>; how they are loaded into BigQuery is in <a href="https://phoebefu6.github.io/learn-bigquery-with-phoebe/">Learn BigQuery with Phoebe</a>.</p>
+      </div>
+    </details>
+
+    <div class="callout example">
+      <span class="ex-pill">Real world</span>
+      <p><strong>Two revenues in one meeting.</strong> A constructed scene: finance presents September app revenue from its own copy of the growth report, marketing presents from the original. The numbers differ by a factor of almost five. Twenty minutes go on whose number is "right" before someone opens both data sources and finds the missing purchase filter. The fix took one minute; the meeting took the hour. One shared data source would have made it one number.</p>
+    </div>
+  </section>
+
+  <section class="section" id="demo-1">
+    <div class="section-kicker">
+      <span class="klabel">Build-along</span>
+      <h2>The numbers card</h2>
+      <span class="tag demo">★ 22 min · everyone builds</span>
+    </div>
+    <p class="lede">One row per chart: chart, source table, route (live, extract or upload), freshness setting, how old the number can be, and who to ask. You fill it for Kettle &amp; Co's constructed weekly growth report first, using the estate from session 1, then for one dashboard your own team reads every week, writing "ask" wherever you do not know. No Google account is needed.</p>
+
+    <figure class="zoomable">
+      <svg viewBox="0 0 880 292" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="The numbers card as a grid with columns chart, source table, route, freshness, maximum age and who to ask. Rows: c2 Revenue GBP from teaclub_mart.events_flat, live, 12 hours; c5 Cost by media source from appsflyer_raw.cost, live, 12 hours; c7 Cost per install, a blend of cost and installs, 12 hours as the minimum; c8 Revenue vs cost, a blend of cost and customer, 12 hours; c10 Weekly cohort from a custom query, 12 hours. Every row is up to 12 hours old and the person to ask is the report owner.">
+        <defs>
+          <filter id="a2dSk" x="-3%" y="-3%" width="106%" height="106%"><feTurbulence type="fractalNoise" baseFrequency="0.02" numOctaves="2" seed="11" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="2.2" xChannelSelector="R" yChannelSelector="G"/></filter>
+        </defs>
+        <style>
+          .a2dH { font: 800 12px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #1B1A29; }
+          .a2dL { font: 600 12px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #1B1A29; }
+          .a2dS { font: 400 11px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #4A4858; }
+          .a2dN { font: 400 12px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #4A4858; }
+          .a2dW { font: 700 12px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #FFFFFF; }
+          .a2dB { font: 800 11px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #99245A; }
+        </style>
+
+        <text class="a2dH" x="30" y="26">ONE ROW PER CHART; THE AGE COLUMN ANSWERS "IS THIS LIVE?"</text>
+
+        <g filter="url(#a2dSk)" fill="none" stroke="#1B1A29" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="30" y="44" width="150" height="38" rx="8" fill="#716DB0"/>
+          <rect x="190" y="44" width="190" height="38" rx="8" fill="#716DB0"/>
+          <rect x="390" y="44" width="90" height="38" rx="8" fill="#716DB0"/>
+          <rect x="490" y="44" width="100" height="38" rx="8" fill="#716DB0"/>
+          <rect x="600" y="44" width="120" height="38" rx="8" fill="#F3A6C4"/>
+          <rect x="730" y="44" width="120" height="38" rx="8" fill="#716DB0"/>
+          <rect x="30" y="92" width="570" height="170" rx="8" fill="#F5F4FC"/>
+          <rect x="600" y="92" width="120" height="170" rx="8" fill="#FDF0F5"/>
+          <rect x="730" y="92" width="120" height="170" rx="8" fill="#F5F4FC"/>
+        </g>
+
+        <text class="a2dW" x="42" y="68">Chart</text>
+        <text class="a2dW" x="202" y="68">Source table</text>
+        <text class="a2dW" x="402" y="68">Route</text>
+        <text class="a2dW" x="502" y="68">Freshness</text>
+        <text class="a2dL" x="612" y="68">Max age</text>
+        <text class="a2dW" x="742" y="68">Ask</text>
+
+        <text class="a2dS" x="42" y="118">c2 Revenue GBP</text>
+        <text class="a2dS" x="202" y="118">teaclub_mart.events_flat</text>
+        <text class="a2dS" x="402" y="118">live</text>
+        <text class="a2dS" x="502" y="118">12 hours</text>
+        <text class="a2dB" x="612" y="118">up to 12 hours</text>
+        <text class="a2dS" x="742" y="118">report owner</text>
+
+        <text class="a2dS" x="42" y="146">c5 Cost by source</text>
+        <text class="a2dS" x="202" y="146">appsflyer_raw.cost</text>
+        <text class="a2dS" x="402" y="146">live</text>
+        <text class="a2dS" x="502" y="146">12 hours</text>
+        <text class="a2dB" x="612" y="146">up to 12 hours</text>
+        <text class="a2dS" x="742" y="146">report owner</text>
+
+        <text class="a2dS" x="42" y="174">c7 Cost per install</text>
+        <text class="a2dS" x="202" y="174">blend: cost + installs</text>
+        <text class="a2dS" x="402" y="174">live</text>
+        <text class="a2dS" x="502" y="174">12 h (min)</text>
+        <text class="a2dB" x="612" y="174">up to 12 hours</text>
+        <text class="a2dS" x="742" y="174">report owner</text>
+
+        <text class="a2dS" x="42" y="202">c8 Revenue vs cost</text>
+        <text class="a2dS" x="202" y="202">blend: cost + customer</text>
+        <text class="a2dS" x="402" y="202">live</text>
+        <text class="a2dS" x="502" y="202">12 h (min)</text>
+        <text class="a2dB" x="612" y="202">up to 12 hours</text>
+        <text class="a2dS" x="742" y="202">report owner</text>
+
+        <text class="a2dS" x="42" y="230">c10 Weekly cohort</text>
+        <text class="a2dS" x="202" y="230">custom query (cohort)</text>
+        <text class="a2dS" x="402" y="230">live</text>
+        <text class="a2dS" x="502" y="230">12 hours</text>
+        <text class="a2dB" x="612" y="230">up to 12 hours</text>
+        <text class="a2dS" x="742" y="230">report owner</text>
+
+        <text class="a2dS" x="42" y="252">+ 7 more charts, same columns</text>
+
+        <text class="a2dN" x="30" y="284">All live BigQuery on Owner's credentials: one 12-hour memory shared by all 14 viewers (constructed).</text>
+      </svg>
+      <figcaption>🔍 Click to zoom - a card that says "up to 12 hours" on every row is not a weakness; it is the answer the marketing lead needed</figcaption>
+    </figure>
+
+    <div class="steps">
+      <div class="step">
+        <p><strong>List the twelve charts and their source.</strong> Take the chart list from the report and the data sources from last session's register. Mark the two blended charts.</p>
+        <div class="prompt-box good"><span class="label">★ Kettle &amp; Co charts and sources (constructed)</span>Overview     c1 Installs, c2 Revenue GBP, c3 Daily active users,
+             c4 Revenue by platform        teaclub_mart.events_flat
+Acquisition  c5 Cost by media source       appsflyer_raw.cost
+             c6 Installs by media source   appsflyer_raw.installs
+             c7 Cost per install           BLEND: cost + installs
+             c8 Revenue vs cost by source  BLEND: cost + teaclub_mart.customer
+Retention    c9 Reorder taps, c11 Brew timer starts by country
+                                           teaclub_mart.events_flat
+             c10 Weekly cohort             custom query (@DS_START_DATE, @DS_END_DATE)
+             c12 Subscribers               ask the reporting analyst which source</div>
+      </div>
+      <div class="step">
+        <p><strong>Write the route for each chart.</strong> Live, extract or upload. If a data source name says "extract" or the connector is file upload, the chart is not live, whatever the page title says.</p>
+        <div class="prompt-box good"><span class="label">★ Route (constructed)</span>All twelve charts   live: reusable BigQuery data sources
+Extracts            none
+Uploads             none
+Blends              c7, c8: live, built from two live sources each</div>
+      </div>
+      <div class="step">
+        <p><strong>Write the freshness setting and the credential type.</strong> The credential type tells you whether there is one memory for everybody or one per viewer.</p>
+        <div class="prompt-box good"><span class="label">★ Freshness and credentials (constructed)</span>Freshness     12 hours on every data source (the BigQuery default, never changed)
+Blends        minimum of their sources: 12 hours and 12 hours = 12 hours
+Credentials   Owner's credentials (the reporting analyst)
+Effect        one memory for all 14 viewers; a view by anyone refreshes it for all</div>
+      </div>
+      <div class="step">
+        <p><strong>Write how old the number can be, and who to ask.</strong> The age a Data Studio setting allows is only part of it; when the table itself was last loaded is a question for the data team.</p>
+        <div class="prompt-box good"><span class="label">★ Age and owner (constructed)</span>Max age in the report   up to 12 hours behind the BigQuery table
+Plus                    however late the table itself was loaded: ask the data team
+Who to ask              the reporting analyst (report and data sources)
+Under the title         "Numbers up to 12 hours old. Last refresh: bottom left."</div>
+      </div>
+      <div class="step">
+        <p><strong>Repeat for one dashboard your own team reads every week.</strong> Write "ask" in every cell you cannot fill, and the name of the role you will ask.</p>
+        <div class="prompt-box good"><span class="label">★ Your numbers card, first row</span>Chart: ____  Source table: ____  Route: live / extract / upload
+Freshness: ____  Max age: ____  Ask: ____</div>
+      </div>
+    </div>
+
+    <div class="prompt-box bad"><span class="label">✗ The line that causes the 10am question</span>Under the title: "Real-time dashboard"
+(no route, no freshness, no age, and not true for any chart on the page)</div>
+
+    <div class="callout tip">
+      <p><strong>Put the age on the page.</strong> The help centre notes that "The time and date of the last data refresh is displayed in the bottom left corner of the report." One sentence under the title pointing at it, plus the freshness setting, answers most "is this live?" messages before they are sent.</p>
+    </div>
+  </section>
+
+  <section class="section" id="exercise">
+    <div class="section-kicker">
+      <span class="klabel">Homework</span>
+      <h2>Before session 3</h2>
+      <span class="tag exercise">30 min</span>
+    </div>
+    <ol>
+      <li><strong>Fill the numbers card for two of your team's dashboards.</strong> Chart, source table, route, freshness, maximum age, who to ask.</li>
+      <li><strong>Find every extract and every upload.</strong> For each extract, ask how many rows it holds against the 750,000-row cap; for each upload, ask who uploads it and how often.</li>
+      <li><strong>Count the copies of your most argued-about metric.</strong> How many data sources define Revenue (or your equivalent)? Write their names side by side.</li>
+      <li><strong>Agree one line for the top of your most-read dashboard.</strong> How old its numbers can be, and where the last refresh time is shown.</li>
+    </ol>
+  </section>
+
+  <section class="section" id="quiz">
+    <div class="section-kicker">
+      <span class="klabel">Check yourself</span>
+      <h2>Three questions</h2>
+    </div>
+    <p>Clear all three and leader session 2 gets stamped in your passport.</p>
+
+    <div class="quiz-q" data-answer="2">
+      <p class="qtext">1 · Kettle's report uses BigQuery with 12-hour freshness. Two hours after the first view of the day, the marketing lead changes the Country filter to a value nobody has picked yet. What happens?</p>
+      <button class="qopt" type="button">A · The chart is served from memory, because 12 hours have not passed</button>
+      <button class="qopt" type="button">B · The filter is ignored until the memory expires</button>
+      <button class="qopt" type="button">C · The chart sends a new query to BigQuery, because it is a query not seen before</button>
+      <button class="qopt" type="button">D · The whole report refreshes every data source</button>
+      <p class="qwhy">Memory only serves queries it has seen before. "Even though you're within the data freshness threshold, since this is a new query, Data Studio goes to the data source to fetch that data."</p>
+    </div>
+
+    <div class="quiz-q" data-answer="0">
+      <p class="qtext">2 · A chart blends a Google Sheets source at 15-minute freshness with a BigQuery source at 12 hours. What is the blend's freshness?</p>
+      <button class="qopt" type="button">A · 15 minutes</button>
+      <button class="qopt" type="button">B · 12 hours</button>
+      <button class="qopt" type="button">C · The average of the two</button>
+      <button class="qopt" type="button">D · Blends have no freshness; they are always live</button>
+      <p class="qwhy">"For a blended data source, the data freshness setting will be the minimum refresh time for all the data sources that are included in the blend." The documentation's own example blends a 15-minute Sheets source with a 4-hour BigQuery source and gets 15 minutes.</p>
+    </div>
+
+    <div class="quiz-q" data-answer="3">
+      <p class="qtext">3 · An analyst builds an extract of a table with 900,000 rows that comes to well under 100 MB. What do the charts show?</p>
+      <button class="qopt" type="button">A · All 900,000 rows; the row limit applies only to Pro</button>
+      <button class="qopt" type="button">B · Nothing: the extract fails with an error message</button>
+      <button class="qopt" type="button">C · A live query, because extracts over the limit fall back to live</button>
+      <button class="qopt" type="button">D · A truncated extract: at most 750,000 rows, so totals can be short</button>
+      <p class="qwhy">"Extracted data sources can contain up to 750,000 rows. If your extract contains more than 750,000 rows, Data Studio will truncate the extract." It is the 100 MB cap that fails with an error message.</p>
+    </div>
+
+    <p class="quiz-score"></p>
+  </section>
+
+  <section class="section" id="official">
+    <div class="section-kicker">
+      <span class="klabel">Sources covered</span>
+      <h2>What this session teaches, and where it came from</h2>
+    </div>
+    <div class="covered">
+      <div class="covered-row"><span class="status pill solid">✓</span><span class="name">Live connections, extracted and file upload data sources; reusable data sources</span><span class="note">About data sources, Data Studio Help (docs.cloud.google.com/data-studio/about-data-sources), read 13 December 2026</span></div>
+      <div class="covered-row"><span class="status pill solid">✓</span><span class="name">Extracts: snapshot, Auto update, 750,000 rows (truncated), 100 MB (fails)</span><span class="note">Extract data for faster performance, Data Studio Help (docs.cloud.google.com/data-studio/extract-data-for-faster-performance); Improve performance (improve-performance), read 13 December 2026</span></div>
+      <div class="covered-row"><span class="status pill solid">✓</span><span class="name">CSV upload is free, appended not merged, 100MB per dataset; Sheets reads one worksheet</span><span class="note">Upload CSV files (upload-csv-files); Connect to Google Sheets (connect-to-google-sheets), Data Studio Help, read 13 December 2026</span></div>
+      <div class="covered-row"><span class="status pill solid">✓</span><span class="name">Data freshness options and defaults, the memory, new queries, credentials, blends, manual refresh, last refresh time</span><span class="note">Manage data freshness, Data Studio Help (docs.cloud.google.com/data-studio/manage-data-freshness), read 13 December 2026</span></div>
+      <div class="covered-row"><span class="status pill solid">✓</span><span class="name">Report auto refresh is Pro only and does not trigger a cache refresh</span><span class="note">Manage auto refresh for a report, Data Studio Help (docs.cloud.google.com/data-studio/manage-auto-refresh-for-a-report), read 13 December 2026</span></div>
+      <div class="covered-row"><span class="status pill light">◐</span><span class="name">Google Analytics freshness: fixed at 12 hours, or 1, 4 or 12 hours</span><span class="note">The documentation disagrees (text against table on Manage data freshness); taught as a disagreement</span></div>
+      <div class="covered-row"><span class="status pill light">◐</span><span class="name">Extract schedule options and whether extracts are free or Pro</span><span class="note">Not stated in the documentation read; said so on the page</span></div>
+      <div class="covered-row"><span class="status pill light">◐</span><span class="name">Kettle &amp; Co's report, charts, sources and revenue figures</span><span class="note">Constructed; revenue values computed in DuckDB 1.5.3 on the same files (Builder session 2)</span></div>
+    </div>
+    <p class="mono" style="margin-top:14px">Every fact on this page, and its verification tier, is recorded in the course's source map.</p>
+  </section>
+
+  <section class="cheat" id="cheatsheet">
+    <h3>Leader session 2 cheat sheet <span>· pin this</span></h3>
+    <div class="grid-2">
+      <div class="cheat-item"><b>Three routes</b><span>Live queries the source; an extract is a stored snapshot; an upload is a copied file.</span></div>
+      <div class="cheat-item"><b>Extract caps</b><span>Over 750,000 rows truncates quietly; over 100 MB fails with an error.</span></div>
+      <div class="cheat-item"><b>The memory</b><span>Repeats inside the freshness window come from memory; any new filter combination goes to the source.</span></div>
+      <div class="cheat-item"><b>Defaults</b><span>BigQuery 12 hours (1 to 50 min or 1 to 12 h); Sheets 15 minutes; uploads only when someone uploads.</span></div>
+      <div class="cheat-item"><b>Three rules</b><span>Owner's credentials: one memory. Viewer's: one per viewer. Blend: the minimum of its sources.</span></div>
+      <div class="cheat-item"><b>One source of truth</b><span>One reusable data source, one Revenue field; it shares fields, not freshness timers.</span></div>
+    </div>
+  </section>
+
+  <div class="callout next">
+    <span class="nx-pill">Next session</span>
+    <p>What a dashboard costs. Every chart that reaches BigQuery is a billed query, so viewers, filter changes and the freshness setting multiply into a monthly bill. We price Kettle's Revenue scorecard on its own and find the job label that shows the real bill.</p>
+  </div>
+
+  <footer class="pagefoot">
+    <span>Leader session 2 of 6 · learn-data-studio-with-phoebe · by Phoebe Fu &nbsp;·&nbsp; 📚 <a href="https://phoebefu6.github.io/learn-with-phoebe/">Learn with Phoebe ↗</a></span>
+    <span><a href="a1-reports-data-sources-and-owners.html">← Previous: Reports, data sources and who owns them</a> &nbsp;·&nbsp; <a href="a3-what-a-dashboard-costs.html">Next: What a dashboard costs →</a></span>
+  </footer>
+
+</main>
+
+<script src="../assets/app.js?v=1"></script>
+</body>
+</html>

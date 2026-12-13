@@ -1,0 +1,574 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<!-- social:start -->
+<meta name="description" content="Builder session 4 of 8. Add a date range control, Platform and Country drop-downs and a Daily target parameter to the Tea Club report, learn which charts each control reaches, how filters stack, and check every number against a computed answer key.">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Learn with Phoebe">
+<meta property="og:title" content="Filters, controls and parameters - learn data studio with phoebe">
+<meta property="og:description" content="Builder session 4 of 8. Controls, filter properties, cross-filtering and a Number parameter, each with an answer key.">
+<meta property="og:url" content="https://phoebefu6.github.io/learn-data-studio-with-phoebe/courses/b4-filters-controls-and-parameters.html">
+<meta property="og:image" content="https://phoebefu6.github.io/learn-data-studio-with-phoebe/assets/og-cover.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Filters, controls and parameters - learn data studio with phoebe">
+<meta name="twitter:description" content="Builder session 4 of 8. Controls, filters, cross-filtering and a Daily target parameter.">
+<meta name="twitter:image" content="https://phoebefu6.github.io/learn-data-studio-with-phoebe/assets/og-cover.png">
+<!-- social:end -->
+<title>Builder session 4 · Filters, controls and parameters - learn data studio with phoebe</title>
+<link rel="stylesheet" href="../assets/style.css?v=1">
+</head>
+<body>
+
+<div class="toolbar">
+  <div class="wrap">
+    <span class="crumb"><a href="../index.html">learn-data-studio-with-phoebe</a> / Builder session 4 of 8</span>
+    <button class="btn" id="toggle-all" type="button">Expand all</button>
+    <button class="btn primary" id="zoom-toggle" type="button">Projector zoom: off</button>
+  </div>
+</div>
+
+<header class="masthead">
+  <div class="wrap">
+    <div class="eyebrow">Learn Data Studio with Phoebe · Builder track · Session 4 of 8</div>
+    <h1>Filters, controls and <span class="accent">parameters</span></h1>
+    <p class="sub">Until tonight, the Tea Club report shows exactly what you built and nothing else. Controls hand part of that decision to the viewer: which fortnight, which platform, which market. Filter properties decide what nobody gets to see. Parameters let a viewer type a number that a calculated field then uses. Each one has a scope, and most wrong numbers on an interactive report come from a control reaching a chart it should not, or missing one it should.</p>
+    <div class="chip-row">
+      <span class="chip level">🟡 Intermediate</span>
+      <span class="chip audience">Analysts and report builders</span>
+      <span class="chip audience">A Google account; no card</span>
+      <span class="chip time">45 min</span>
+    </div>
+    <div class="agenda">
+      <span class="a1" style="flex:1">0-3 · Welcome</span>
+      <span class="a2" style="flex:4">3-18 · Controls, filters, parameters</span>
+      <span class="a3" style="flex:5">18-40 · Build-along: four controls</span>
+      <span class="a4" style="flex:1">40-45 · Q&amp;A</span>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <section class="section" id="intro">
+    <div class="section-kicker">
+      <span class="klabel">Part 0</span>
+      <h2>Where we start</h2>
+    </div>
+    <p class="lede">Kettle &amp; Co is a constructed tea brand; its Tea Club app runs in the UK and Japan. The real "Tea Club weekly growth" report has a date range control, Platform and Country drop-downs on every page, and a Media source drop-down on the Acquisition page. The marketing lead uses them daily. The finance partner asked last week why the Japan revenue on the Overview page did not match the number in their own spreadsheet. The answer was a control that reached one chart and not another. Tonight you add the same controls to your own copy, and a parameter the marketing lead has been asking for: a daily revenue target they can change themselves.</p>
+
+    <div class="callout tip">
+      <p><strong>One name change first.</strong> Data Studio was called Looker Studio until April 2026, when Google returned it to its original name; the old lookerstudio.google.com address redirects to datastudio.google.com. Same product, same reports. Menu names below are quoted as the help pages print them on 13 December 2026.</p>
+    </div>
+
+    <div class="legend">
+      <span class="pill">🎫 Clear all three quiz questions to stamp your passport</span>
+      <span class="pill">Live = presented in the 45 minutes</span>
+      <span class="pill">Self-study = the full depth, after class</span>
+      <span class="pill">★ Build-along = you make the artifact</span>
+    </div>
+
+    <div class="callout win">
+      <p><strong>★ What you walk out with tonight.</strong> Your "Tea Club weekly growth (my copy)" report with a date range control, Platform and Country drop-downs, and a Number parameter called Daily target (default 200) driving a calculated field. Three checks against an answer key computed in DuckDB on the same file: 17 to 30 September by platform (ANDROID £1,641.38, IOS £1,349.66, WEB £594.09), IOS in Japan for the month (£451.04), and 16 of 30 days at or above the target.</p>
+    </div>
+  </section>
+
+  <section class="section" id="part-1">
+    <div class="section-kicker">
+      <span class="klabel">Part 1 · covers control types, the date range control, drop-down lists and control scope</span>
+      <h2>A control is a filter the viewer holds</h2>
+      <span class="tag concept">5 min live</span>
+    </div>
+    <p class="lede">The controls page lists ten types: drop-down and fixed-size lists, input boxes, advanced filters, sliders, checkboxes, preset filters, date range controls, data controls, dimension controls and buttons. Tonight uses three of them. The question that matters more than the type is the reach: "A date range control governs all the charts on the page." A drop-down on Platform does the same, but only for charts whose data source has that field.</p>
+
+    <figure class="zoomable">
+      <svg viewBox="0 0 880 420" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Schematic of one report page with two controls and three charts. The date range control, set to 17 to 30 September 2026, reaches all three charts: two built on the Tea Club events data source and one cost chart built on the AppsFlyer cost data source, which has its own date field. The Platform drop-down reaches only the two events charts; the cost chart has no platform field and a different data source, so field IDs do not match and the drop-down does not filter it. Events chart values: ANDROID 1,641.38, IOS 1,349.66, WEB 594.09 pounds.">
+        <defs>
+          <filter id="b4Sk" x="-3%" y="-3%" width="106%" height="106%"><feTurbulence type="fractalNoise" baseFrequency="0.02" numOctaves="2" seed="4" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="2.2" xChannelSelector="R" yChannelSelector="G"/></filter>
+          <marker id="b4Ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M1 1 L9 5 L1 9" fill="none" stroke="#1B1A29" stroke-width="1.6" stroke-linecap="round"/></marker>
+        </defs>
+        <style>
+          .b4H { font: 800 12px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #1B1A29; }
+          .b4L { font: 600 12px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #1B1A29; }
+          .b4S { font: 400 11px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #4A4858; }
+          .b4A { font: 700 11px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #48448A; }
+          .b4W { font: 700 12px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #FFFFFF; }
+          .b4R { font: 700 11px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #99245A; }
+        </style>
+
+        <text class="b4H" x="30" y="26">ONE PAGE, TWO DATA SOURCES: WHAT EACH CONTROL REACHES (SCHEMATIC, AS DOCUMENTED)</text>
+
+        <g filter="url(#b4Sk)" fill="none" stroke="#1B1A29" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="30" y="44" width="820" height="64" rx="12" fill="#F5F4FC"/>
+          <rect x="50" y="58" width="320" height="36" rx="8" fill="#716DB0"/>
+          <rect x="396" y="58" width="234" height="36" rx="8" fill="#AECBFA"/>
+          <rect x="30" y="170" width="250" height="150" rx="12" fill="#FFFFFF"/>
+          <rect x="315" y="170" width="250" height="150" rx="12" fill="#FFFFFF"/>
+          <rect x="600" y="170" width="250" height="150" rx="12" fill="#FDF0F5"/>
+          <path d="M150 94 L150 164" marker-end="url(#b4Ar)"/>
+          <path d="M250 94 L420 164" marker-end="url(#b4Ar)"/>
+          <path d="M330 94 L690 164" marker-end="url(#b4Ar)"/>
+          <path d="M440 94 L230 164" marker-end="url(#b4Ar)"/>
+          <path d="M505 94 L470 164" marker-end="url(#b4Ar)"/>
+        </g>
+        <g fill="none" stroke="#99245A" stroke-width="2" stroke-linecap="round" stroke-dasharray="5 5">
+          <path d="M600 94 L760 150"/>
+          <path d="M752 158 L770 144"/>
+        </g>
+
+        <text class="b4W" x="66" y="81">Date range control: 17 to 30 Sep 2026</text>
+        <text class="b4L" x="412" y="81">Platform drop-down: All</text>
+
+        <text class="b4A" x="46" y="194">TEA CLUB EVENTS</text>
+        <text class="b4L" x="46" y="214">Revenue by platform (table)</text>
+        <text class="b4S" x="46" y="238">ANDROID   £1,641.38</text>
+        <text class="b4S" x="46" y="256">IOS       £1,349.66</text>
+        <text class="b4S" x="46" y="274">WEB       £594.09</text>
+        <text class="b4A" x="46" y="304">date: yes · platform: yes</text>
+
+        <text class="b4A" x="331" y="194">TEA CLUB EVENTS</text>
+        <text class="b4L" x="331" y="214">Daily revenue (time series)</text>
+        <text class="b4S" x="331" y="238">14 days drawn, 17 to 30 Sep</text>
+        <text class="b4S" x="331" y="256">same data source, same</text>
+        <text class="b4S" x="331" y="274">field IDs as the table</text>
+        <text class="b4A" x="331" y="304">date: yes · platform: yes</text>
+
+        <text class="b4A" x="616" y="194">APPSFLYER COST</text>
+        <text class="b4L" x="616" y="214">Cost by media source (bar)</text>
+        <text class="b4S" x="616" y="238">has a date field, so the</text>
+        <text class="b4S" x="616" y="256">date range control reaches it;</text>
+        <text class="b4S" x="616" y="274">no platform field at all</text>
+        <text class="b4R" x="616" y="304">date: yes · platform: no</text>
+
+        <text class="b4S" x="30" y="350">One data source: a control filters every chart. Different flexible-schema sources (BigQuery, Sheets):</text>
+        <text class="b4S" x="30" y="368">the controls page says automatic filtering is "No (Requires unifying IDs)".</text>
+        <text class="b4S" x="30" y="390">Date range controls only reach charts whose data source has a date dimension.</text>
+      </svg>
+      <figcaption>🔍 Click to zoom - before you trust a control, trace every chart it should reach; the one on another data source is where the mismatch hides</figcaption>
+    </figure>
+
+    <details class="card" open>
+      <summary><span class="mode live">Live</span>The date range control, and why it is your first control<span class="mini">3 min</span><span class="caret">▶</span></summary>
+      <div class="body">
+        <p>Add it from the toolbar: <strong>Add a control</strong>, then the <strong>Date range control</strong>. In its properties panel you "set the default date range or leave it set to <strong>Auto date range</strong>." Auto takes what the connector offers: "Some connectors, for example, Google Sheets and BigQuery, provide the entire range of dates contained in the underlying dataset." The documentation read does not say what Auto gives for a CSV upload, so set a fixed default on the control and you never have to find out.</p>
+        <p>Two rules decide which charts it moves. "Date range controls only affect charts built on data sources that have a date dimension." And when a data source has more than one date, "the date range control affects only the field that you specify as the <strong>Date Range Dimension</strong> for that chart." On Kettle's BigQuery data source that dimension is <code>event_date</code>, the partition field ticked in session 1, which is why a narrower date range also means BigQuery reads fewer days.</p>
+      </div>
+    </details>
+
+    <details class="card">
+      <summary><span class="mode self">Self-study</span>Drop-downs, and the three ways to set a control's scope<span class="mini">3 min</span><span class="caret">▶</span></summary>
+      <div class="body">
+        <p>A drop-down list takes a <strong>Control field</strong>: "The dimension to filter by or the parameter whose value is set by this control." Its <strong>Default selection</strong> takes a comma-separated list for a dimension, "exactly as they appear in your data", so type <code>IOS</code>, not <code>iOS</code>. <strong>Show top</strong> caps the list, and anything beyond the cap is grouped into "All others." A reference <strong>Metric</strong> can sort the list, "however, you can't filter based on the metric value."</p>
+        <p>Scope comes in three sizes. Default: the page. Wider: select the control and use <strong>Arrange &gt; Make Report-level</strong>, and "Filters or parameters set on one page will carry over to all the pages in the report." Narrower: group the control with the charts it should reach; for a date range control, "Any non-grouped charts are not affected by the date range control." A single chart can also ignore the date control by setting its own date range property.</p>
+        <p>The data source catch: "If your report uses only one data source, controls will filter all charts without the need for further configuration." Filters are matched on field ID, and BigQuery and Google Sheets are named as flexible-schema connectors whose separate data sources do not match automatically. The documentation read does not say how CSV uploads behave here; test it on your own page before you rely on it.</p>
+      </div>
+    </details>
+
+    <div class="callout example">
+      <span class="ex-pill">Real world</span>
+      <p><strong>The Japan number that did not match.</strong> On Kettle's constructed report, the Country drop-down sat on the Overview page and the finance partner set it to JP. The revenue table moved; a blended chart copied in from Acquisition, built on another data source, did not, and still showed every country. Two numbers on one page, one filtered and one not, with nothing on screen to tell them apart. The fix was a label on the unfiltered chart and, later, unifying the field so the control reached it.</p>
+    </div>
+  </section>
+
+  <section class="section" id="part-2">
+    <div class="section-kicker">
+      <span class="klabel">Part 2 · covers filter properties, inheritance, limits and cross-filtering</span>
+      <h2>Filters stack, and every layer is an AND</h2>
+      <span class="tag concept">6 min live</span>
+    </div>
+    <p class="lede">A control is a filter the viewer changes. A filter property is one the editor saves: "Viewers can't change saved filter properties directly". The controls page says when to use which: "To filter data <em>before</em> viewers see it, use a filter property instead of a control." Filters sit at several levels and pass downward, "<strong>Report level &gt; page level &gt; group level &gt; chart/control level</strong>", and when a component carries several, "each filter is treated like an AND clause."</p>
+
+    <figure class="zoomable">
+      <svg viewBox="0 0 880 440" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="A stack of five filter layers narrowing the Tea Club events data. Data source: 9,122 rows. Report filter: none tonight. Page filter: none, pages stay unfiltered. Chart filter: include event_name equal to purchase, 476 rows. Controls: Platform IOS and Country JP, revenue 451.04 pounds for September. Cross-filter: clicking a value in another chart narrows again, the same way a control does. Each layer is combined with AND.">
+        <defs>
+          <filter id="b4bSk" x="-3%" y="-3%" width="106%" height="106%"><feTurbulence type="fractalNoise" baseFrequency="0.02" numOctaves="2" seed="6" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="2.2" xChannelSelector="R" yChannelSelector="G"/></filter>
+          <marker id="b4bAr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M1 1 L9 5 L1 9" fill="none" stroke="#1B1A29" stroke-width="1.6" stroke-linecap="round"/></marker>
+        </defs>
+        <style>
+          .b4bH { font: 800 12px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #1B1A29; }
+          .b4bL { font: 600 12px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #1B1A29; }
+          .b4bS { font: 400 11px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #4A4858; }
+          .b4bA { font: 700 11px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #48448A; }
+          .b4bW { font: 700 12px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #FFFFFF; }
+        </style>
+
+        <text class="b4bH" x="30" y="26">THE FILTER STACK ON THE REVENUE TABLE, TOP TO BOTTOM (EACH LAYER IS AN AND)</text>
+
+        <g filter="url(#b4bSk)" fill="none" stroke="#1B1A29" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="30" y="44" width="820" height="54" rx="10" fill="#716DB0"/>
+          <rect x="80" y="110" width="720" height="54" rx="10" fill="#F5F4FC"/>
+          <rect x="130" y="176" width="620" height="54" rx="10" fill="#FFFFFF"/>
+          <rect x="180" y="242" width="520" height="54" rx="10" fill="#DBDAF3"/>
+          <rect x="230" y="308" width="420" height="54" rx="10" fill="#AECBFA"/>
+        </g>
+
+        <text class="b4bW" x="50" y="67">Data source "Tea Club events": 9,122 rows</text>
+        <text class="b4bW" x="50" y="87">every event in September 2026, constructed</text>
+
+        <text class="b4bA" x="100" y="133">REPORT FILTER</text>
+        <text class="b4bS" x="100" y="151">none tonight; it would only reach the default data source</text>
+
+        <text class="b4bA" x="150" y="199">PAGE FILTER</text>
+        <text class="b4bS" x="150" y="217">none: a page filter would also narrow the Events scorecard</text>
+
+        <text class="b4bL" x="200" y="265">Chart filter: Include event_name Equal to purchase</text>
+        <text class="b4bS" x="200" y="283" style="fill:#1B1A29">476 rows; set by the editor, the viewer cannot change it</text>
+
+        <text class="b4bL" x="250" y="331">Controls: Platform IOS AND Country JP</text>
+        <text class="b4bS" x="250" y="349" style="fill:#1B1A29">revenue £451.04 for the month (answer key)</text>
+
+        <text class="b4bA" x="30" y="392">CROSS-FILTER</text>
+        <text class="b4bS" x="130" y="392">a click on another chart joins the stack as one more AND, "in the same way as other controls".</text>
+        <text class="b4bS" x="30" y="414">Limits: 75 filter clauses per component; 10 OR clauses per filter. Counts from b1 and the b4 answer key.</text>
+      </svg>
+      <figcaption>🔍 Click to zoom - read a filtered number from the top of the stack down; the layer you forgot is usually the page filter</figcaption>
+    </figure>
+
+    <details class="card">
+      <summary><span class="mode live">Live</span>Include, exclude, and the limits you will meet<span class="mini">3 min</span><span class="caret">▶</span></summary>
+      <div class="body">
+        <p>"<strong>Include filters</strong> retrieve only the records that <em>match</em> the conditions." and "<strong>Exclude filters</strong> retrieve only the records that <em>don't</em> <em>match</em> the conditions." Clauses join with OR, AND, or both, on dimensions or metrics. And "filters don't transform your data in any way. They only reduce the amount of data that is displayed in the report."</p>
+        <p>The limits, as the page prints them: "A single component can have a maximum of 75 filter clauses." "A single filter can have a maximum of 10 OR clauses." Past ten, the page suggests the <strong>In</strong> operator. Metrics and dimensions "cannot be mixed in an OR clause." And one that breaks reports silently: change a field from metric to dimension, or back, and "any filters that use that field are disabled."</p>
+      </div>
+    </details>
+
+    <details class="card">
+      <summary><span class="mode self">Self-study</span>Cross-filtering: clicking a chart is a control too<span class="mini">2 min</span><span class="caret">▶</span></summary>
+      <div class="body">
+        <p>"Cross-filtering lets you interact with one chart and apply that interaction as a filter to other charts in the report." Click a dimension value, or drag across a time series: "Brushing a time series acts in the same way as a date range control." Turn it on per chart at the bottom of the DATA properties panel, in the <strong>Chart interactions</strong> section, with <strong>Cross-filtering</strong>.</p>
+        <p>"Cross-filtering is turned on for most connector types by default. However, to improve performance, Ads-related connectors have cross-filtering turned off." Two limits: "Cross-filtering isn't available in scorecards or bullet charts." and "You can't cross filter by the "Others" category." So on Kettle's Overview page, clicking IOS in the Revenue by platform table narrows the other charts; clicking the Revenue scorecard does nothing. To undo a click, right-click the chart and select <strong>Reset Action</strong>.</p>
+      </div>
+    </details>
+
+    <details class="card">
+      <summary><span class="mode self">Self-study</span>Every filter change on a live source is a new query<span class="mini">2 min</span><span class="caret">▶</span></summary>
+      <div class="body">
+        <p>On your CSV upload, filter as much as you like. On a live BigQuery data source, each new combination of control values sends queries the cache has not seen. The bill bench models this for Kettle's report (modelled, not measured): at rung 3, with the data freshness cache, 2,700 filter-change queries a month still go to BigQuery. Move the filter-changes lever from 0 to 8 per page view and the list price at that rung goes from $1.35 to $54.38 a month (BigQuery on-demand prices as read on 13 December 2026, re-verify). Leader session 3 explains the model: <a href="a3-what-a-dashboard-costs.html">What a dashboard costs</a>. Controls are cheap to add and not always cheap to use.</p>
+      </div>
+    </details>
+
+    <div class="callout example">
+      <span class="ex-pill">Real world</span>
+      <p><strong>The page filter nobody could see.</strong> A constructed scene: to build a Japan-only page fast, an analyst duplicates Overview and adds a page filter, Country Equal to JP. Viewers see the page title and the charts, not the filter, and two weeks later a marketing slide quotes the page as if it were the whole business. Since then, every filtered page at Kettle says so in its title, and the <strong>Applied filters</strong> panel is the first thing the reporting analyst opens when a number looks off.</p>
+    </div>
+  </section>
+
+  <section class="section" id="part-3">
+    <div class="section-kicker">
+      <span class="klabel">Part 3 · covers parameters: types, controls, calculated fields and the report URL</span>
+      <h2>A parameter is a number the viewer types into your formula</h2>
+      <span class="tag concept">4 min live</span>
+    </div>
+    <p class="lede">A filter removes rows. A parameter changes a value a formula uses. "Parameters act like variables in a programming language." They come in three data types only: "parameters can store text, numbers, or Boolean (true/false) values." You create one in a data source, a control sets its value, and a calculated field reads it. "Parameters appear as purple fields." Tonight's parameter is a Number called Daily target, default 200, and a calculated field that says whether each day's purchase revenue reached it.</p>
+
+    <figure class="zoomable">
+      <svg viewBox="0 0 880 400" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Flow from an input box control holding the value 200, into the Daily target parameter, a Number with default 200, into a calculated field Target status, IF of SUM of value_gbp at or above Daily target. The result splits September's 30 days: 16 at or above 200 and 14 below. Top three days: 23 September 339.63, 21 September 337.81, 26 September 325.83 pounds.">
+        <defs>
+          <filter id="b4cSk" x="-3%" y="-3%" width="106%" height="106%"><feTurbulence type="fractalNoise" baseFrequency="0.02" numOctaves="2" seed="8" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="2.2" xChannelSelector="R" yChannelSelector="G"/></filter>
+          <marker id="b4cAr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M1 1 L9 5 L1 9" fill="none" stroke="#1B1A29" stroke-width="1.6" stroke-linecap="round"/></marker>
+        </defs>
+        <style>
+          .b4cH { font: 800 12px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #1B1A29; }
+          .b4cL { font: 600 12px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #1B1A29; }
+          .b4cS { font: 400 11px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #4A4858; }
+          .b4cA { font: 700 11px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #48448A; }
+          .b4cW { font: 700 12px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #FFFFFF; }
+          .b4cN { font: 800 20px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #1B1A29; }
+        </style>
+
+        <text class="b4cH" x="30" y="26">ONE NUMBER, THREE HOPS: CONTROL, PARAMETER, CALCULATED FIELD</text>
+
+        <g filter="url(#b4cSk)" fill="none" stroke="#1B1A29" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="30" y="48" width="220" height="80" rx="12" fill="#716DB0"/>
+          <rect x="290" y="48" width="240" height="80" rx="12" fill="#DBDAF3"/>
+          <rect x="570" y="48" width="280" height="80" rx="12" fill="#F5F4FC"/>
+          <path d="M250 88 L284 88" marker-end="url(#b4cAr)"/>
+          <path d="M530 88 L564 88" marker-end="url(#b4cAr)"/>
+          <path d="M710 128 L710 172" marker-end="url(#b4cAr)"/>
+          <rect x="30" y="180" width="438" height="52" rx="10" fill="#716DB0"/>
+          <rect x="468" y="180" width="382" height="52" rx="10" fill="#FFFFFF"/>
+          <rect x="30" y="268" width="260" height="62" rx="10" fill="#FFFFFF"/>
+          <rect x="310" y="268" width="260" height="62" rx="10" fill="#FFFFFF"/>
+          <rect x="590" y="268" width="260" height="62" rx="10" fill="#FFFFFF"/>
+        </g>
+
+        <text class="b4cW" x="46" y="74">Input box control</text>
+        <text class="b4cW" x="46" y="94">viewer types: 200</text>
+        <text class="b4cW" x="46" y="114">field: Daily target</text>
+
+        <text class="b4cA" x="306" y="74">PARAMETER (PURPLE FIELD)</text>
+        <text class="b4cL" x="306" y="94">Daily target</text>
+        <text class="b4cS" x="306" y="114" style="fill:#1B1A29">Number · Any value · default 200</text>
+
+        <text class="b4cA" x="586" y="74">CALCULATED FIELD: Target status</text>
+        <text class="b4cS" x="586" y="94">IF(SUM(value_gbp) &gt;= Daily target,</text>
+        <text class="b4cS" x="586" y="112">"At or above", "Below")</text>
+
+        <text class="b4cW" x="46" y="211">16 of 30 days at or above 200</text>
+        <text class="b4cL" x="484" y="211">14 days below</text>
+
+        <text class="b4cA" x="30" y="258">TOP THREE DAYS, PURCHASE REVENUE (ANSWER KEY)</text>
+        <text class="b4cN" x="46" y="304">£339.63</text>
+        <text class="b4cS" x="46" y="322">2026-09-23</text>
+        <text class="b4cN" x="326" y="304">£337.81</text>
+        <text class="b4cS" x="326" y="322">2026-09-21</text>
+        <text class="b4cN" x="606" y="304">£325.83</text>
+        <text class="b4cS" x="606" y="322">2026-09-26</text>
+
+        <text class="b4cS" x="30" y="356">Table: event_date as dimension, chart filter event_name Equal to purchase, so SUM runs once per day.</text>
+        <text class="b4cS" x="30" y="374">Type another target and the split moves; no row is removed. Computed in DuckDB 1.5.3 on the same file.</text>
+      </svg>
+      <figcaption>🔍 Click to zoom - a parameter never filters on its own; it changes a value, and the calculated field decides what that value means</figcaption>
+    </figure>
+
+    <details class="card">
+      <summary><span class="mode live">Live</span>Create it, use it, give the viewer a control<span class="mini">3 min</span><span class="caret">▶</span></summary>
+      <div class="body">
+        <p>As documented: edit the data source, click <strong>ADD A PARAMETER</strong>, set the <strong>Parameter name</strong>, the <strong>Data type</strong>, the <strong>Permitted values</strong> and the <strong>Default value</strong>. The help page's own example builds a Number parameter called "Forecast multiplier" with <strong>Any value</strong> and default 1, then a calculated field <code>Revenue * Forecast multiplier</code>, then an <strong>Input box</strong> control: "The Input box control lets you type in parameter values directly." Tonight is the same pattern with a comparison instead of a multiplication, using the IF syntax from the function list, <code>IF( condition, true_result, false_result )</code>.</p>
+        <p>One trap at creation: "Changing the Parameter ID will break components and calculated fields that include the parameter." Name it well the first time.</p>
+      </div>
+    </details>
+
+    <details class="card">
+      <summary><span class="mode self">Self-study</span>Single values, string values, and the report URL<span class="mini">3 min</span><span class="caret">▶</span></summary>
+      <div class="body">
+        <p>A drop-down can set a parameter too, but only one value at a time: "Note that parameter controls only support selecting single values." The same page warns: "Parameter values will be interpreted as strings, even if the parameter type is another data type." If a comparison behaves oddly, check what the control actually passed.</p>
+        <p>Parameters follow filter inheritance, lowest to highest: data source (default), report, page, group, individual chart or control. A chart can override the value at the bottom of its DATA tab; <strong>File &gt; Report Settings</strong> and <strong>Page &gt; Current Page Settings</strong> set it wider.</p>
+        <p>The URL: "Parameters in your reports are <strong>not editable</strong> via the report URL by default." To allow it, select <strong>Resource &gt; Manage variables (parameters)</strong> and tick the parameter in the <strong>Allow to be modified in report URL</strong> column. Leave it off unless someone needs a link that opens with a different target. And read the security line before any parameter that reaches a query: "Editors of your reports and data sources can access any data that is controlled by parameters." Custom-query parameters are session 6.</p>
+        <p>Tier: no Pro banner on the parameters or controls pages; the documentation read does not say they are limited to any plan, and every step tonight runs on free Data Studio.</p>
+      </div>
+    </details>
+
+    <div class="callout example">
+      <span class="ex-pill">Real world</span>
+      <p><strong>The target that lived in a sticky note.</strong> At Kettle (constructed), the marketing lead kept a daily revenue target of £200 in their head and eyeballed the time series against it. Every Monday the same question came to the reporting analyst: how many days did we hit it? With a Daily target parameter, the answer for September is on the page, 16 of 30, and when the target moves to £250 in October the marketing lead types the new number instead of asking for a new chart.</p>
+    </div>
+  </section>
+
+  <section class="section" id="demo-1">
+    <div class="section-kicker">
+      <span class="klabel">Build-along</span>
+      <h2>Four controls and an answer key</h2>
+      <span class="tag demo">★ 22 min · everyone builds</span>
+    </div>
+    <p class="lede">Open your "Tea Club weekly growth (my copy)" report from session 1, on the "Tea Club events" data source. Everything below works on the CSV upload; on BigQuery the steps are the same and each control change sends queries. Add a new page called Explore, so the scorecards on Overview stay exactly as you checked them.</p>
+
+    <figure class="zoomable">
+      <svg viewBox="0 0 880 440" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Schematic of the finished Explore page, not a screenshot. A row of four controls: date range control, Platform drop-down, Country drop-down, and a Daily target input box. Below, a Revenue by platform table: ANDROID 1,641.38, IOS 1,349.66, WEB 594.09 pounds for 17 to 30 September; with Platform IOS and Country JP over the whole month, 451.04 pounds. Beside it a Revenue by day table with Target status: 23 September 339.63, 21 September 337.81, 26 September 325.83, all at or above; 16 of 30 days at or above 200.">
+        <defs>
+          <filter id="b4dSk" x="-3%" y="-3%" width="106%" height="106%"><feTurbulence type="fractalNoise" baseFrequency="0.02" numOctaves="2" seed="3" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="2.2" xChannelSelector="R" yChannelSelector="G"/></filter>
+          <marker id="b4dAr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M1 1 L9 5 L1 9" fill="none" stroke="#1B1A29" stroke-width="1.6" stroke-linecap="round"/></marker>
+        </defs>
+        <style>
+          .b4dH { font: 800 12px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #1B1A29; }
+          .b4dL { font: 600 12px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #1B1A29; }
+          .b4dS { font: 400 11px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #4A4858; }
+          .b4dA { font: 700 11px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #48448A; }
+          .b4dW { font: 700 11px Inter, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #FFFFFF; }
+        </style>
+
+        <text class="b4dH" x="30" y="26">THE EXPLORE PAGE YOU BUILD (SCHEMATIC, AS DOCUMENTED; NOT A SCREENSHOT)</text>
+
+        <g filter="url(#b4dSk)" fill="none" stroke="#1B1A29" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="30" y="44" width="820" height="344" rx="14" fill="#FFFFFF"/>
+          <rect x="50" y="62" width="200" height="40" rx="8" fill="#716DB0"/>
+          <rect x="266" y="62" width="170" height="40" rx="8" fill="#AECBFA"/>
+          <rect x="452" y="62" width="170" height="40" rx="8" fill="#AECBFA"/>
+          <rect x="638" y="62" width="192" height="40" rx="8" fill="#DBDAF3"/>
+          <rect x="50" y="122" width="380" height="248" rx="10" fill="#F5F4FC"/>
+          <rect x="450" y="122" width="380" height="248" rx="10" fill="#F5F4FC"/>
+        </g>
+        <g fill="none" stroke="#C9C8D4" stroke-width="1">
+          <path d="M66 162 L414 162"/>
+          <path d="M466 162 L814 162"/>
+        </g>
+
+        <text class="b4dW" x="64" y="87">Date: 17 to 30 Sep 2026</text>
+        <text class="b4dL" x="280" y="87">Platform: All</text>
+        <text class="b4dL" x="466" y="87">Country: All</text>
+        <text class="b4dL" x="652" y="87">Daily target: 200</text>
+
+        <text class="b4dA" x="66" y="146">REVENUE BY PLATFORM (filter: purchase)</text>
+        <text class="b4dL" x="66" y="186">ANDROID</text>
+        <text class="b4dL" x="300" y="186">£1,641.38</text>
+        <text class="b4dL" x="66" y="210">IOS</text>
+        <text class="b4dL" x="300" y="210">£1,349.66</text>
+        <text class="b4dL" x="66" y="234">WEB</text>
+        <text class="b4dL" x="300" y="234">£594.09</text>
+        <text class="b4dS" x="66" y="264">Check 1: date range 17 to 30 September.</text>
+        <text class="b4dA" x="66" y="304">CHECK 2: date range 1 to 30 Sep,</text>
+        <text class="b4dA" x="66" y="320">Platform IOS, Country JP</text>
+        <text class="b4dL" x="66" y="346">One row: IOS  £451.04</text>
+
+        <text class="b4dA" x="466" y="146">REVENUE BY DAY, SORTED (filter: purchase)</text>
+        <text class="b4dL" x="466" y="186">2026-09-23</text>
+        <text class="b4dL" x="586" y="186">£339.63</text>
+        <text class="b4dS" x="696" y="186">At or above</text>
+        <text class="b4dL" x="466" y="210">2026-09-21</text>
+        <text class="b4dL" x="586" y="210">£337.81</text>
+        <text class="b4dS" x="696" y="210">At or above</text>
+        <text class="b4dL" x="466" y="234">2026-09-26</text>
+        <text class="b4dL" x="586" y="234">£325.83</text>
+        <text class="b4dS" x="696" y="234">At or above</text>
+        <text class="b4dS" x="466" y="264">... 27 more rows</text>
+        <text class="b4dA" x="466" y="304">CHECK 3: date range 1 to 30 Sep,</text>
+        <text class="b4dA" x="466" y="320">Platform and Country All</text>
+        <text class="b4dL" x="466" y="346">16 of 30 rows say At or above</text>
+
+        <text class="b4dS" x="30" y="412">Values computed in DuckDB 1.5.3 on the same events file; your tables should match to the penny.</text>
+      </svg>
+      <figcaption>🔍 Click to zoom - three checks, three control settings; reset the controls between checks or the numbers will not match</figcaption>
+    </figure>
+
+    <div class="steps">
+      <div class="step">
+        <p><strong>Add the Explore page and two tables.</strong> Add a page and name it Explore. Add a table with <code>platform</code> as dimension and <code>value_gbp</code> (Sum) as metric, and a chart filter: Include, <code>event_name</code>, Equal to, <code>purchase</code>. Add a second table with <code>event_date</code> as dimension, <code>value_gbp</code> (Sum) as metric, the same filter, sorted by <code>value_gbp</code> descending.</p>
+        <div class="prompt-box good"><span class="label">★ What you should see before any control</span>Revenue by platform   3 rows, September as a whole (report default range)
+Revenue by day        30 rows, one per day, highest first</div>
+      </div>
+      <div class="step">
+        <p><strong>Add the date range control.</strong> As documented: in the toolbar, select <strong>Add a control</strong>, select the <strong>Date range control</strong> and place it on the page. In the <strong>Date range control Properties</strong> panel, set the default date range to a fixed range, 17 September 2026 to 30 September 2026. Check the platform table.</p>
+        <div class="prompt-box good"><span class="label">★ Check 1 · computed in DuckDB 1.5.3 on the same file</span>Date range control set to 2026-09-17 .. 2026-09-30 (last 14 days of September):
+platform | revenue_gbp
+ANDROID  | 1641.38
+IOS      | 1349.66
+WEB      | 594.09</div>
+      </div>
+      <div class="step">
+        <p><strong>Add Platform and Country drop-downs.</strong> <strong>Add a control</strong>, then the drop-down list, with <code>platform</code> as the <strong>Control field</strong>; a second one with <code>country</code>. Then switch to view, set the date range control to 1 to 30 September, Platform to <code>IOS</code> and Country to <code>JP</code>. The values must match the data exactly: <code>IOS</code>, <code>JP</code>.</p>
+        <div class="prompt-box good"><span class="label">★ Check 2 · computed in DuckDB 1.5.3 on the same file</span>Drop-down filters Platform = IOS and Country = JP (whole month):
+revenue_gbp_ios_japan
+451.04</div>
+      </div>
+      <div class="step">
+        <p><strong>Create the Daily target parameter.</strong> Back in edit mode, edit the "Tea Club events" data source and click <strong>ADD A PARAMETER</strong>. Parameter name <code>Daily target</code>, <strong>Data type</strong> <strong>Number</strong>, <strong>Permitted values</strong> <strong>Any value</strong>, <strong>Default value</strong> 200. Click <strong>Save</strong>, then <strong>ALL FIELDS</strong> to return to the field list. It appears as a purple field.</p>
+      </div>
+      <div class="step">
+        <p><strong>Use it in a calculated field.</strong> Click <strong>ADD A FIELD</strong>, name it <code>Target status</code>, enter the formula below and click <strong>Save</strong>. Add <code>Target status</code> to the revenue-by-day table as a second metric. Because the table groups by <code>event_date</code> and filters to purchases, the SUM is each day's purchase revenue.</p>
+        <div class="prompt-box good"><span class="label">★ The formula (IF syntax as the function list prints it)</span>IF(SUM(value_gbp) &gt;= Daily target, "At or above", "Below")</div>
+      </div>
+      <div class="step">
+        <p><strong>Give the viewer the target, then check.</strong> <strong>Add a control</strong>, select the <strong>Input box</strong> control, and in DATA properties add the <code>Daily target</code> parameter. Reset Platform and Country to all values and the date range to 1 to 30 September. Count the "At or above" rows.</p>
+        <div class="prompt-box good"><span class="label">★ Check 3 · computed in DuckDB 1.5.3 on the same file</span>Parameter Daily target (Number, default 200) in a calculated field: IF(revenue &gt;= Daily target, ...):
+days | days_at_or_above_target
+30   | 16
+
+Top 3 revenue days:
+event_date | revenue_gbp
+2026-09-23 | 339.63
+2026-09-21 | 337.81
+2026-09-26 | 325.83</div>
+      </div>
+    </div>
+
+    <div class="prompt-box bad"><span class="label">✗ The shortcut that hides rows from a scorecard</span>Page filter on Overview: Include event_name Equal to purchase
+  Revenue, GBP scorecard   6,213.94   (still right)
+  Events scorecard           476      (should be 9,122)
+(the session 1 story: a filter belongs to the narrowest thing that needs it)</div>
+
+    <div class="callout tip">
+      <p><strong>Reset before you compare.</strong> A control set for one check is still set for the next until you change it. Before each check, put every control back to the setting the check names, or check 2's IOS-and-Japan filter will quietly sit under check 3 and your count will be lower than 16. In view mode, the <strong>Applied filters</strong> panel lists every filter acting on the page.</p>
+    </div>
+  </section>
+
+  <section class="section" id="exercise">
+    <div class="section-kicker">
+      <span class="klabel">Homework</span>
+      <h2>Before session 5</h2>
+      <span class="tag exercise">30 min</span>
+    </div>
+    <ol>
+      <li><strong>Make the date range control report-level.</strong> Select it and use <strong>Arrange &gt; Make Report-level</strong>. Open Overview and check whether the four scorecards from session 1 now move with it; write down which do.</li>
+      <li><strong>Add the AppsFlyer cost data source to Explore.</strong> Put a bar chart of cost by <code>media_source</code> next to the tables. Change the Platform drop-down and note whether the cost chart moves. Then change the date range and note again.</li>
+      <li><strong>Turn on cross-filtering on the platform table.</strong> Click IOS and watch the revenue-by-day table. Then try clicking a scorecard and note what happens.</li>
+      <li><strong>Change the target to 300.</strong> Count the "At or above" rows. You have no answer key for this one: write the number down and bring it to session 5 to compare with a classmate.</li>
+    </ol>
+  </section>
+
+  <section class="section" id="quiz">
+    <div class="section-kicker">
+      <span class="klabel">Check yourself</span>
+      <h2>Three questions</h2>
+    </div>
+    <p>Clear all three and builder session 4 gets stamped in your passport.</p>
+
+    <div class="quiz-q" data-answer="1">
+      <p class="qtext">1 · A page has a Platform drop-down, two charts on the Tea Club events data source and one cost chart on a separate AppsFlyer cost data source in BigQuery. A viewer picks IOS. What happens?</p>
+      <button class="qopt" type="button">A · All three charts filter to IOS</button>
+      <button class="qopt" type="button">B · The two events charts filter; the cost chart does not, because separate flexible-schema data sources do not match field IDs automatically</button>
+      <button class="qopt" type="button">C · Nothing filters until the control is made report-level</button>
+      <button class="qopt" type="button">D · The cost chart shows an error and blanks out</button>
+      <p class="qwhy">"If your report uses only one data source, controls will filter all charts without the need for further configuration." For different flexible-schema data sources such as BigQuery and Google Sheets, automatic filtering is "No (Requires unifying IDs)". The cost table has no platform field to match anyway.</p>
+    </div>
+
+    <div class="quiz-q" data-answer="3">
+      <p class="qtext">2 · The marketing lead wants to pick a target date for a calculation. Which parameter data types does the documentation list?</p>
+      <button class="qopt" type="button">A · Text, Number, Boolean and Date</button>
+      <button class="qopt" type="button">B · Any field type the data source supports</button>
+      <button class="qopt" type="button">C · Number only</button>
+      <button class="qopt" type="button">D · Text, Number and Boolean</button>
+      <p class="qwhy">"parameters can store text, numbers, or Boolean (true/false) values." There is no Date type on the page read on 13 December 2026, and a parameter control sets one value at a time.</p>
+    </div>
+
+    <div class="quiz-q" data-answer="0">
+      <p class="qtext">3 · Kettle's report runs on a live BigQuery data source with a 12-hour freshness cache. Viewers start using the drop-downs eight times per page view instead of never. What does the bench model say?</p>
+      <button class="qopt" type="button">A · Each new filter combination is a query the cache has not seen; at rung 3 the list price goes from $1.35 to $54.38 a month</button>
+      <button class="qopt" type="button">B · Nothing changes: the cache serves every filter change</button>
+      <button class="qopt" type="button">C · Filter changes are free because only the editor's queries are billed</button>
+      <button class="qopt" type="button">D · Filter changes refresh the cache, so the bill goes down</button>
+      <p class="qwhy">The bench models every filter change as a query not seen before (an upper bound). Filter changes 0 against 8 at rung 3: $1.35 against $54.38 a month, list price, as read on 13 December 2026, re-verify. On a CSV upload there is no BigQuery bill at all.</p>
+    </div>
+
+    <p class="quiz-score"></p>
+  </section>
+
+  <section class="section" id="official">
+    <div class="section-kicker">
+      <span class="klabel">Sources covered</span>
+      <h2>What this session teaches, and where it came from</h2>
+    </div>
+    <div class="covered">
+      <div class="covered-row"><span class="status pill solid">✓</span><span class="name">Ten control types; filter versus control; field IDs; filtering across data sources</span><span class="note">About controls, Data Studio Help (docs.cloud.google.com/data-studio/about-controls), read 13 December 2026</span></div>
+      <div class="covered-row"><span class="status pill solid">✓</span><span class="name">Add a control, Control field, Make Report-level, grouping</span><span class="note">Add and edit controls, Data Studio Help (add-edit-controls), read 13 December 2026</span></div>
+      <div class="covered-row"><span class="status pill solid">✓</span><span class="name">Date range control: Auto date range, date dimension rule, scope</span><span class="note">Date range control, Data Studio Help (date-range-control); Set report date ranges (set-report-date-ranges), read 13 December 2026</span></div>
+      <div class="covered-row"><span class="status pill solid">✓</span><span class="name">Drop-down options, single values for parameters, values read as strings</span><span class="note">Drop-down list and fixed-size list control, Data Studio Help (drop-down-list-and-fixed-size-list-control), read 13 December 2026</span></div>
+      <div class="covered-row"><span class="status pill solid">✓</span><span class="name">Include and exclude, inheritance, AND between filters, 75 and 10 clause limits</span><span class="note">About filter properties, Data Studio Help (about-filter-properties), read 13 December 2026</span></div>
+      <div class="covered-row"><span class="status pill solid">✓</span><span class="name">Cross-filtering defaults, Ads connectors off, scorecards and bullet charts excluded</span><span class="note">Chart cross-filtering, Data Studio Help (chart-cross-filtering), read 13 December 2026</span></div>
+      <div class="covered-row"><span class="status pill solid">✓</span><span class="name">Parameters: three types, creation, controls, inheritance, URL off by default</span><span class="note">Parameters, Data Studio Help (parameters); IF (if), read 13 December 2026</span></div>
+      <div class="covered-row"><span class="status pill light">◐</span><span class="name">Whether controls on CSV uploads match across data sources; Auto date range on CSV</span><span class="note">The documentation read does not say; learners test it on their own page</span></div>
+      <div class="covered-row"><span class="status pill light">◐</span><span class="name">Filter changes and the BigQuery bill</span><span class="note">Modelled on the bill bench (b8); canon values only; prices as read on 13 December 2026, re-verify</span></div>
+      <div class="covered-row"><span class="status pill light">◐</span><span class="name">The Tea Club file and every answer-key value</span><span class="note">Constructed data; values computed in DuckDB 1.5.3 on the same file; the Data Studio steps are as documented, not screenshots</span></div>
+    </div>
+    <p class="mono" style="margin-top:14px">Every fact on this page, and its verification tier, is recorded in the course's source map.</p>
+  </section>
+
+  <section class="cheat" id="cheatsheet">
+    <h3>Builder session 4 cheat sheet <span>· pin this</span></h3>
+    <div class="grid-2">
+      <div class="cheat-item"><b>Control vs filter</b><span>A control is changed by the viewer; a filter property is saved by the editor and hidden from view.</span></div>
+      <div class="cheat-item"><b>Scope</b><span>Default page; Arrange &gt; Make Report-level for every page; group to narrow it to chosen charts.</span></div>
+      <div class="cheat-item"><b>Across data sources</b><span>One source filters everything. Separate BigQuery or Sheets sources need unified field IDs.</span></div>
+      <div class="cheat-item"><b>The stack</b><span>Report &gt; page &gt; group &gt; chart/control, each an AND. 75 clauses a component, 10 ORs a filter.</span></div>
+      <div class="cheat-item"><b>Parameters</b><span>Text, Number or Boolean. One value per control. Not editable via the URL by default.</span></div>
+      <div class="cheat-item"><b>Answer key</b><span>17 to 30 Sep: £1,641.38 / £1,349.66 / £594.09. IOS + JP £451.04. 16 of 30 days at or above 200.</span></div>
+    </div>
+  </section>
+
+  <div class="callout next">
+    <span class="nx-pill">Next session</span>
+    <p>Blending without wrong numbers. Join two data sources in one chart, AppsFlyer cost with installs, see why a blend aggregates each side before it joins, and catch the fan-out that turns 628 paid installs into 1,204.</p>
+  </div>
+
+  <footer class="pagefoot">
+    <span>Builder session 4 of 8 · learn-data-studio-with-phoebe · by Phoebe Fu &nbsp;·&nbsp; 📚 <a href="https://phoebefu6.github.io/learn-with-phoebe/">Learn with Phoebe ↗</a></span>
+    <span><a href="b3-charts-that-answer-one-question.html">← Previous: Charts that answer one question</a> &nbsp;·&nbsp; <a href="b5-blending-without-wrong-numbers.html">Next: Blending without wrong numbers →</a></span>
+  </footer>
+
+</main>
+
+<script src="../assets/app.js?v=1"></script>
+</body>
+</html>
