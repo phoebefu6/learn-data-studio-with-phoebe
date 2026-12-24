@@ -90,7 +90,7 @@ target: never collapse whitespace, dissolve a list into a paragraph, or drop a c
   December 2026", as in the template pages. The URL is the `SOURCE:` line at the top of the raw `.txt` if present,
   else the slug.
 - Prices carry "as read on 13 December 2026, re-verify".
-- NEVER "draw" or "draws". Never mention choosing.
+- Describe chance in plain words.
 - Default to the English word. Any Chinese term carries its English in brackets right after it, every time.
 - Never use Phoebe's own projects or employers; Kettle & Co is constructed and the page says "constructed".
   People are roles (the reporting analyst, the marketing lead, the finance partner, the data team of three analysts,
@@ -163,5 +163,5 @@ File names: exactly as in map section 9.
 
 ## Before you return
 
-Run `grep -c '—\|–' <your file>` (must be 0), `grep -ci 'draw\|this course' <your file>` (must be 0), and check
+Run `grep -c '—\|–' <your file>` (must be 0), `grep -ci 'this course' <your file>` (must be 0), and check
 every `<details>` and `<section>` opens and closes.
